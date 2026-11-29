@@ -384,6 +384,37 @@ def _():
      endcard("How festive<br>are you? 🎄","Drop your % below 👇",numbers=False),
     ])
 
+@ep(24,"ep24-what-if-paycheck","What If You Could See How Much of Everyone's Paycheck Survived Black Friday? 💸 #shorts",
+ "what if you could see how much of everyone's paycheck survived black friday? 💸 which one are you? 👇\n\nbe honest: what % is left? 💬\n\n#thesoftsquad #blackfriday #cybermonday #payday #relatable #animation #shorts",
+ ["black friday","cyber monday","paycheck","budget","what if","relatable","the soft squad","animation"])
+def _():
+    L="💸 paycheck left"
+    return build([
+     wif_hook("What if you could see<br>what's left of<br>everyone's paycheck? 💸",
+        {"Milo":("3%",RED),"Kemi":("80%",GRN),"Juno":("96%",GRN),"Amara":("41%",AMB),"Toffee":("100%",PUR)},
+        prop=card("<small>bank app · now</small>Black Friday recap:<br>14 purchases 😬",40),prop_w=680),
+     reveal("Juno","Juno: 96%",L,"96%",GRN,96,sub="*bought one candle.<br>it smells like “cosy cabin”*",moods=[[0,"candle"]]),
+     reveal("Milo","Milo: 3%",L,"3%",RED,3,sub="*“but look how much<br>I SAVED!”*",moods=[[0,"receipt"]]),
+     reveal("Amara","Amara: 41%",L,"41%",AMB,41,sub="*every gift bought by noon.<br>broke, but proud*",moods=[[0,"gifts"]]),
+     reveal("Kemi","Kemi: on budget?",L,"80%",GRN,80,sub="*then the “final hours”<br>email arrived*",moods=[[0,"calm"],[2.0,"forced"]],swap=(2.0,"22%",RED,22),dur=4.8),
+     reveal("Toffee","Toffee: 100%",L,"100%",PUR,100,sub="*has no paycheck.<br>bought nothing. won.*",moods=[[0,"happy"]]),
+     endcard("How much<br>survived? 💸","Drop your % below 👇",numbers=False),
+    ])
+
+@ep(25,"ep25-okay-this-december","Things That Are Okay to Do This December 🎄 #shorts",
+ "things that are okay to do this december 🎄 which one do you need to hear? 👇\n\nwhat's one thing you're giving yourself permission for this month? 💬\n\n#thesoftsquad #december #itsokay #softlife #holidayseason #animation #shorts",
+ ["december","its okay","self care","holiday season","soft life","the soft squad","animation"])
+def _():
+    return build([
+     hook("Things that are okay<br>to do in December 🎄",None,mood="happy",dur=3.0,size=84),
+     quote("Juno","It's okay to skip<br>the party.","staying in is a plan too 🛋️",mood="mug"),
+     quote("Kemi","It's okay if this year<br>didn't go to plan.","you still made it to December 💛",mood=[[0,"sad"],[1.4,"calm"]]),
+     quote("Milo","It's okay to rewatch<br>the same film.","for the 6th year in a row 🍿",mood="popcorn"),
+     quote("Amara","It's okay to give<br>a little less.","you being there is the gift 💗",mood="onegift"),
+     quote("Toffee","It's okay to rest.","Toffee will see you in January 🐾",mood="coma"),
+     endcard("What's okay<br>for you? 🎄","Tell us below 👇",numbers=False),
+    ])
+
 if __name__=="__main__":
     n=int(sys.argv[1]); e=EPS[n]
     sys.argv=[sys.argv[0]]+sys.argv[2:]

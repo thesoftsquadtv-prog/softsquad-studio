@@ -65,6 +65,13 @@ def face(m,skin,lashes=False):
         s+=f'<path d="M105 50 q9 -10 18 -4 M137 46 q9 -6 18 4" stroke="{INK}" stroke-width="2.6" fill="none" stroke-linecap="round"/>'
         s+=f'<path d="M122 81 q8 -3 16 0 q1 13 -8 13 q-9 0 -8 -13z" fill="#7a2f3e" stroke="{INK}" stroke-width="2.2" stroke-linejoin="round"/><ellipse cx="130" cy="90" rx="4" ry="2.2" fill="#e8636f"/>'
         s+=f'<ellipse cx="104" cy="79" rx="9" ry="5" fill="#ff8fa3" opacity=".36"/><ellipse cx="156" cy="79" rx="9" ry="5" fill="#ff8fa3" opacity=".36"/>'
+    elif m=="receipt":  # reading a receipt that won't stop: wide eyes looking DOWN at it, worried brows, small wobbly mouth, sweat drop
+        for x in (115,145):
+            s+=f'<ellipse cx="{x}" cy="65" rx="6.4" ry="8.2" fill="#ffffff" stroke="{INK}" stroke-width="1.6"/>'
+            s+=f'<ellipse cx="{x}" cy="69" rx="4.4" ry="4.8" fill="#4a3040"/><circle cx="{x+1.4}" cy="67.6" r="1.5" fill="#fff"/>'
+        s+=f'<path d="M106 52 q8 -7 16 -2 M138 50 q8 -5 16 2" stroke="{INK}" stroke-width="2.6" fill="none" stroke-linecap="round"/>'
+        s+=f'<path d="M122 86 q2.5 -3 5 0 q2.5 3 5 0 q2.5 -3 5 0" stroke="{INK}" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
+        s+='<path d="M162 52 q-5 8 0 12 q5 -4 0 -12z" fill="#8cc4f0"/>'
     elif m=="sad":
         for x in (115,145): s+=f'<ellipse cx="{x}" cy="66" rx="5" ry="6.5" fill="{INK}"/><circle cx="{x+1.8}" cy="63.5" r="1.9" fill="#fff"/>'+lash(x)
         s+=f'<path d="M107 56 L122 51 M153 56 L138 51" stroke="{INK}" stroke-width="2.8" stroke-linecap="round"/>'
@@ -121,6 +128,51 @@ def arms(m,col,skin,cuff=None):
         s+='<path d="M130 117 q-9 -9 -12 -1 q5 4 12 1 q9 -9 12 -1 q-5 4 -12 1" fill="#ffd166"/>'
         s+=f'<ellipse cx="104" cy="174" rx="9" ry="8" fill="{skin}"/><ellipse cx="156" cy="174" rx="9" ry="8" fill="{skin}"/>'
         return s
+    elif m=="receipt": # both hands hold the top of a receipt that unrolls to the floor and keeps going
+        R='<ellipse cx="176" cy="297" rx="44" ry="5" fill="#000" opacity=".08"/>'
+        R+='<path d="M110 134 h40 v128 q0 20 20 24 h44 l-4 3 4 3 -4 3 4 3 h-46 q-38 -4 -38 -36z" fill="#fbf9f3" stroke="rgba(0,0,0,.16)" stroke-width="1"/>'
+        R+='<path d="M150 262 q0 20 20 24" stroke="rgba(0,0,0,.10)" stroke-width="5" fill="none"/>'
+        for i,y in enumerate(range(150,252,7)):
+            w=(14,18,11,16,19,12,15,18,10,16,13,19,12,15,14)[i%15]
+            R+=f'<path d="M116 {y} h{w} M{139-(i%3)} {y} h{4+(i%3)}" stroke="#9a96a6" stroke-width="2" stroke-linecap="round"/>'
+        R+='<path d="M116 256 h13 M134 256 h9" stroke="#e0475b" stroke-width="3.4" stroke-linecap="round"/>'
+        P=["M94 120 Q88 142 110 140","M166 120 Q172 142 150 140"]
+        s=R+"".join(f'<path d="{p}" stroke="rgba(0,0,0,.13)" stroke-width="20" fill="none" stroke-linecap="round"/><path d="{p}" stroke="{col}" stroke-width="17" fill="none" stroke-linecap="round"/>' for p in P)
+        if cuff: s+=f'<circle cx="112" cy="139" r="9.5" fill="{cuff}"/><circle cx="148" cy="139" r="9.5" fill="{cuff}"/>'
+        for hx,d in ((114,1),(146,-1)):  # thumb in front, fingers behind the paper's top edge
+            s+=f'<ellipse cx="{hx}" cy="139" rx="8.5" ry="7.5" fill="{skin}"/><path d="M{hx-2*d} 134 q{5*d} -1 {6*d} 5" stroke="rgba(0,0,0,.18)" stroke-width="1.2" fill="none" stroke-linecap="round"/>'
+        return s
+    elif m=="candle": # cupping a small lit jar candle at chest height, gazing at it
+        P=["M94 120 Q84 152 114 160","M166 120 Q176 152 146 160"]
+        s='<circle cx="130" cy="140" r="34" fill="url(#cglow)"/><defs><radialGradient id="cglow"><stop offset="0" stop-color="#ffd98a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient></defs>'
+        s+="".join(f'<path d="{p}" stroke="rgba(0,0,0,.13)" stroke-width="20" fill="none" stroke-linecap="round"/><path d="{p}" stroke="{col}" stroke-width="17" fill="none" stroke-linecap="round"/>' for p in P)
+        s+='<rect x="118" y="138" width="24" height="28" rx="5" fill="#e9b872"/><rect x="118" y="138" width="24" height="28" rx="5" fill="none" stroke="rgba(120,70,20,.35)" stroke-width="1.2"/>'
+        s+='<ellipse cx="130" cy="139" rx="11" ry="3" fill="#fff4dc"/><rect x="121" y="149" width="18" height="9" rx="2" fill="#fbf3e4"/><path d="M124 153.5 h12" stroke="#c9a77a" stroke-width="1.4"/>'
+        s+='<path d="M130 139 v-4" stroke="#3a2a22" stroke-width="1.4"/><path d="M130 122 q-5 7 -3 11 q3 3 6 0 q2 -4 -3 -11z" fill="#ffb84a"/><path d="M130 127 q-2 4 -1 6 q1.5 1.5 3 0 q0.5 -3 -2 -6z" fill="#fff1c2"/>'
+        for hx,d in ((121,1),(139,-1)):  # palms round the jar, fingers wrapping its sides
+            s+=f'<path d="M{hx-5*d} 166 q{-3*d} -12 {1*d} -20 q{4*d} -4 {8*d} 0 q{2*d} 10 {-1*d} 20z" fill="{skin}"/><path d="M{hx+2*d} 152 h{4*d} M{hx+1.5*d} 157 h{4.5*d}" stroke="rgba(0,0,0,.16)" stroke-width="1.1" stroke-linecap="round"/>'
+        return s
+    elif m=="onegift": # holding out ONE small wrapped present in both hands ("a little less" is enough)
+        P=["M94 120 Q84 160 106 170","M166 120 Q176 160 154 170"]
+        s="".join(f'<path d="{p}" stroke="rgba(0,0,0,.13)" stroke-width="20" fill="none" stroke-linecap="round"/><path d="{p}" stroke="{col}" stroke-width="17" fill="none" stroke-linecap="round"/>' for p in P)
+        s+='<ellipse cx="130" cy="176" rx="22" ry="3" fill="#000" opacity=".06"/><rect x="113" y="146" width="34" height="26" rx="3" fill="#e0475b"/><rect x="127" y="146" width="6" height="26" fill="#ffd166"/><rect x="113" y="156.5" width="34" height="5" fill="#ffd166" opacity=".9"/>'
+        s+='<path d="M130 146 q-9 -9 -12 -1 q5 4 12 1 q9 -9 12 -1 q-5 4 -12 1" fill="#ffd166"/>'
+        s+=f'<ellipse cx="111" cy="167" rx="8" ry="7" fill="{skin}"/><ellipse cx="149" cy="167" rx="8" ry="7" fill="{skin}"/>'
+        return s
+    elif m in ("mug","popcorn"): # both hands round a steaming mug / a popcorn bowl held at the chest
+        P=["M94 120 Q84 152 112 160","M166 120 Q176 152 148 160"]
+        s="".join(f'<path d="{p}" stroke="rgba(0,0,0,.13)" stroke-width="20" fill="none" stroke-linecap="round"/><path d="{p}" stroke="{col}" stroke-width="17" fill="none" stroke-linecap="round"/>' for p in P)
+        if m=="mug":
+            s+='<g fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" opacity=".75"><path d="M124 128 q-5 -7 0 -13 q5 -6 0 -12"/><path d="M135 126 q5 -7 0 -13 q-5 -6 0 -12"/></g>'
+            s+='<path d="M117 136 h26 v24 q0 7 -7 7 h-12 q-7 0 -7 -7z" fill="#c2577a"/><path d="M143 142 q9 0 9 7 q0 7 -9 7" stroke="#c2577a" stroke-width="4" fill="none"/><ellipse cx="130" cy="136" rx="13" ry="3" fill="#6b3a2a"/>'
+            hands=((119,1),(141,-1))
+        else:
+            for i,(x,y) in enumerate(((112,136),(121,131),(131,129),(141,131),(149,136),(117,128),(127,124),(138,124),(145,128),(132,119),(122,121))):
+                s+=f'<circle cx="{x}" cy="{y}" r="{6.5-(i%3)*0.6}" fill="#fff6dc" stroke="#e6cf96" stroke-width="1"/>'
+            s+='<path d="M106 138 h48 l-6 24 q-18 6 -36 0z" fill="#e0475b"/><path d="M114 138 l3 25 M130 138 v26 M146 138 l-3 25" stroke="#ffffff" stroke-width="5"/>'
+            hands=((112,1),(148,-1))
+        for hx,d in hands: s+=f'<ellipse cx="{hx}" cy="156" rx="8" ry="7.5" fill="{skin}"/>'
+        return s
     elif m=="calm":  P=["M94 120 q-6 40 20 70","M166 120 q6 40 -20 70"]; ends=[(114,190),(146,190)]
     else:            P=["M94 120 q-14 42 -8 82","M166 120 q34 -8 42 -56"]; ends=[(86,202),(208,64)]
     s="".join(f'<path d="{p}" stroke="rgba(0,0,0,.13)" stroke-width="20" fill="none" stroke-linecap="round"/><path d="{p}" stroke="{col}" stroke-width="17" fill="none" stroke-linecap="round"/>' for p in P)
@@ -156,7 +208,7 @@ def adult(m,skin,top,bottom_c,shoe_c,no_arms=False,bottom="slim",jacket=None,lap
     belt_s=f'<rect x="98" y="192" width="64" height="7" rx="3" fill="{belt}"/><rect x="126" y="191" width="9" height="9" rx="2" fill="#ffd166"/>' if belt else ''
     bulge=(f'<ellipse cx="130" cy="172" rx="42" ry="25" fill="{jacket or top}"/>' if m in ("stuffed","doze") else '')
     crease=('<path d="M110 190 q20 8 40 0" stroke="rgba(0,0,0,.10)" stroke-width="3" fill="none" stroke-linecap="round"/>' if m in ("stuffed","doze") else '')
-    return sh+hair_back+extra_back+b+bulge+outfit(top,jacket,lapel)+crease+belt_s+neck+strap+('' if no_arms else arms(m,sleeve or jacket or top,skin))+face(m,skin,lashes)+hair_front+extra+(gasp_hands(skin) if m=="gasp" and not no_arms else '')
+    return sh+hair_back+extra_back+b+bulge+outfit(top,jacket,lapel)+crease+belt_s+neck+strap+('' if no_arms else arms(m,sleeve or jacket or top,skin))+face({'candle':'read','mug':'calm','popcorn':'happy'}.get(m,m),skin,lashes)+hair_front+extra+(gasp_hands(skin) if m=="gasp" and not no_arms else '')
 
 HAIR={
  # Milo: oversized sage hoodie under an open denim jacket, cargo trousers, chunky sneakers, crossbody bag

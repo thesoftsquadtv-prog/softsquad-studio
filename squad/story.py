@@ -164,6 +164,19 @@ def _():
      beat(bedroom(True,"12:59"),[cap("Her reply: 😳",False,90),card("<small>Kemi · now</small>I was hoping you'd ask 💗<br>saturday?",500,720,0.3),ch("Milo",20,1020,520,[[0,"listen"],[1.0,"gasp"]],bob=False),over(blanket("#9fc7a4"))],3.4,[(0.3,"buzz"),(1.0,"ding")]),
      beat(bedroom(True,"1:00"),[cap("Toffee: you're<br>welcome 😌",False,84),subt("Part 5: the date 💗",1.0,770),ch("Milo",20,1020,520,"happy",bob=False),over(blanket("#9fc7a4")),ch("Toffee",540,1290,240,"spark")],3.2,[(0.2,"pop")]),
     ])
+@story(24,"ep24-milos-crush-5","Milo's Crush, Part 5: The Date ☕💗 #shorts",
+ "the date 💗☕ the barista finally got his name right (Kemi may have helped 😌) follow for part 6 👀\n\nwhat was your best first date? 👇\n\n#thesoftsquad #crush #firstdate #coffee #relatable #animation #shorts",
+ ["crush","first date","coffee shop","the soft squad","animation"])
+def _():
+    return build([
+     beat(bedroom(False,"10:02"),[cap("Saturday. The date<br>is at 2. 😳",True,80),subt(tag("Milo's Crush · Part 5"),0.5,770),ch("Milo",220,880,640,"forced")],3.0,[(0,"pop")]),
+     beat(bedroom(False,"12:47"),[cap("Outfit #14…",False,84),subt("Toffee: “the first one.”",1.0,770),H('<svg viewBox="0 0 220 110" width="260" height="130"><ellipse cx="110" cy="100" rx="105" ry="9" fill="#000" opacity=".08"/><path d="M12 98 q8 -34 52 -36 q40 -2 52 30 z" fill="#6f8fb8"/><path d="M70 98 q10 -46 64 -44 q50 4 70 44z" fill="#e0a43a"/><path d="M40 74 q30 -30 78 -22 q30 6 34 24 q-50 -8 -112 -2z" fill="#b8a6e6"/><path d="M90 56 q24 -22 60 -10 q14 6 10 16 q-34 -10 -70 -6z" fill="#a8cfac"/><path d="M150 92 l40 -30 l14 8 l-30 26z" fill="#f4a6b8"/><path d="M24 96 q20 -6 30 4" stroke="rgba(0,0,0,.15)" stroke-width="3" fill="none"/></svg>',330,1192,250,t0=0.3),ch("Milo",60,900,520,"deadpan"),ch("Toffee",560,1300,220,"spark",pop_in=True)],3.2,[(0.2,"pop"),(1.0,"ding")]),
+     beat("cafe",[cap("2:00 PM. She’s<br>already there 💗",False,80),ch("Kemi",520,900,520,"spark"),ch("Milo",60,900,520,"forced"),over(cafe_table())],3.0,[(0.2,"pop")]),
+     beat("cafe",[cap("The barista:",False,84),card("☕ <b>Oat latte for… MILO 🤍</b>",650,720,0.3),ch("Milo",60,900,520,[[0,"listen"],[1.2,"gasp"]]),ch("Kemi",520,900,520,"calm"),over(cafe_table())],3.2,[(0.3,"ding")]),
+     beat("cafe",[cap("Kemi: “I might have<br>told her your name.” 😌",False,74),ch("Kemi",520,900,520,"forced"),ch("Milo",60,900,520,"happy"),over(cafe_table())],3.4,[(0.2,"pop")]),
+     beat("street_evening",[cap("They talked for<br>4 hours. ☕☕☕☕",False,80),subt("Part 6: who says it first? 💗",1.2,770),ch("Milo",60,900,520,"calm"),ch("Kemi",520,900,520,"calm")],3.6,[(0.2,"ding")]),
+    ])
+
 if __name__=="__main__":
     n=int(sys.argv[1]); e=ST[n]
     sys.argv=[sys.argv[0]]+sys.argv[2:]
