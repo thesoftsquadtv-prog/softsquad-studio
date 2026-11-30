@@ -107,7 +107,7 @@ def main():
         for f, a, b, at in e["vo_segments"]:
             seg = os.path.join(tmp, "seg.wav")
             run(["ffmpeg", "-v", "error", "-y", "-ss", str(a), "-to", str(b), "-i", f, "-ac", "1", "-ar", "48000",
-                 "-af", "afade=t=in:d=0.03,areverse,afade=t=in:d=0.08,areverse", seg])
+                 "-af", "afade=t=in:d=0.03,areverse,afade=t=in:d=0.2,areverse", seg])
             sr, x = wavfile.read(seg); i = int(at * 48000); x = x.astype(np.float32)[: len(track) - i]
             track[i:i + len(x)] += x
         vo = os.path.join(tmp, "vo.wav"); wavfile.write(vo, 48000, track.astype(np.int16)); off = 0

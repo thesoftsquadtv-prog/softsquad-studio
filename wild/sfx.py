@@ -19,7 +19,8 @@ def add(b, x, t, pan=.5, g=1.):
 def crunch(g=1.):
     """one paw in dry snow: a cluster of tiny crackles under a soft compressed-noise body"""
     n = int(0.22 * SR); t = np.arange(n) / SR
-    body = filt(rng.standard_normal(n), 'band', [300, 2400]) * np.exp(-((t - 0.05) / 0.05) ** 2)
+    hi = rng.uniform(1700, 3200); w = rng.uniform(0.035, 0.07)
+    body = filt(rng.standard_normal(n), 'band', [rng.uniform(220, 380), hi]) * np.exp(-((t - 0.05) / w) ** 2)
     cr = np.zeros(n)
     for _ in range(rng.integers(25, 45)):
         i = int(rng.uniform(0.01, 0.16) * SR); L = rng.integers(20, 90)
@@ -30,7 +31,9 @@ def crunch(g=1.):
 def dive(g=1.):
     n = int(1.2 * SR); t = np.arange(n) / SR
     # deep muffled 'whumpf' of a body punching into powder: low-mid air displacement, soft powdery crest, no sub boom
-    whumpf = filt(rng.standard_normal(n), 'band', [90, 260]) * np.clip(t / 0.03, 0, 1) * np.exp(-t * 9) * 2.2
+    whumpf = filt(rng.standard_normal(n), 'band', [140, 330]) * np.clip(t / 0.04, 0, 1) * np.exp(-t * 9) * 1.5
+    for k in range(5):   # granular crust break + scatter
+        d0 = int(rng.uniform(0.0, 0.25) * SR); c = crunch(rng.uniform(.4, .9)); e = min(n, d0 + len(c)); whumpf[d0:e] += c[:e - d0] * 0.9
     body = filt(rng.standard_normal(n), 'band', [250, 1400]) * np.exp(-((t - 0.07) / 0.08) ** 2) * 0.7
     powder = filt(rng.standard_normal(n), 'band', [1200, 4500]) * np.clip(t / 0.08, 0, 1) * np.exp(-t * 4.5) * 0.18
     return (whumpf + body + powder) * g
@@ -84,7 +87,7 @@ def main():
         if k == "steps":
             t0, t1, pace, g = e[1:5]; tt = t0; j = 0
             while tt < t1:
-                add(b, crunch(), tt + rng.uniform(-.02, .02), 0.4 + 0.2 * (j % 2), g * rng.uniform(.7, 1)); tt += pace * rng.uniform(.85, 1.15); j += 1
+                add(b, crunch(), tt + rng.uniform(-.03, .03), 0.42 + 0.16 * (j % 2) + rng.uniform(-.05, .05), g * rng.uniform(.5, 1)); tt += pace * rng.uniform(.75, 1.3) * (1.6 if rng.random() < .15 else 1); j += 1
         elif k == "scurry": add(b, scurry(e[2] - e[1], e[3]), e[1], 0.55, 1)
         elif k == "dive": add(b, dive(e[2]), e[1])
         elif k == "whoosh": add(b, whoosh(e[2]), e[1], 0.5)
