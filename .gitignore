@@ -10,3 +10,4 @@ bedroom/f*.png
 food/*.png
 */out/
 *.log
+!brand/wild/*.jpg
