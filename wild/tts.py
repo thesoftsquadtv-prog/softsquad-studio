@@ -4,7 +4,7 @@
 One call per run (never auto-retried: paid API). Prints audio length + estimated cost.
 GEMINI_API_KEY from the env, never printed."""
 import os, sys, json, base64, wave, urllib.request, urllib.error
-VOICE = "Algieba"                      # channel narrator (chosen 30 Nov 2026, see WILD.md)
+VOICE = "Algenib"                      # channel narrator (chosen 30 Nov 2026 test #2: deepest + most cinematic, see WILD.md)
 MODEL = "gemini-2.5-pro-preview-tts"
 STYLE = ("Narrate like a seasoned wildlife documentary presenter: a deep, warm, unhurried voice with gravitas, "
          "slow, low, slightly hushed and suspenseful, with weight on key words and natural pauses. "
