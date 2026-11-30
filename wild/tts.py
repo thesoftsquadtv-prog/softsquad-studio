@@ -8,7 +8,7 @@ VOICE = "Algenib"                      # channel narrator (chosen 30 Nov 2026 te
 MODEL = "gemini-2.5-pro-preview-tts"
 STYLE = ("Narrate like a seasoned wildlife documentary presenter: a deep, warm, unhurried voice with gravitas, "
          "slow, low, slightly hushed and suspenseful, with weight on key words and natural pauses. "
-         "Never cheerful, never like an audiobook. Hold a long pause at every ellipsis and every blank line, "
+         "Speak with a refined British English accent (Received Pronunciation) from the first word to the last — never American. Never cheerful, never like an audiobook. Hold a long pause at every ellipsis and every blank line, "
          "and let 'Then—' hang in silence.\n\n")
 def main():
     txt, out = sys.argv[1], sys.argv[2]

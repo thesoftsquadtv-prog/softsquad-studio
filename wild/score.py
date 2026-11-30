@@ -80,7 +80,7 @@ def main():
     n = int(4 * SR); tt = np.arange(n) / SR
     boom = np.sin(2 * np.pi * np.cumsum(70 * np.exp(-tt * 3) + 32) / SR) * np.exp(-tt * 1.6)
     boom += lp(rng.standard_normal(n), 300) * np.exp(-tt * 9) * 0.6
-    add(buf, boom, S, 0.5, 0.55)
+    add(buf, hp(boom, 45), S, 0.5, 0.28)   # restrained: the snow-dive sound carries the hit
     # swell: major (relative) — F major over D → hopeful wonder, then warm resolve chords
     for j, i in enumerate([-24, -12, 0, 4, 7, 12, 16]):
         n = int((L - S + 1) * SR)

@@ -29,10 +29,15 @@ def crunch(g=1.):
 
 def dive(g=1.):
     n = int(1.2 * SR); t = np.arange(n) / SR
-    thump = np.sin(2 * np.pi * np.cumsum(90 * np.exp(-t * 8) + 45) / SR) * np.exp(-t * 7)
-    swish = filt(rng.standard_normal(n), 'band', [200, 3000]) * np.exp(-((t - 0.06) / 0.09) ** 2) * 0.8
-    spray = filt(rng.standard_normal(n), 'high', 2500) * np.exp(-t * 6) * np.clip(t / 0.05, 0, 1) * 0.35
-    return (thump * 0.9 + swish + spray) * g
+    # deep muffled 'whumpf' of a body punching into powder: low-mid air displacement, soft powdery crest, no sub boom
+    whumpf = filt(rng.standard_normal(n), 'band', [90, 260]) * np.clip(t / 0.03, 0, 1) * np.exp(-t * 9) * 2.2
+    body = filt(rng.standard_normal(n), 'band', [250, 1400]) * np.exp(-((t - 0.07) / 0.08) ** 2) * 0.7
+    powder = filt(rng.standard_normal(n), 'band', [1200, 4500]) * np.clip(t / 0.08, 0, 1) * np.exp(-t * 4.5) * 0.18
+    return (whumpf + body + powder) * g
+
+def whoosh(g=1.):
+    n = int(0.7 * SR); t = np.arange(n) / SR
+    return filt(rng.standard_normal(n), 'band', [180, 1200]) * np.sin(np.pi * t / 0.7) ** 3 * g
 
 def scurry(dur, g=1.):
     n = int(dur * SR); x = np.zeros(n)
@@ -41,7 +46,7 @@ def scurry(dur, g=1.):
         L = int(rng.uniform(0.004, 0.012) * SR); i = int(t * SR)
         x[i:i + L] += rng.standard_normal(min(L, n - i)) * np.hanning(min(L, n - i)) * rng.uniform(.4, 1)
         t += rng.uniform(0.018, 0.06) if rng.random() > .15 else rng.uniform(0.15, 0.4)   # bursts and stops
-    x = filt(filt(x, 'high', 2500), 'low', 9000)
+    x = filt(filt(x, 'high', 700), 'low', 3200, 4)          # muffled: heard through snow
     return x * np.minimum(1, np.arange(n) / (0.1 * SR)) * g
 
 def sniff(g=1.):
@@ -82,10 +87,12 @@ def main():
                 add(b, crunch(), tt + rng.uniform(-.02, .02), 0.4 + 0.2 * (j % 2), g * rng.uniform(.7, 1)); tt += pace * rng.uniform(.85, 1.15); j += 1
         elif k == "scurry": add(b, scurry(e[2] - e[1], e[3]), e[1], 0.55, 1)
         elif k == "dive": add(b, dive(e[2]), e[1])
+        elif k == "whoosh": add(b, whoosh(e[2]), e[1], 0.5)
         elif k == "sniff": add(b, sniff(e[2]), e[1], 0.5)
         elif k == "breath": add(b, breath(e[2]), e[1], 0.5)
         elif k == "shake": add(b, shake(e[2]), e[1], 0.5)
     b = b[: int(L * SR)]
+    fo = int(2.0 * SR); b[-fo:] *= np.linspace(1, 0, fo)[:, None] ** 1.5      # gentle tail
     b /= np.abs(b).max() + 1e-9; b *= 0.8
     wavfile.write(sys.argv[2], SR, (b * 32767).astype(np.int16)); print(sys.argv[2])
 if __name__ == "__main__": main()
