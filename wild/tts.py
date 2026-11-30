@@ -6,9 +6,10 @@ GEMINI_API_KEY from the env, never printed."""
 import os, sys, json, base64, wave, urllib.request, urllib.error
 VOICE = "Algieba"                      # channel narrator (chosen 30 Nov 2026, see WILD.md)
 MODEL = "gemini-2.5-pro-preview-tts"
-STYLE = ("Read this as the narrator of a calm, intimate wildlife documentary. Warm, hushed and unhurried, "
-         "like telling a quiet secret about nature; gentle wonder, never dramatic or salesy. "
-         "Respect the ellipses and line breaks as soft pauses.\n\n")
+STYLE = ("Narrate like a seasoned wildlife documentary presenter: a deep, warm, unhurried voice with gravitas, "
+         "slow, low, slightly hushed and suspenseful, with weight on key words and natural pauses. "
+         "Never cheerful, never like an audiobook. Hold a long pause at every ellipsis and every blank line, "
+         "and let 'Then—' hang in silence.\n\n")
 def main():
     txt, out = sys.argv[1], sys.argv[2]
     voice = sys.argv[3] if len(sys.argv) > 3 else VOICE

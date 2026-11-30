@@ -96,14 +96,35 @@ def main():
     vid = os.path.join(tmp, "video.mp4")
     run(["ffmpeg", "-v", "error", "-y", *inp, "-filter_complex", ";".join(fc), "-map", "[vout]", "-r", str(FPS),
          "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-pix_fmt", "yuv420p", vid])
-    # audio: VO (offset) + music ducked under it, loudness-normalised
-    vo, mu, off = e["vo"], e["music"], e.get("vo_offset", 0.4)
-    af = (f"[0:a]aresample=48000,pan=stereo|c0=c0|c1=c0,adelay={int(off*1000)}|{int(off*1000)},apad,atrim=0:{T},asplit=2[vo][key];"
-          f"[1:a]aresample=48000,atrim=0:{T},volume=0.55[m];"
-          f"[m][key]sidechaincompress=threshold=0.03:ratio=6:attack=40:release=600[md];"
-          f"[vo][md]amix=inputs=2:normalize=0:duration=first,afade=t=out:st={T-1.2}:d=1.2,loudnorm=I=-14:TP=-1.5:LRA=9[a]")
+    # audio: VO (one file at vo_offset, or vo_segments [[file, in, out, at], ...] placed on the timeline)
+    #        + our score ducked under the voice + natural sound design (sfx), loudness-normalised
+    if e.get("vo_segments"):
+        import numpy as np
+        from scipy.io import wavfile
+        track = np.zeros(int((T + 1) * 48000), np.float32)
+        for f, a, b, at in e["vo_segments"]:
+            seg = os.path.join(tmp, "seg.wav")
+            run(["ffmpeg", "-v", "error", "-y", "-ss", str(a), "-to", str(b), "-i", f, "-ac", "1", "-ar", "48000",
+                 "-af", "afade=t=in:d=0.03,areverse,afade=t=in:d=0.08,areverse", seg])
+            sr, x = wavfile.read(seg); i = int(at * 48000); x = x.astype(np.float32)[: len(track) - i]
+            track[i:i + len(x)] += x
+        vo = os.path.join(tmp, "vo.wav"); wavfile.write(vo, 48000, track.astype(np.int16)); off = 0
+    else:
+        vo, off = e["vo"], e.get("vo_offset", 0.4)
+    mu = e["music"]; mg = e.get("music_gain", 0.55); sfx = e.get("sfx"); sg = e.get("sfx_gain", 0.5)
+    vg = e.get("vo_gain", 1.0)
+    af = (f"[0:a]aresample=48000,volume={vg},pan=stereo|c0=c0|c1=c0,adelay={int(off*1000)}|{int(off*1000)},apad,atrim=0:{T},asplit=2[vo][key];"
+          f"[1:a]aresample=48000,atrim=0:{T},volume={mg}[m];"
+          f"[m][key]sidechaincompress=threshold=0.03:ratio=5:attack=40:release=700[md];")
+    ins = ["-i", vo, "-i", mu]
+    if sfx:
+        ins += ["-i", sfx]
+        af += f"[2:a]aresample=48000,atrim=0:{T},volume={sg}[fx];[vo][md][fx]amix=inputs=3:normalize=0:duration=first,"
+    else:
+        af += "[vo][md]amix=inputs=2:normalize=0:duration=first,"
+    af += f"afade=t=out:st={T-1.2}:d=1.2,loudnorm=I=-14:TP=-1.5:LRA=11[a]"
     aud = os.path.join(tmp, "audio.m4a")
-    run(["ffmpeg", "-v", "error", "-y", "-i", vo, "-i", mu, "-filter_complex", af, "-map", "[a]", "-ar", "48000", "-c:a", "aac", "-b:a", "192k", aud])
+    run(["ffmpeg", "-v", "error", "-y", *ins, "-filter_complex", af, "-map", "[a]", "-ar", "48000", "-c:a", "aac", "-b:a", "192k", aud])
     run(["ffmpeg", "-v", "error", "-y", "-i", vid, "-i", aud, "-map", "0:v", "-map", "1:a", "-c", "copy", "-shortest", "-movflags", "+faststart", out])
     if stills:
         base = os.path.splitext(out)[0]
