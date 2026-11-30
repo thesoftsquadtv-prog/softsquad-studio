@@ -48,10 +48,10 @@ Charity: "make sure things that are out of place should be looked out for."
 | The Soft Squad | 7950757 | @thesoftsquadtv (UCqB4THOyaFT8sijRU3zO_YQ) + TikTok @thesoftsquadtv | Animated young-adult friends (Milo, Kemi, Juno, Amara, cat Toffee). Relatable list Shorts ("Things That Are Actually Okay" is the benchmark hit), storylines (Milo's crush), lofi long-form. |
 | safe space after dark | 8203121 | @safespaceafterdark (UCXCvuTo7jABH4W0nFqcZl9A) | Late-night emotional moments: love, heartbreak, missing someone, healing, being held. Lowercase first-person caption hook, soft italic serif (Cormorant Garamond italic). |
 | Soft Ambience | 8203178 | @softambiencehours (UChc-SW4ldZkAWd3NmrBFW1A) | Cosy homes in every kind of weather. Each house has its own little story (someone at a window, a door swinging, a lantern). Short loops (20–60 s) that loop seamlessly. |
-| Crumb Club | 8212990 | @thecrumbclub (UC_H2r0rLOvUhpxDi2N0CztQ) | Funny photoreal food world: alive food with little dramas, humans never notice (kitchen-chaos skits, food moments, food in love). Made with Gemini image + Omni video. **Read `food/CRUMB_CLUB.md`**; needs the Default cloud environment. |
+| Into the Wild Hours (was Crumb Club) | 8212990 | UC_H2r0rLOvUhpxDi2N0CztQ (renamed 30 Nov) | Nature & wildlife documentaries from REAL footage (Pixabay / Wikimedia Commons) with our own script, TTS narration, music and edit: a daily Short at 19:00 + a weekly 8–15 min episode on Sundays. **Read `wild/WILD.md`**; needs the Default cloud environment (PIXABAY_KEY, GEMINI_API_KEY). Crumb Club food videos stopped 30 Nov. |
 
 Timezone for all brands: Africa/Lagos. **Charity's rule (20 Nov 2026): every video goes out by 19:00 Lagos — nothing scheduled after 19:00 or overnight.**
-Daily slots (Lagos): Soft Squad 16:00 + 19:00 (YouTube + TikTok; 19:00 filled through 2 Dec), safe space after dark 18:00, Soft Ambience 18:30, Crumb Club 19:00. The daily manager runs at 10:43, so it schedules for the same day's slots (or the next free day). Always check getScheduledPosts first so nothing double-posts; if you find any post scheduled after 19:00, move it to that brand's slot.
+Daily slots (Lagos): Soft Squad 16:00 + 19:00 (YouTube + TikTok; 19:00 filled through 2 Dec), safe space after dark 18:00, Soft Ambience 18:30, Into the Wild Hours 19:00. The daily manager runs at 10:43, so it schedules for the same day's slots (or the next free day). Always check getScheduledPosts first so nothing double-posts; if you find any post scheduled after 19:00, move it to that brand's slot.
 
 ## Results so far (first 11 h)
 - safe space after dark "what i need right now": 652 views, 52% viewed, 3 subs — strong start.
@@ -152,7 +152,7 @@ Daily slots (Lagos): Soft Squad 16:00 + 19:00 (YouTube + TikTok; 19:00 filled th
 - **Highest visual quality, always.** She checks details: realistic proportions, clothes that drape, limbs one skin tone, objects sitting correctly, hands where they should be. Check stills at full size before every full render. Never cut corners to hit volume.
 - Original work only: our own characters, scenes and synthesised music. Take the *feeling* of a trend, never copy someone's video, sound, character or logo.
 - Never put "Ghibli" in titles. Don't add the Kindly Ledger link to descriptions until she says so.
-- `madeForKids: false`, `isAiGeneratedContent: false` (stylised animation, not realistic people) — except Crumb Club: `true` (photoreal AI; see food/CRUMB_CLUB.md).
+- `madeForKids: false`, `isAiGeneratedContent: false` (stylised animation, not realistic people) — Into the Wild Hours uses real footage → `false` (see wild/WILD.md).
 - Heavy topics (crying, heartbreak) stay tender and human, never hopeless; no self-harm content.
 - Avoid mass-produced repetition (YouTube inauthentic-content policy): every video genuinely different.
 
