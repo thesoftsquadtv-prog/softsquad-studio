@@ -10,6 +10,18 @@ Calm, beautiful, story-led wildlife documentaries made from **real footage** wit
 - **Shorts (45–60 s, 9:16) are trailers, not separate content.** Every day at 19:00 Lagos on the days without an episode (and as extra discovery on episode days if it's strong): the single most gripping moment from an episode (the fox's snow dive, the owl's silent flight), with one wow fact, ending on "full episode on the channel". Use YouTube's "related video" link to the episode. Each episode yields 3–5 Shorts.
 - Plan a week at a time: Monday's run picks the 3 episode subjects for the week (season theme, calendar, what performed) and checks Pixabay/Commons has enough footage for each (≥ 25–40 distinct clips for a 12-minute episode; if not, pick another subject).
 
+## Storytelling like a wildlife film (Charity, 30 Nov — the first test "didn't give documentary vibe")
+Charity wants the feel of the big wildlife broadcasters' films: suspense, a storyline, the voice telling it as it unfolds. The first test failed because the voice didn't fit, there was no suspense or story, and we only showed the fox — never the mouse. Every Short and episode must now be built like this:
+- **Two sides of the story.** A hunt needs the hunter AND the hunted: show the fox, then cut to the mouse/vole going about its life (under the snow, nibbling, unaware), then back to the fox. Intercut them to build tension. Every story has stakes: who wants what, what's in the way, what happens.
+- **Structure (even a 50 s Short):** 1) hook — an arresting image + one line ("Beneath this snow, something is moving."), 2) set the scene and the stakes, 3) build tension — slow, patient shots, the predator listening, tiny movements, the prey unaware, 4) **the moment** — silence, then the strike/payoff, 5) the resolution and a closing line that lands a feeling or a wow fact.
+- **Let the pictures breathe.** The narrator does NOT talk over everything: short lines, then pauses of 2–5 s where we just watch and listen (wind, crunching snow, breath). Silence right before the payoff. Long episodes can have 10–20 s stretches with no narration.
+- **The voice:** deep, warm, unhurried, slightly hushed, with gravitas — an experienced natural-history narrator, never a cheerful explainer or an audiobook reader. Use Gemini TTS with a style instruction (e.g. "Narrate like a seasoned wildlife documentary presenter: slow, low, hushed and suspenseful, with weight on key words and natural pauses") and test several voices; pick the deepest, most cinematic one, and keep it for every video. Write narration in short, rhythmic sentences ("She waits. She listens. Then—").
+- **Score and sound:** cinematic, not lofi — low strings/pads and a soft pulse that build under the tension, drop to near-silence before the strike, then swell on the payoff. Natural sound effects on every action (snow crunch, the dive, wind, rustle, wingbeats), layered from the clips and our own synthesis.
+- **Picture:** slow push-ins and gentle reframing, close-ups of eyes/ears/paws, slow-motion for the key moment (if the clip allows), consistent colour grade, letterbox-free full frame. No captions in long episodes except a title card and chapter titles; Shorts get minimal captions (key line only), not subtitles of everything.
+- **Footage hunt:** before writing, collect clips for EVERY beat (hunter, prey, habitat, the moment, the aftermath). If a key beat (e.g. the prey) has no real footage, choose another story — don't tell a hunt without the hunted.
+- **Editing different clips into one sequence is fine** (that's how wildlife films are cut), as long as everything shown is real behaviour of that species and the narration doesn't claim false specifics (no invented names, counts or outcomes for "this exact" animal).
+- **Self-check before sending:** "Would this sit next to a big broadcaster's wildlife clip without feeling cheap? Is there suspense? Did I show both sides? Does the voice give chills?"
+
 ## Footage (real only — never AI-generated animals)
 1. **Pixabay videos API** (`PIXABAY_KEY` env var; `https://pixabay.com/api/videos/?key=…&q=fox&per_page=50`; download the `large`/`medium` file from cdn.pixabay.com). Pixabay Content License: free for commercial use, no attribution required (credit Pixabay anyway in the description). Don't use clips with visible logos/watermarks or identifiable people.
 2. **Wikimedia Commons** (no key): only files that are **public domain, CC0 or CC BY / CC BY-SA**; record author + licence + link for every clip and put the credits in the description. Never NC/ND licences.
@@ -18,7 +30,7 @@ Calm, beautiful, story-led wildlife documentaries made from **real footage** wit
 
 ## Honesty rules (a nature audience notices)
 - **Facts must be true**: check every fact against 2 reputable sources (national wildlife agencies, museums, universities, National Geographic, BBC Earth, Audubon, WWF, peer-reviewed). No invented numbers or behaviour.
-- **Footage must match the words**: don't say "this fox" across clips of different foxes; tell stories as "a red fox…", "foxes…". If footage of the exact behaviour doesn't exist, narrate around it — never fake it.
+- **Footage must match the words**: everything shown is real behaviour of the named species; don't attach invented specifics to one individual. If footage of a key behaviour doesn't exist, pick another story — never fake it.
 - Species shown must be the species named (check the clip's tags/description and look at it).
 
 ## Originality (YouTube reused-content policy)
