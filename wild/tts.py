@@ -21,7 +21,7 @@ def main():
                                  data=json.dumps(body).encode(), method="POST",
                                  headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"], "Content-Type": "application/json"})
     try:
-        with urllib.request.urlopen(req, timeout=300) as r: d = json.load(r)
+        with urllib.request.urlopen(req, timeout=900) as r: d = json.load(r)
     except urllib.error.HTTPError as e:
         sys.exit(f"HTTP {e.code}: {e.read().decode()[:600]}")
     part = d["candidates"][0]["content"]["parts"][0]["inlineData"]

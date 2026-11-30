@@ -31,9 +31,11 @@ def shot(s, d, out, cdir):
             u = f"(t-{ta})/{tb - ta}"; sm = f"({u})*({u})*(3-2*({u}))"
             xe = f"if(lt(t\\,{tb})\\,{xa:.1f}+({xb - xa:.1f})*{sm}\\,{xe})"
         xe = f"if(lt(t\\,{k[0][0]})\\,{k[0][1]:.1f}\\,{xe})"
-    vf = (f"crop={int(cw)}:{int(ch)}:'{xe}':{int(y)},scale=1080:1920:flags=lanczos,"
+    mi = f"minterpolate=fps=30:mi_mode=mci:mc_mode=aobmc:vsbmc=1," if s.get("interp") else ""   # smooth slow motion
+    vf = (f"crop={int(cw)}:{int(ch)}:'{xe}':{int(y)},{mi}scale=1080:1920:flags=lanczos,"
           f"scale=w='trunc(1080*(1+{p}*t/{d})/2)*2':h=-2:eval=frame:flags=bicubic,crop=1080:1920,setsar=1,fps={FPS}")
     if s.get("sharpen"): vf += f",unsharp=5:5:{s['sharpen']}"
+    if s.get("fx"): vf += "," + s["fx"]          # per-shot grade (colour match), e.g. colortemperature / colorbalance
     vf += ",eq=contrast=1.03:saturation=1.06,vignette=angle=0.35"
     sp = s.get("speed", 1.0)          # <1 = gentle slow motion (needs a 30+ fps source)
     if sp != 1.0: vf = f"setpts=PTS/{sp}," + vf

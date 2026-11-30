@@ -1,0 +1,254 @@
+{
+ "clips_dir": "/tmp/claude-0/clips",
+ "length": 72.6,
+ "xfade": 0.45,
+ "vo_segments": [
+  [
+   "/tmp/claude-0/vo/a.wav",
+   0.0,
+   5.05,
+   0.5
+  ],
+  [
+   "/tmp/claude-0/vo/a.wav",
+   5.55,
+   6.8,
+   6.05
+  ],
+  [
+   "/tmp/claude-0/vo/a.wav",
+   7.1,
+   15.35,
+   7.75
+  ],
+  [
+   "/tmp/claude-0/vo/a.wav",
+   15.82,
+   19.62,
+   16.85
+  ],
+  [
+   "/tmp/claude-0/vo/a.wav",
+   19.98,
+   21.7,
+   21.65
+  ],
+  [
+   "/tmp/claude-0/vo/b.wav",
+   0.0,
+   6.97,
+   24.0
+  ],
+  [
+   "/tmp/claude-0/vo/b.wav",
+   8.0,
+   9.86,
+   32.75
+  ],
+  [
+   "/tmp/claude-0/vo/b.wav",
+   11.4,
+   12.35,
+   37.45
+  ],
+  [
+   "/tmp/claude-0/vo/c1.wav",
+   0.25,
+   3.98,
+   43.3
+  ],
+  [
+   "/tmp/claude-0/vo/c1.wav",
+   5.05,
+   16.3,
+   47.9
+  ],
+  [
+   "/tmp/claude-0/vo/c2.wav",
+   0.3,
+   2.85,
+   59.7
+  ],
+  [
+   "/tmp/claude-0/vo/c2.wav",
+   4.0,
+   9.9,
+   63.1
+  ]
+ ],
+ "music": "/tmp/claude-0/out/score.wav",
+ "music_gain": 0.6,
+ "sfx": "/tmp/claude-0/out/sfx.wav",
+ "sfx_gain": 0.55,
+ "title": [
+  "The Sound",
+  "Beneath the Snow"
+ ],
+ "title_until": 3.4,
+ "shots": [
+  {
+   "src": "vole_snow.webm",
+   "in": 2.0,
+   "t0": 0,
+   "t1": 6.0,
+   "cx": 0.5,
+   "cy": 0.5,
+   "w": 0.8,
+   "push": 0.08
+  },
+  {
+   "src": "bankvole.webm",
+   "in": 13.0,
+   "t0": 6.0,
+   "t1": 11.0,
+   "cx": 0.42,
+   "w": 0.9,
+   "push": 0.06
+  },
+  {
+   "src": "vole_snow.webm",
+   "in": 12.0,
+   "t0": 11.0,
+   "t1": 16.4,
+   "cx": 0.5,
+   "w": 0.85,
+   "push": 0.05
+  },
+  {
+   "src": "bankvole.webm",
+   "in": 7.6,
+   "t0": 16.4,
+   "t1": 21.4,
+   "cx": 0.56,
+   "w": 0.85,
+   "push": 0.07
+  },
+  {
+   "src": "px311170.mp4",
+   "in": 8.5,
+   "t0": 21.4,
+   "t1": 25.8,
+   "cx": 0.4,
+   "cx1": 0.3,
+   "w": 1.0,
+   "push": 0.04
+  },
+  {
+   "src": "px212540.mp4",
+   "in": 1.0,
+   "t0": 25.8,
+   "t1": 29.6,
+   "cx": 0.5,
+   "w": 1.0,
+   "push": 0.06
+  },
+  {
+   "src": "foxcatch.webm",
+   "in": 17.0,
+   "t0": 29.6,
+   "t1": 35.0,
+   "cx": 0.4,
+   "cy": 0.5,
+   "w": 0.85,
+   "push": 0.07
+  },
+  {
+   "src": "vole_snow.webm",
+   "in": 18.0,
+   "t0": 35.0,
+   "t1": 37.8,
+   "cx": 0.5,
+   "w": 0.8,
+   "push": 0.04
+  },
+  {
+   "src": "foxcatch.webm",
+   "in": 23.8,
+   "t0": 37.8,
+   "t1": 40.0,
+   "cx": 0.4,
+   "w": 0.8,
+   "push": 0.05
+  },
+  {
+   "src": "foxcatch.webm",
+   "in": 26.0,
+   "t0": 40.0,
+   "t1": 45.45,
+   "cx": 0.4,
+   "cx1": 0.34,
+   "w": 0.8,
+   "push": 0.03,
+   "speed": 0.55,
+   "interp": true
+  },
+  {
+   "src": "foxcatch.webm",
+   "in": 31.5,
+   "t0": 45.45,
+   "t1": 50.5,
+   "cx": 0.45,
+   "w": 0.85,
+   "push": 0.04
+  },
+  {
+   "src": "px209818.mp4",
+   "in": 1.0,
+   "t0": 50.5,
+   "t1": 55.5,
+   "cx": 0.5,
+   "w": 1.0,
+   "push": 0.05
+  },
+  {
+   "src": "px311170.mp4",
+   "in": 4.5,
+   "t0": 55.5,
+   "t1": 59.7,
+   "cx": 0.72,
+   "w": 1.0,
+   "push": 0.05
+  },
+  {
+   "src": "px212540.mp4",
+   "in": 6.5,
+   "t0": 59.7,
+   "t1": 63.0,
+   "cx": 0.5,
+   "w": 1.0,
+   "push": 0.05
+  },
+  {
+   "src": "px273327.mp4",
+   "in": 0.5,
+   "t0": 63.0,
+   "t1": 72.6,
+   "cx": 0.33,
+   "cx1": 0.55,
+   "w": 1.0,
+   "push": 0.04,
+   "fx": "colorbalance=rs=.06:gs=.0:bs=-.10:rm=.03:bm=-.06,eq=saturation=0.85"
+  }
+ ],
+ "captions": [
+  [
+   28.0,
+   31.2,
+   "It can hear it\u2026\\Nright through the snow."
+  ],
+  [
+   53.6,
+   59.2,
+   "Foxes jumping north-east\\Nhit far more often."
+  ]
+ ],
+ "end": {
+  "at": 69.4,
+  "name": "Into the Wild Hours",
+  "q": [
+   "Its hearing, or its leap \u2014",
+   "which would you want?"
+  ],
+  "cta": "FOLLOW FOR MORE TRUE STORIES FROM THE WILD"
+ }
+}
