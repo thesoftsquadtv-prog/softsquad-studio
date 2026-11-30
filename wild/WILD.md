@@ -5,10 +5,10 @@ Charity, 30 Nov 2026: Crumb Club (food comedy) is doing poorly (only the first S
 ## What it is
 Calm, beautiful, story-led wildlife documentaries made from **real footage** with our own script, narration, music and edit. The promise: "slow down and watch the wild" — people binge it, watch it to relax, and fall asleep to the long episodes.
 
-## Formats
-- **Daily Short (45–60 s, 9:16), posts 19:00 Lagos.** One animal, one wow fact or one tiny story, hook in the first second. e.g. "this owl can turn its head 270°", "a fox hears a mouse under 1 m of snow", "how a hummingbird survives a freezing night".
-- **Weekly episode (8–15 min, 16:9), posts Sunday 19:00 Lagos.** One habitat or one animal's year ("winter in the boreal forest", "the otters of the kelp forest"). Chapters, calm narration, ambient music. These build watch hours (the 4,000-hour monetisation route).
-- Every long episode feeds 3–5 Shorts that point back to it.
+## Formats (Charity, 30 Nov: "it's a docuseries, it should be longer than shorts")
+- **The docuseries is the main product: long episodes, 10–20 min, 16:9, three a week — Mon, Wed and Fri at 19:00 Lagos.** Each episode is one animal or one habitat told as a story with chapters ("The Red Fox: Surviving Winter", "Owls of the Night Forest", "Life Under the Ice"). Group them into seasons/series (e.g. Season 1: *Winter in the Wild*) so people binge in order and Charity can make playlists.
+- **Shorts (45–60 s, 9:16) are trailers, not separate content.** Every day at 19:00 Lagos on the days without an episode (and as extra discovery on episode days if it's strong): the single most gripping moment from an episode (the fox's snow dive, the owl's silent flight), with one wow fact, ending on "full episode on the channel". Use YouTube's "related video" link to the episode. Each episode yields 3–5 Shorts.
+- Plan a week at a time: Monday's run picks the 3 episode subjects for the week (season theme, calendar, what performed) and checks Pixabay/Commons has enough footage for each (≥ 25–40 distinct clips for a 12-minute episode; if not, pick another subject).
 
 ## Footage (real only — never AI-generated animals)
 1. **Pixabay videos API** (`PIXABAY_KEY` env var; `https://pixabay.com/api/videos/?key=…&q=fox&per_page=50`; download the `large`/`medium` file from cdn.pixabay.com). Pixabay Content License: free for commercial use, no attribution required (credit Pixabay anyway in the description). Don't use clips with visible logos/watermarks or identifiable people.
