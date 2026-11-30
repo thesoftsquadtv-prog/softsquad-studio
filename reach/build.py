@@ -1,0 +1,38 @@
+# reach.html = oncall.html (font + room helpers, recoloured for the hoodie-story girl, snowy window, 2:04 clock) + scene.js overrides
+import os,re
+H=os.path.dirname(os.path.abspath(__file__))
+s=open(os.path.join(H,'..','oncall','oncall.html')).read()
+a,rest=s.split('<script>',1);body,tail=rest.split('</script>',1)
+body=body[:body.index('window.draw=function')]
+R=[("const SK='#dcb08e',SK_SH='#b88763',SK_LT='#eac4a3',HAIR='#1e1617',HAIR_L='#3a2a28';","const SK='#e0b394',SK_SH='#b08062',SK_LT='#efc8ab',HAIR='#3a261c',HAIR_L='#6a4834';"),
+   ("hg.addColorStop(0,'#120d0e');hg.addColorStop(0.6,HAIR);hg.addColorStop(1,'#2a1d1d');","hg.addColorStop(0,'#24160f');hg.addColorStop(0.6,HAIR);hg.addColorStop(1,'#4a3022');"),
+   ("q.fillText('3:12'","q.fillText('2:04'"),
+   ("sky.addColorStop(0,'#0e1428');sky.addColorStop(1,'#26304e');","sky.addColorStop(0,'#272d4a');sky.addColorStop(1,'#4d5070');"),
+   ("q.fillStyle='#121a30';q.fillRect(bx,WIN.y1-bh,bw,bh);","q.fillStyle='#1b2238';q.fillRect(bx,WIN.y1-bh,bw,bh);q.fillStyle='#dde2f0';q.beginPath();q.roundRect(bx-2,WIN.y1-bh-6,bw+4,10,4);q.fill();"),
+   ("const smileAt=t=>0.22+0.6*ease((t-9.4)/1.4);","const smileAt=t=>0.2+0.7*ease((t-8.3)/1.8);"),
+   ("const sinkAt=t=>","const sinkAt=t=>-1.4*ease((t-7.8)/1.4)+0*"),
+   ("const px=ex-3.5+sm*2,py=ey+3.2-sm*2;","const px=ex-5.5,py=ey+4.6;"),
+   ("// eyes, gazing at the phone by her chin","// eyes, gazing down at the duvet / their hands"),
+   ("X.strokeStyle=k%3?'rgba(70,52,50,.55)':'rgba(120,96,110,.35)'","X.strokeStyle=k%3?'rgba(96,64,44,.30)':'rgba(150,108,76,.22)'"),
+   ("X.strokeStyle='rgba(110,88,95,.45)';X.lineWidth=1.3;","X.strokeStyle='rgba(110,76,54,.30)';X.lineWidth=1.3;"),
+   ("q.fillStyle='#dde2f0';q.beginPath();q.roundRect(bx-2,WIN.y1-bh-6,bw+4,10,4);q.fill();","q.fillStyle='#cfd5e6';q.beginPath();q.moveTo(bx-1,WIN.y1-bh+1);q.quadraticCurveTo(bx+bw*0.3,WIN.y1-bh-7,bx+bw*0.55,WIN.y1-bh-4);q.quadraticCurveTo(bx+bw*0.85,WIN.y1-bh-6,bx+bw+1,WIN.y1-bh+1);q.closePath();q.fill();"),
+]
+for o,n in R:
+    assert o in body,o[:40]; body=body.replace(o,n)
+# no stars or moon while it snows
+body=re.sub(r"\n for\(let i=0;i<46;i\+\+\)\{const sx=.*?\n","\n",body)
+body=re.sub(r"\n const mg=q\.createRadialGradient\(905.*?\n","\n",body)
+body=re.sub(r"\n q\.filter='blur\(1px\)';q\.fillStyle='#f3f1ea'.*?\n","\n",body)
+body=body.replace("function lidAt(t){return 1;","function lidAt_old(t){return 1;")
+i=body.index(' const lw=13+sm*2,ly=50;');j=body.index(' X.fillStyle=`rgba(225,120,110',i)
+body=body[:i]+''' // lips: closed, soft; corners lift into a real smile as sm grows (local -y = toward her forehead)
+ {const ly=50,lw=14+sm*3,cu=sm*7;X.fillStyle='#b8676a';X.beginPath();X.moveTo(-lw,ly-cu);X.bezierCurveTo(-7,ly-5,-2,ly-3,0,ly-2);X.bezierCurveTo(2,ly-3,7,ly-5,lw,ly-cu);
+  X.bezierCurveTo(7,ly+2+sm*2,-7,ly+2+sm*2,-lw,ly-cu);X.fill();
+  X.fillStyle='#a45559';X.beginPath();X.moveTo(-lw+2,ly-cu+1);X.bezierCurveTo(-7,ly+3+sm*3,7,ly+3+sm*3,lw-2,ly-cu+1);X.bezierCurveTo(7,ly+10,-7,ly+10,-lw+2,ly-cu+1);X.fill();
+  X.strokeStyle='rgba(90,40,40,.65)';X.lineWidth=1.4;X.lineCap='round';X.beginPath();X.moveTo(-lw-1,ly-cu-1);X.bezierCurveTo(-7,ly+2+sm*3,7,ly+2+sm*3,lw+1,ly-cu-1);X.stroke();
+  X.strokeStyle=`rgba(150,90,70,${0.35*sm})`;X.lineWidth=1.3;for(const s of [-1,1]){X.beginPath();X.arc(s*(lw+3),ly-cu-2,4,s>0?-2.2:-1.0,s>0?-0.4:0.8);X.stroke();}
+  X.fillStyle='rgba(255,235,230,.35)';X.beginPath();X.ellipse(-3,ly+5,4,1.4,0,0,6.28);X.fill();}
+'''+body[j:]
+body=body.replace("X.fillStyle=`rgba(225,120,110,${0.10+sm*0.10})`","X.fillStyle=`rgba(225,120,110,${0.10+sm*0.16})`")
+open(os.path.join(H,'reach.html'),'w').write(a+'<script>'+body+open(os.path.join(H,'scene.js')).read()+'</script>'+tail)
+print('ok')

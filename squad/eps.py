@@ -415,6 +415,45 @@ def _():
      endcard("What's okay<br>for you? 🎄","Tell us below 👇",numbers=False),
     ])
 
+def advent(b):  # an emptied advent calendar standing beside Toffee: every numbered door open, every mould empty, foil wrappers on the floor
+    import random; R=random.Random(24)
+    cells=""; n=0; nums=list(range(1,25)); R.shuffle(nums)
+    for r in range(6):
+        for c in range(4):
+            w=R.choice([24,27,30]); h=R.choice([28,32]); x=40+c*40+R.uniform(-2,2); y=62+r*40+R.uniform(-2,2)
+            cells+=(f'<rect x="{x:.0f}" y="{y:.0f}" width="{w}" height="{h}" rx="4" fill="#6b3524"/>'
+                    f'<rect x="{x+3:.0f}" y="{y+3:.0f}" width="{w-6}" height="{h-6}" rx="5" fill="#3a1b12"/>'
+                    f'<path d="M{x:.0f} {y:.0f} l-13 5 l0 {h} l13 -5z" fill="#fbf0d8" stroke="#d9bd8c" stroke-width="1"/>'
+                    f'<text x="{x-6.5:.0f}" y="{y+h/2+6:.0f}" font-family="Poppins,sans-serif" font-size="11" font-weight="700" fill="#c8323c" text-anchor="middle">{nums[n]}</text>')
+            n+=1
+    foil=lambda x,y,r: f'<path transform="translate({x} {y}) rotate({r})" d="M-11 -7 l7 -3 l6 4 l8 -2 l2 8 l-5 6 l-8 -1 l-7 4 l-4 -7z" fill="#e8c35a" stroke="#b8902e" stroke-width="1.2"/><path transform="translate({x} {y}) rotate({r})" d="M-5 -3 l6 2 l4 -2" stroke="#fff3c4" stroke-width="2" fill="none"/>'
+    svg=(f'<svg viewBox="0 0 470 330" width="470" height="330">'
+         f'<ellipse cx="112" cy="316" rx="104" ry="9" fill="rgba(60,40,30,.2)"/>'
+         f'<rect x="8" y="12" width="196" height="300" rx="10" fill="#c8323c"/>'
+         f'<rect x="8" y="12" width="196" height="300" rx="10" fill="none" stroke="#9e2430" stroke-width="3"/>'
+         f'<rect x="8" y="12" width="196" height="40" rx="10" fill="#2f7d55"/><rect x="8" y="38" width="196" height="14" fill="#2f7d55"/>'
+         f'<path d="M106 19 l5 10 l11 1 l-8 7 l3 11 l-11 -6 l-11 6 l3 -11 l-8 -7 l11 -1z" fill="#f2c94c"/>'
+         f'{cells}{foil(250,312,-10)}{foil(300,318,25)}</svg>')
+    b["els"].insert(len(b["els"])-1,H(svg,70,1150,470,kf=[[0.3,{"x":70,"y":1180,"s":1,"o":0}],[0.7,{"x":70,"y":1150,"s":1,"o":1}]]))
+    return b
+
+@ep(26,"ep26-what-if-december-ready","What If You Could See How Ready Everyone Is for December? 🎄 #shorts",
+ "what if you could see how ready everyone is for december? 🎄 which one are you? 👇\n\nbe honest: how ready are you for tomorrow? 💬\n\n#thesoftsquad #december #christmas #holidayseason #relatable #animation #shorts",
+ ["december","holiday season","christmas","what if","relatable","the soft squad","animation"])
+def _():
+    L="❄️ December-ready"
+    return build([
+     wif_hook("What if you could see<br>how ready everyone<br>is for December? 🎄",
+        {"Milo":("1%",RED),"Kemi":("100%",GRN),"Juno":("60%",AMB),"Amara":("100%",GRN),"Toffee":("1000%",PUR)},
+        prop=card("<small>calendar · tomorrow</small>❄️ December 1st",40),prop_w=680),
+     reveal("Kemi","Kemi: 100%",L,"100%",GRN,100,sub="*every weekend booked.<br>since August*",moods=[[0,"deadpan"]]),
+     reveal("Milo","Milo: 1%",L,"1%",RED,1,sub="*just found out December<br>starts tomorrow*",moods=[[0,"forced"]]),
+     reveal("Juno","Juno: 60%",L,"60%",AMB,60,sub="*one plan: hot chocolate<br>till January*",moods=[[0,"mug"]]),
+     reveal("Amara","Amara: all organised?",L,"100%",GRN,100,sub="*then the gift receipts<br>reached the floor*",moods=[[0,"happy"],[2.0,"receipt"]],swap=(2.0,"12%",RED,12),dur=4.8),
+     advent(reveal("Toffee","Toffee: 1000%",L,"1000%",PUR,100,sub="*found the advent calendar.<br>ate all 24 days*",moods=[[0,"coma"]])),
+     endcard("Are you<br>ready? 🎄","Drop your % below 👇",numbers=False),
+    ])
+
 if __name__=="__main__":
     n=int(sys.argv[1]); e=EPS[n]
     sys.argv=[sys.argv[0]]+sys.argv[2:]
