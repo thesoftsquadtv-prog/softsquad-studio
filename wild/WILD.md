@@ -2,6 +2,11 @@
 
 Charity, 30 Nov 2026: Crumb Club (food comedy) is doing poorly (only the first Short took off) → the channel becomes a **nature & wildlife documentary channel** called **Into the Wild Hours**. Same YouTube channel (UC_H2r0rLOvUhpxDi2N0CztQ, renamed by Charity) and Metricool brand **8212990**.
 
+## Pilot plan (Charity, 1 Dec 2026) — read first
+- **Launch footage budget: $0.** No purchases. "The Bear That Waits" (wild/eps/S01E01_*) is **on hold** as a future premium episode.
+- **Footage first:** verify what free footage exists (Pixabay, Wikimedia Commons), pick the story it supports, THEN Charity writes the screenplay. We don't write narration before the sequence is chosen.
+- Pilot lead: the Commons red-fox snow-pounce (J Tee). Research in wild/eps/pilot_footage_research.md.
+
 ## What it is
 Calm, beautiful, story-led wildlife documentaries made from **real footage** with our own script, narration, music and edit. The promise: "slow down and watch the wild" — people binge it, watch it to relax, and fall asleep to the long episodes.
 
