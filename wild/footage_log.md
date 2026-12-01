@@ -32,3 +32,7 @@ Pixabay = Pixabay Content License (free commercial use, no attribution required;
 | 002 | px273327 | https://pixabay.com/videos/id-273327/ | Pixabay Content License | MustaKor / Pixabay | red fox walking along snow in low sun (heavily graded source — desaturated) |
 - Commons downloads: the original-file URL 429s from the cloud IP, but the transcoded 1080p copy usually works after some backoff → `wild/cmget.sh <outdir> "File name.webm" …` (patient downloader).
 - Not used: px257544 (same footage as px273327), px287508 (green summer grass), px319736 (arctic fox with a black pipe in frame), px65809/65812/139442 (mice in summer grass/garden), px385021 (vole by a summer stream).
+
+## S01E01 "The Bear That Waits" — footage check (1 Dec 2026; full table in wild/eps/S01E01_sourcing.md)
+- Usable free: Commons "Polar bears in Alaska.webm" (Kiliii Yuyan, CC BY 3.0 — wild bears on sea ice; avoid 9–15 s whale scraps), Commons Greifswalder Bodden winter (Lukas Beck, CC BY 4.0, Baltic), Pixabay 112643, 316, 117466, 236897, 238346, 238347, 65293, 14966.
+- Rejected: Pixabay 141957, 81455, 107526, 6643, 17715 (zoo); 336176, 387953, 363453, 330512 (look AI-generated); 212133 (person); Commons Murmansk Oceanarium ringed seal (captive); Commons "Polar Bear Lunch" (whale carcass on a beach); Commons "Lebensraum der Eisbären" (broadcaster edit, ZDF).
