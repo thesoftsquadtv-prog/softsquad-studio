@@ -36,3 +36,10 @@ Pixabay = Pixabay Content License (free commercial use, no attribution required;
 ## S01E01 "The Bear That Waits" — footage check (1 Dec 2026; full table in wild/eps/S01E01_sourcing.md)
 - Usable free: Commons "Polar bears in Alaska.webm" (Kiliii Yuyan, CC BY 3.0 — wild bears on sea ice; avoid 9–15 s whale scraps), Commons Greifswalder Bodden winter (Lukas Beck, CC BY 4.0, Baltic), Pixabay 112643, 316, 117466, 236897, 238346, 238347, 65293, 14966.
 - Rejected: Pixabay 141957, 81455, 107526, 6643, 17715 (zoo); 336176, 387953, 363453, 330512 (look AI-generated); 212133 (person); Commons Murmansk Oceanarium ringed seal (captive); Commons "Polar Bear Lunch" (whale carcass on a beach); Commons "Lebensraum der Eisbären" (broadcaster edit, ZDF).
+
+## Pilot footage research (1 Dec 2026, $0 budget) — full tables in wild/eps/pilot_footage_research.md
+- Anchor "Red fox catches a mouse" (J Tee, CC BY 3.0): source is **Vimeo 122159937**, uploaded to Commons by The Nature Box (2016) with **no licence review** — Charity to confirm the CC BY badge on Vimeo before use. 68.3 s, 1080p 23.976 fps; usable ≈ 62 s (sit 0–12, listen from behind 15.1–26.5, leap 26.6, dive 27.2, rodent in jaws 28.4–28.6, lip-licking 31–41.8, sniffing 42–48.5, trot-off 48.5–68.2); dissolves 13.9–15.0 and 30.0–30.9 unusable.
+- Lubo Ondrasko "looking for a mouse": CC BY 3.0 with VimeoReview ✅, but a June meadow (summer) — not for the snow story.
+- px273327 (MustaKor) is a re-upload of px257544 (JawadAliKhan) — credit the original; px273310 (MustaKor) = Sommerland 28480.
+- Crane candidate (Pixabay, checked by eye): 133092, 133093, 133094, 133134, 133135, 184160, 306445 (dlabiebrzy), 142044 (shivainc), 249588, 253473, 240104, 249998, 239825 (adege). Rejected: 329026 (captive grey crowned crane), 11441.
+- Seals: Pixabay 249155–249158 (FADE88) captive; 386443 looks AI; 160312 = 205259 duplicate.

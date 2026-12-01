@@ -28,3 +28,8 @@
 - Metricool id: — (test, not scheduled per Charity's instruction).
 - Review (fresh reviewer agent on 17 stills + script, and Gemini listening passes) → fixed: vole drifting out of the 9:16 crop (now auto-tracked: dark-pixel centroid → `cxk` keys), bank-vole in-point (face, not legs + birdseed), crushed-black vole lifted with curves, narrator accent drift between takes (British RP now pinned in `tts.py`), mechanical "ticking" scurry → muffled under-snow scratching, trailer-style boom → snow whumpf + crust crunch, cyan cast + blocking on the strike clip (colorbalance + hqdn3d), repeated fox portrait replaced by the same fox listening on the snow edge, orange-graded closing shot replaced by the hunting fox trotting away, cold open on the head-first dive, 0.4× punch-in on the fox lifting the vole, end-card CTA shortened to clear the Shorts buttons. Final: 75.2 s, −15 LUFS, 66 MB.
 - Known limits: no real footage exists of a vole *inside* its snow tunnels, so the "tunnels beneath the snow" line plays over a vole on the snow surface; the strike clip is 1080p and soft when cropped to 9:16.
+
+## 1 Dec 2026 — pilot footage research (no video made, nothing scheduled)
+- Charity's $0 pilot plan: researched free footage only. Verdict: the J Tee fox snow-pounce has ≈ 62 s usable + ≈ 70 s of Pixabay winter fox → **fox = Short**, not an episode. Recommended pilot episode: **common cranes' evening gathering** (≈ 7.5 min checked on Pixabay + ~30 min Commons to verify). Alternative: sage-grouse lek (public domain, spring). Report: wild/eps/pilot_footage_research.md.
+- Open item for Charity: confirm the CC BY licence on vimeo.com/122159937 (no Commons licence review; Vimeo is blocked from the cloud).
+- Cost: $0.
