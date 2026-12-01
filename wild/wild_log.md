@@ -33,3 +33,10 @@
 - Charity's $0 pilot plan: researched free footage only. Verdict: the J Tee fox snow-pounce has ≈ 62 s usable + ≈ 70 s of Pixabay winter fox → **fox = Short**, not an episode. Recommended pilot episode: **common cranes' evening gathering** (≈ 7.5 min checked on Pixabay + ~30 min Commons to verify). Alternative: sage-grouse lek (public domain, spring). Report: wild/eps/pilot_footage_research.md.
 - Open item for Charity: confirm the CC BY licence on vimeo.com/122159937 (no Commons licence review; Vimeo is blocked from the cloud).
 - Cost: $0.
+
+## 1 Dec 2026 (late) — cranes footage verification (Charity 18:28; no video made, nothing scheduled)
+- Pilot "The Gathering of the Cranes" (Grus grus): 18 Pixabay + 14 Commons clips downloaded and checked by eye. Report: wild/eps/cranes_footage_verification.md.
+- Anchor: **Pixabay 184160 (dlabiebrzy, 4K) 37.5→49.5 s** — one continuous shot of ~12 cranes gliding in and landing, wings raised, into a packed shallow-water roost, then settling (daylight, not sunset).
+- Verified: feeding (lots, mostly Aßbrock Groß Mohrdorf CC BY-SA 3.0 DE), evening fly-overs (Pixabay sunset + Ostpeenemoor CC BY-SA 4.0 with real crane calls), roost (184160, 306445, 133094), dance (Plomp CC BY-SA 3.0 NL, 480p, spring). **Dawn departure: no footage (idea only).**
+- Sustainable runtime without repeats ≈ 7.5 min (< 10-min episode floor). Open: CC BY-SA share-alike decision for Charity.
+- Cost: $0. wild/cmget.sh now falls back to the 480p transcode.

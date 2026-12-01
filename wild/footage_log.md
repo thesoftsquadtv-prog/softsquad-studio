@@ -43,3 +43,9 @@ Pixabay = Pixabay Content License (free commercial use, no attribution required;
 - px273327 (MustaKor) is a re-upload of px257544 (JawadAliKhan) — credit the original; px273310 (MustaKor) = Sommerland 28480.
 - Crane candidate (Pixabay, checked by eye): 133092, 133093, 133094, 133134, 133135, 184160, 306445 (dlabiebrzy), 142044 (shivainc), 249588, 253473, 240104, 249998, 239825 (adege). Rejected: 329026 (captive grey crowned crane), 11441.
 - Seals: Pixabay 249155–249158 (FADE88) captive; 386443 looks AI; 160312 = 205259 duplicate.
+
+## Cranes pilot — verified 1 Dec 2026 (full in/out + problems in wild/eps/cranes_footage_verification.md)
+- Pixabay (Pixabay licence): 184160 ★ anchor, 306445 (wire across the water), 133093, 133094, 133134, 133135, 133092 (fence foreground) — dlabiebrzy; 249588, 253473, 240238, 240858 — adege; 142044 — shivainc (montage, pylons).
+- Commons CC BY-SA 3.0 DE, Marc-André Aßbrock (Groß Mohrdorf, 17 Oct 2015): Grus grus 0869, 0889, 0915, 0986, 1243, 1430, 1538, 1701, 1726, 1831; Grus grus, Anas platyrhynchos 0787, 1400.
+- Commons CC BY-SA 4.0: Ostpeenemoor (Elisauer, 27 Feb 2019, 720p transcode, crane calls); Kranorama, Altenplehn (Matti Blume, 10 Oct 2020). CC BY-SA 3.0 NL: Parende kraanvogels (Marc Plomp, 13 Apr 2010, 480p).
+- Rejected: Pixabay 211438 (grey crowned crane — wrong species), 258983 (wind turbines), 239825 (hunting high-seat), 240104/249998/242218 (specks).
