@@ -415,6 +415,14 @@ def _():
      endcard("What's okay<br>for you? 🎄","Tell us below 👇",numbers=False),
     ])
 
+def noise(b):  # loud-party music notes + sound waves on the far side of the character
+    svg=('<svg viewBox="0 0 300 260" width="300" height="260" fill="#8a7fb0">'
+         '<path d="M40 60 v70" stroke="#8a7fb0" stroke-width="7"/><ellipse cx="28" cy="132" rx="16" ry="12"/><path d="M40 60 q20 6 30 24" stroke="#8a7fb0" stroke-width="7" fill="none"/>'
+         '<path d="M120 20 v66 M168 8 v66 M120 20 l48 -12" stroke="#8a7fb0" stroke-width="7" fill="none"/><ellipse cx="108" cy="88" rx="15" ry="11"/><ellipse cx="156" cy="76" rx="15" ry="11"/>'
+         '<path d="M220 140 q20 30 0 60 M245 125 q30 45 0 90 M270 110 q40 60 0 120" stroke="#b4a8d6" stroke-width="7" fill="none" stroke-linecap="round"/></svg>')
+    b["els"].insert(len(b["els"])-1,H(svg,90,1060,300,kf=[[0.3,{"x":90,"y":1090,"s":1,"o":0}],[0.7,{"x":90,"y":1060,"s":1,"o":1}],[2.0,{"x":90,"y":1045,"s":1.06,"o":1}],[3.4,{"x":90,"y":1060,"s":1,"o":1}]]))
+    return b
+
 def advent(b):  # an emptied advent calendar standing beside Toffee: every numbered door open, every mould empty, foil wrappers on the floor
     import random; R=random.Random(24)
     cells=""; n=0; nums=list(range(1,25)); R.shuffle(nums)
@@ -452,6 +460,23 @@ def _():
      reveal("Amara","Amara: all organised?",L,"100%",GRN,100,sub="*then the gift receipts<br>reached the floor*",moods=[[0,"happy"],[2.0,"receipt"]],swap=(2.0,"12%",RED,12),dur=4.8),
      advent(reveal("Toffee","Toffee: 1000%",L,"1000%",PUR,100,sub="*found the advent calendar.<br>ate all 24 days*",moods=[[0,"coma"]])),
      endcard("Are you<br>ready? 🎄","Drop your % below 👇",numbers=False),
+    ])
+
+@ep(27,"ep27-what-if-december-battery","What If You Could See Everyone's Social Battery in Party Season? 🔋 #shorts",
+ "what if you could see everyone's social battery in december? 🔋 which one are you? 👇\n\nhow many parties until you're at 0%? 💬\n\n#thesoftsquad #socialbattery #december #holidayseason #introvert #relatable #animation #shorts",
+ ["social battery","december","holiday parties","introvert","what if","relatable","the soft squad","animation"])
+def _():
+    L="🔋 social battery"
+    return build([
+     wif_hook("What if you could see<br>everyone's social battery<br>in party season? 🔋",
+        {"Milo":("31%",AMB),"Kemi":("100%",GRN),"Juno":("4%",RED),"Amara":("72%",AMB),"Toffee":("0%",PUR)},
+        prop=card("<small>calendar · December</small>🎉 9 parties<br>3 secret santas",40),prop_w=680),
+     reveal("Amara","Amara: 72%",L,"72%",AMB,72,sub="*hosting by candlelight.<br>remembered every name*",moods=[[0,"candle"]]),
+     noise(reveal("Milo","Milo: 31%",L,"31%",AMB,31,sub="*can't hear a word.<br>nods at everything*",moods=[[0,"listen"]])),
+     reveal("Juno","Juno: 4%",L,"4%",RED,4,sub="*left at 8:40.<br>already 3 chapters in*",moods=[[0,"read"]]),
+     reveal("Kemi","Kemi: unstoppable?",L,"100%",GRN,100,sub="*then came party<br>number 6 this week*",moods=[[0,"spark"],[2.0,"deadpan"]],swap=(2.0,"9%",RED,9),dur=4.8),
+     reveal("Toffee","Toffee: 0%",L,"0%",PUR,0,sub="*the doorbell rang once.<br>now lives in this box*",moods=[[0,"box"]]),
+     endcard("What's your<br>battery at? 🔋","Drop your % below 👇",numbers=False),
     ])
 
 if __name__=="__main__":

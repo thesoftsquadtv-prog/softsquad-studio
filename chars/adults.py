@@ -159,6 +159,18 @@ def arms(m,col,skin,cuff=None):
         s+='<path d="M130 146 q-9 -9 -12 -1 q5 4 12 1 q9 -9 12 -1 q-5 4 -12 1" fill="#ffd166"/>'
         s+=f'<ellipse cx="111" cy="167" rx="8" ry="7" fill="{skin}"/><ellipse cx="149" cy="167" rx="8" ry="7" fill="{skin}"/>'
         return s
+    elif m=="read": # holding an open paperback at chest height with both hands, eyes down on the page
+        P=["M94 120 Q82 150 104 163","M166 120 Q178 150 156 163"]
+        s="".join(f'<path d="{p}" stroke="rgba(0,0,0,.13)" stroke-width="20" fill="none" stroke-linecap="round"/><path d="{p}" stroke="{col}" stroke-width="17" fill="none" stroke-linecap="round"/>' for p in P)
+        s+='<path d="M99 135 L130 142 L161 135 V171 L130 178 L99 171z" fill="#3f6f7a"/>'
+        s+='<path d="M102 134 Q116 133 130 140 Q144 133 158 134 V168 Q144 167 130 174 Q116 167 102 168z" fill="#fbf4e4"/>'
+        s+='<path d="M130 140 V174" stroke="rgba(90,70,50,.35)" stroke-width="1.6"/><path d="M124 139 Q128 141 130 140 V174 Q127 171 124 171z" fill="rgba(90,70,50,.10)"/>'
+        for i in range(6):
+            y=142+i*4.4
+            s+=f'<path d="M107 {y:.1f} Q116 {y-0.6:.1f} {124-(i==5)*7} {y+1.4:.1f} M136 {y+1.4:.1f} Q144 {y-0.6:.1f} {153-(i==2)*6} {y:.1f}" stroke="#b9ad98" stroke-width="1.3" fill="none" stroke-linecap="round"/>'
+        for hx,d in ((104,1),(156,-1)):  # palm under the lower corner, thumb over the page edge
+            s+=f'<ellipse cx="{hx}" cy="164" rx="8" ry="7.5" fill="{skin}"/><path d="M{hx+1*d} 160 q{5*d} -3 {8*d} 1" stroke="{skin}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M{hx+1*d} 160 q{5*d} -3 {8*d} 1" stroke="rgba(0,0,0,.14)" stroke-width="1" fill="none" transform="translate(0 2.6)"/>'
+        return s
     elif m in ("mug","popcorn"): # both hands round a steaming mug / a popcorn bowl held at the chest
         P=["M94 120 Q84 152 112 160","M166 120 Q176 152 148 160"]
         s="".join(f'<path d="{p}" stroke="rgba(0,0,0,.13)" stroke-width="20" fill="none" stroke-linecap="round"/><path d="{p}" stroke="{col}" stroke-width="17" fill="none" stroke-linecap="round"/>' for p in P)
@@ -178,6 +190,9 @@ def arms(m,col,skin,cuff=None):
     s="".join(f'<path d="{p}" stroke="rgba(0,0,0,.13)" stroke-width="20" fill="none" stroke-linecap="round"/><path d="{p}" stroke="{col}" stroke-width="17" fill="none" stroke-linecap="round"/>' for p in P)
     if cuff: s+="".join(f'<circle cx="{x}" cy="{y}" r="9.5" fill="{cuff}"/>' for x,y in ends)
     s+="".join(f'<circle cx="{x}" cy="{y}" r="8" fill="{skin}"/>' for x,y in ends)
+    if m=="listen":  # cupped palm behind the ear: a curved hand opening forward, fingers together, thumb under
+        s+=f'<path d="M171 50 q15 -4 16 16 q1 18 -14 22 q6 -10 5 -20 q-1 -11 -7 -18z" fill="{skin}" stroke="rgba(0,0,0,.22)" stroke-width="1.2"/>'
+        s+=f'<path d="M176 56 q5 2 6 8 M177 66 q4 1 5 6" stroke="rgba(0,0,0,.18)" stroke-width="1.2" fill="none" stroke-linecap="round"/>'
     return s
 def gasp_hands(skin):
     s=""
