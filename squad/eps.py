@@ -479,6 +479,45 @@ def _():
      endcard("What's your<br>battery at? 🔋","Drop your % below 👇",numbers=False),
     ])
 
+def raincloud(b):  # a little rain cloud drifting beside her head: what's in her headphones is rain
+    drops="".join(f'<path d="M{x} {y} q-12 18 0 25 q12 -7 0 -25z" fill="#8fb4e0" opacity="{o}"/>' for x,y,o in ((70,118,.9),(104,140,.75),(138,120,.9),(88,172,.55),(124,188,.5)))
+    svg=('<svg viewBox="0 0 220 230" width="220" height="230">'
+         '<g fill="#d9d2ee"><ellipse cx="104" cy="80" rx="74" ry="30"/><circle cx="78" cy="66" r="30"/><circle cx="122" cy="56" r="38"/><circle cx="156" cy="76" r="24"/></g>'
+         '<ellipse cx="104" cy="92" rx="70" ry="16" fill="#c9c0e4"/>'+drops+'</svg>')
+    b["els"].insert(len(b["els"])-1,H(svg,740,960,220,kf=[[0.3,{"x":740,"y":990,"s":1,"o":0}],[0.8,{"x":740,"y":960,"s":1,"o":1}],[2.2,{"x":746,"y":950,"s":1.03,"o":1}],[3.6,{"x":740,"y":960,"s":1,"o":1}]]))
+    return b
+
+@ep(28,"ep28-what-if-year-wrapped","What If You Could See Everyone's Year, Wrapped? 🎧 #shorts",
+ "what if you could see everyone's year, wrapped? 🎧 which one are you? 👇\n\nwhat was your most-played song this year? be honest 💬\n\n#thesoftsquad #wrapped #yearinreview #music #relatable #whatif #animation #shorts",
+ ["wrapped","year in review","music","what if","relatable","the soft squad","animation"])
+def _():
+    L="🎧 2026, wrapped"
+    return build([
+     wif_hook("What if you could see<br>everyone's year,<br>wrapped? 🎧",
+        {"Milo":("312",RED),"Kemi":("900",AMB),"Juno":("61k",PUR),"Amara":("14",GRN),"Toffee":("365",TOF)},
+        prop=card("<small>notification · now</small>🎁 your year<br>is ready",40),prop_w=620),
+     raincloud(reveal("Juno","Juno: top artist?",L,"61,204 min",PUR,None,sub="*rain sounds.<br>5th year running*",moods=[[0,"vibe"]],msize=76)),
+     reveal("Milo","Milo: one song, 312×",L,"312 plays",RED,None,sub="*the song Kemi mentioned.<br>once. in March*",moods=[[0,"gasp"]]),
+     reveal("Kemi","Kemi: gym playlist",L,"900 plays",AMB,None,sub="*actual gym visits: 2*",moods=[[0,"spark"],[2.0,"deadpan"]]),
+     reveal("Amara","Amara: 14 playlists?",L,"14 made",GRN,None,sub="*all for her friends.<br>none for herself*",moods=[[0,"calm"],[2.0,"forced"]],swap=(2.0,"0 for her",RED,None),dur=4.8),
+     reveal("Toffee","Toffee: top song?",L,"365 plays",TOF,None,sub="*the can opener.<br>6am daily, loudly*",moods=[[0,"happy"]]),
+     endcard("What was your<br>🎧 top song?","Drop it below 👇",numbers=False),
+    ])
+
+@ep(29,"ep29-small-december-joys","Small December Joys Nobody Talks About ❄️ #shorts",
+ "small december joys nobody talks about ❄️ which one is yours? 👇\n\nwhat's a tiny december thing that makes you happy? 💬\n\n#thesoftsquad #december #smalljoys #cozy #holidayseason #softlife #animation #shorts",
+ ["december","small joys","cozy","holiday season","soft life","the soft squad","animation"])
+def _():
+    return build([
+     hook("Small December joys<br>nobody talks about ❄️",None,mood="happy",dur=3.0,size=84),
+     quote("Juno","A candle lit<br>at 4pm.","it's dark anyway ✨",mood="candle"),
+     quote("Milo","Hot chocolate you<br>didn't have to make.","someone just made it for you ☕",mood="mug"),
+     quote("Kemi","Plans cancelled<br>on a cold night.","and nobody's upset 🛋️",mood="calm"),
+     quote("Amara","Finding the gift you<br>hid in October.","past you was so organised 🎁",mood="gifts"),
+     quote("Toffee","A nap that lasts<br>all evening.","no regrets 🐾",mood="coma"),
+     endcard("Your December<br>joy? ❄️","Tell us below 👇",numbers=False),
+    ])
+
 if __name__=="__main__":
     n=int(sys.argv[1]); e=EPS[n]
     sys.argv=[sys.argv[0]]+sys.argv[2:]

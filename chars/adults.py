@@ -87,6 +87,11 @@ def arms(m,col,skin,cuff=None):
     if m=="happy":   P=["M94 120 q-32 -6 -42 -58","M166 120 q32 -6 42 -58"]; ends=[(52,62),(208,62)]
     elif m=="sad":   P=["M94 120 q-12 50 30 60","M166 120 q12 50 -30 60"]; ends=[(124,180),(136,180)]
     elif m=="listen": P=["M94 120 q-12 42 -6 80","M166 120 q26 -12 12 -50"]; ends=[(88,200),(176,70)]
+    elif m=="vibe": # lost in the music: left arm loose at the side, right hand pressing the headphone cup to her ear (the hand itself is drawn over the cup in vibe_hand)
+        P=["M94 120 q-12 42 -6 80","M166 120 q22 -4 16 -32"]
+        s="".join(f'<path d="{p}" stroke="rgba(0,0,0,.13)" stroke-width="20" fill="none" stroke-linecap="round"/><path d="{p}" stroke="{col}" stroke-width="17" fill="none" stroke-linecap="round"/>' for p in P)
+        if cuff: s+=f'<circle cx="88" cy="200" r="9.5" fill="{cuff}"/>'
+        return s+f'<circle cx="88" cy="200" r="8" fill="{skin}"/>'
     elif m=="forced": # left arm stiff at side, right fist thumbs-up at chest height
         s=f'<path d="M94 120 q-10 40 -6 78" stroke="{col}" stroke-width="17" fill="none" stroke-linecap="round"/><path d="M166 120 q24 26 20 -10" stroke="{col}" stroke-width="17" fill="none" stroke-linecap="round"/>'
         if cuff: s+=f'<circle cx="88" cy="198" r="9.5" fill="{cuff}"/><circle cx="186" cy="110" r="9.5" fill="{cuff}"/>'
@@ -194,6 +199,12 @@ def arms(m,col,skin,cuff=None):
         s+=f'<path d="M171 50 q15 -4 16 16 q1 18 -14 22 q6 -10 5 -20 q-1 -11 -7 -18z" fill="{skin}" stroke="rgba(0,0,0,.22)" stroke-width="1.2"/>'
         s+=f'<path d="M176 56 q5 2 6 8 M177 66 q4 1 5 6" stroke="rgba(0,0,0,.18)" stroke-width="1.2" fill="none" stroke-linecap="round"/>'
     return s
+def vibe_hand(skin):  # palm laid flat on the outer side of the right headphone cup, fingers up along it, thumb curled forward under the cup
+    hx,d=181,-1
+    s=f'<path d="M{hx-7*d} 86 q{-5*d} -16 {-1*d} -30 q{3*d} -6 {9*d} -3 q{6*d} 3 {7*d} 14 q{1*d} 12 {-3*d} 19 q{-6*d} 4 {-12*d} 0z" fill="{skin}" stroke="rgba(0,0,0,.20)" stroke-width="1.2"/>'
+    s+=f'<path d="M{hx-1*d} 60 v11 M{hx+3*d} 60 v12" stroke="rgba(0,0,0,.16)" stroke-width="1.1" stroke-linecap="round"/>'
+    s+=f'<path d="M{hx+5*d} 78 q{4*d} -2 {6*d} -7" stroke="{skin}" stroke-width="5" fill="none" stroke-linecap="round"/>'
+    return s
 def gasp_hands(skin):
     s=""
     for hx,d in ((101,1),(159,-1)):  # palm flat on the lower cheek, wrist at the jaw, fingers up along the face, thumb toward the chin
@@ -223,7 +234,7 @@ def adult(m,skin,top,bottom_c,shoe_c,no_arms=False,bottom="slim",jacket=None,lap
     belt_s=f'<rect x="98" y="192" width="64" height="7" rx="3" fill="{belt}"/><rect x="126" y="191" width="9" height="9" rx="2" fill="#ffd166"/>' if belt else ''
     bulge=(f'<ellipse cx="130" cy="172" rx="42" ry="25" fill="{jacket or top}"/>' if m in ("stuffed","doze") else '')
     crease=('<path d="M110 190 q20 8 40 0" stroke="rgba(0,0,0,.10)" stroke-width="3" fill="none" stroke-linecap="round"/>' if m in ("stuffed","doze") else '')
-    return sh+hair_back+extra_back+b+bulge+outfit(top,jacket,lapel)+crease+belt_s+neck+strap+('' if no_arms else arms(m,sleeve or jacket or top,skin))+face({'candle':'read','mug':'calm','popcorn':'happy'}.get(m,m),skin,lashes)+hair_front+extra+(gasp_hands(skin) if m=="gasp" and not no_arms else '')
+    return sh+hair_back+extra_back+b+bulge+outfit(top,jacket,lapel)+crease+belt_s+neck+strap+('' if no_arms else arms(m,sleeve or jacket or top,skin))+face({'candle':'read','mug':'calm','popcorn':'happy','vibe':'calm'}.get(m,m),skin,lashes)+hair_front+extra+(gasp_hands(skin) if m=="gasp" and not no_arms else '')+(vibe_hand(skin) if m=="vibe" and not no_arms else '')
 
 HAIR={
  # Milo: oversized sage hoodie under an open denim jacket, cargo trousers, chunky sneakers, crossbody bag
