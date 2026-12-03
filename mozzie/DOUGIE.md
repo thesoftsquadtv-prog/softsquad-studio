@@ -8,3 +8,17 @@
 - Quality notes from Charity (3 Dec): every action must read physically — a slap shows the hand ON the face, a sip shows the
   mug tipped at the lips with the hand round it, a falling object must have a visible source and path.
 - Humour: dark-ish but ad-friendly (petty bad luck, deadpan), no gore, no self-harm, no punching down.
+
+## Style (3 Dec, from Charity's reference)
+- Bold brush outlines (helpers2.js `sk` swells/tapers), warm beige skin with two-tone cel shading, warm cream rooms.
+- Animate on twos (12 drawings/s) with line boil; hard cuts between wide shots and big close-ups (no slow zooms);
+  squash & stretch on every reaction; erratic insects with ghost frames.
+- Render in 4K vertical (2160x3840, canvas drawn at 2x).
+
+## Titles + captions (Charity, 3 Dec)
+- Every title and on-screen caption is a funny COMMENT + an emoji, never one or two words.
+  e.g. "bro trained 3 hours for a mosquito 😭". Emoji render on canvas via the Noto Color Emoji font (apt fonts-noto-color-emoji).
+
+## Episode slate
+1 3 Hours Later (mosquito) — first Short · 2 The Pepper (friends' hot-pepper dare; ad-safe stand-in for the drug idea; no bestiality jokes, ever)
+3 99% Wi-Fi · 4 Flat-Pack wardrobe · 5 PUSH door · 6 Gym Day 1 · 7 Microwave egg · 8 Home haircut · 9 Zoo selfie · 10 The Interview

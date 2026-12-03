@@ -1,5 +1,5 @@
 <!doctype html><html><head><style>@font-face{font-family:Hand;src:url(PatrickHand.ttf)}body{margin:0;background:#000}</style></head>
-<body><canvas id=c width=1080 height=1920></canvas>
+<body><canvas id=c width=2160 height=3840></canvas>
 <script>const W = 1080, H = 1920, FPS = 24, DUR = 32.5;</script>
 <script src="helpers2.js"></script><script>
 // "me vs. the 3am mosquito, part 2": Dougie suits up and waits. 3 hours later... the moment he gives up, it comes back.
@@ -116,7 +116,7 @@ function render(t0){
   let cam = SHOTS[0]; for (const sh of SHOTS) if (t >= sh[0]) cam = sh;
   cam = {x: cam[1], y: cam[2], z: cam[3]};
   const sh = Math.max(win(t, 4.85, 5.05, 0.04), win(t, 23.25, 23.45, 0.04), win(t, 29.2, 29.4, 0.04));
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.setTransform(2, 0, 0, 2, 0, 0);
   ctx.translate(W / 2 + (hash(frame, 1) - 0.5) * 30 * sh, H / 2 + (hash(frame, 2) - 0.5) * 30 * sh);
   ctx.scale(cam.z, cam.z); ctx.translate(-cam.x, -cam.y);
   room2(t, light, dawn);
@@ -208,7 +208,7 @@ function render(t0){
     if (t > 29.2 && t < 29.8){ ctx.save(); ctx.fillStyle = INK; ctx.font = '120px Hand'; ctx.globalAlpha = win(t, 29.2, 29.8, 0.08); ctx.fillText('!', 340, 1030); ctx.restore(); }
   }
 
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.setTransform(2, 0, 0, 2, 0, 0);
   if (!light){ ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = dawn ? '#9198a8' : '#7d89a6'; ctx.fillRect(0, 0, W, H); ctx.restore(); }
   // flash on the switch click
   const fl = win(t, 8.45, 8.6, 0.05) * 0.25; if (fl > 0){ ctx.fillStyle = `rgba(255,250,220,${fl})`; ctx.fillRect(0, 0, W, H); }
@@ -217,8 +217,12 @@ function render(t0){
   if (card > 0){ ctx.save(); ctx.globalAlpha = card; ctx.fillStyle = '#c9cbb5'; ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = INK; ctx.textAlign = 'center'; ctx.font = '150px Hand'; ctx.fillText('3 HOURS', 540, 900); ctx.fillText('LATER', 540, 1060); ctx.restore(); }
   ctx.save(); ctx.globalAlpha = 0.06; for (let i = 0; i < 400; i++){ ctx.fillStyle = i % 2 ? '#000' : '#fff'; ctx.fillRect(hash(i, 3) * W, hash(i, 5) * H, 2, 2); } ctx.restore();
-  ctx.save(); ctx.font = '78px Hand'; ctx.textAlign = 'center'; ctx.fillStyle = '#fffdf4'; ctx.strokeStyle = '#1d1b1a'; ctx.lineWidth = 10; ctx.lineJoin = 'round';
-  const cap = 'me vs. the 3am mosquito'; ctx.strokeText(cap, W / 2, 230); ctx.fillText(cap, W / 2, 230); ctx.restore();
+  // caption: a funny comment + emoji, two lines, meme style
+  ctx.save(); ctx.textAlign = 'center'; ctx.lineJoin = 'round';
+  const CAP = ['bro trained 3 hours', 'for a mosquito \u{1F62D}'];
+  CAP.forEach((ln, i) => { const y = 200 + i * 86; ctx.font = "76px Hand, 'Noto Color Emoji'";
+    ctx.strokeStyle = '#1d1b1a'; ctx.lineWidth = 10; ctx.strokeText(ln, W / 2, y); ctx.fillStyle = '#fffdf4'; ctx.fillText(ln, W / 2, y); });
+  ctx.restore();
   const f = Math.max(1 - t0 / 0.5, ss((t0 - (DUR - 0.8)) / 0.8));
   if (f > 0){ ctx.fillStyle = `rgba(0,0,0,${f})`; ctx.fillRect(0, 0, W, H); }
 }
