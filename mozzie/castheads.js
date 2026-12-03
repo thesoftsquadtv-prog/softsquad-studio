@@ -10,6 +10,7 @@ function garyHead(cx, cy, f){
   const wide = f.eyes === 'wide';
   for (const sd of [-1, 1]){
     const ex = sd * 24, ey = -18, rx = wide ? 18 : 15, ry = wide ? 22 : 15;
+    if (f.eyes === 'closed'){ sk(quad([ex - 16, ey], [ex, ey + 10], [ex + 16, ey]), 3); sk(quad([ex - 16, ey + 16], [ex, ey + 24], [ex + 16, ey + 16]), 1.8); continue; }
     fillPts(circ(ex, ey, rx, ry), '#fbfaf3', 1); sk(circ(ex, ey, rx, ry), 2.6);
     ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(ex + (wide ? 0 : 2), ey + (wide ? 0 : 3), wide ? 4 : 6, 0, Math.PI * 2); ctx.fill();
     if (!wide){ fillPts([[ex - rx - 2, ey - ry - 2], [ex + rx + 2, ey - ry - 2], [ex + rx + 2, ey - 2], [ex - rx - 2, ey - 2]], SKIN, 1); sk(seg([ex - rx, ey - 2], [ex + rx, ey - 2], 3), 3); }
