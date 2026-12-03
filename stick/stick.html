@@ -1,0 +1,241 @@
+<!doctype html><html><head><style>@font-face{font-family:Hand;src:url(PatrickHand.ttf)}body{margin:0;background:#000}</style></head>
+<body><canvas id=c width=1920 height=1080></canvas><script>
+// Stick-figure scene: two friends meet, chat, high-five, walk away, look back.
+const W = 1920, H = 1080, GROUND = 860, DUR = 32;
+const ctx = document.getElementById('c').getContext('2d');
+const INK = '#2b2530';
+const ss = u => u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u);
+const lerp = (a, b, u) => a + (b - a) * u;
+const win = (t, a, b, r = 0.25) => ss((t - a) / r) * (1 - ss((t - b) / r));   // 0→1 inside [a,b]
+
+// ---------- figure ----------
+// s: {x, dir, walk(0..1 amplitude), phase, wave(0..1), waveArm, five(0..1), talk(0..1), gesture,
+//     look(-1..1 eyes), lookBack(0..1), blink, bob, accent}
+function figure(s){
+  const lw = 7;
+  ctx.save(); ctx.translate(s.x, GROUND);
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = INK; ctx.lineWidth = lw;
+  const d = s.dir, p = s.phase, A = s.walk;
+  const bob = -Math.abs(Math.cos(p)) * 7 * A + (s.bob || 0);
+  const hip = [0, -112 + bob], sh = [d * 4 * A, -222 + bob];
+  // shadow
+  ctx.save(); ctx.globalAlpha = 0.12; ctx.fillStyle = INK; ctx.beginPath(); ctx.ellipse(0, 4, 46, 7, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+  // legs (two-bone, swinging)
+  const legs = [0, Math.PI].map(o => {
+    const ph = p + o;
+    const th = 0.42 * Math.sin(ph) * A + (1 - A) * (o ? -0.13 : 0.13);
+    const knee = Math.max(0, Math.sin(ph + 1.3)) * 0.85 * A;
+    const k = [hip[0] + d * Math.sin(th) * 57, hip[1] + Math.cos(th) * 57];
+    const sa = th - knee;
+    const f = [k[0] + d * Math.sin(sa) * 57, k[1] + Math.cos(sa) * 57];
+    return [k, f];
+  });
+  // arms
+  const arm = (side) => {
+    // default swing, opposite to the legs
+    const sw = -0.38 * Math.sin(p + (side > 0 ? 0 : Math.PI)) * A;
+    let ua = sw + (side > 0 ? 0.12 : -0.16), fa = ua - 0.15 + (side > 0 ? 0.35 : 0.1);                 // angles from straight down, forward positive
+    if (side > 0 && s.gesture) { ua = lerp(ua, 0.55, s.gesture); fa = lerp(fa, 1.6 + 0.25 * Math.sin(s.t * 6), s.gesture); }
+    if (side === s.waveArm && s.wave) { ua = lerp(ua, 2.5, s.wave); fa = lerp(fa, 3.1 + 0.45 * Math.sin(s.t * 13), s.wave); }
+    if (side > 0 && s.five) { ua = lerp(ua, 2.0, s.five); fa = lerp(fa, 2.3, s.five); }
+    const e = [sh[0] + d * Math.sin(ua) * 46, sh[1] + 6 + Math.cos(ua) * 46];
+    const h = [e[0] + d * Math.sin(fa) * 44, e[1] + Math.cos(fa) * 44];
+    return [e, h];
+  };
+  const far = arm(-1), near = arm(1); const shA = [sh[0], sh[1] + 6];
+  const limb = (a, b, c) => { ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.lineTo(c[0], c[1]); ctx.stroke(); };
+  ctx.globalAlpha = 1;
+  ctx.strokeStyle = '#4a4352'; limb(shA, far[0], far[1]); limb(hip, legs[1][0], legs[1][1]);
+  ctx.strokeStyle = INK;
+  // body
+  ctx.beginPath(); ctx.moveTo(hip[0], hip[1]); ctx.lineTo(sh[0], sh[1]); ctx.lineTo(sh[0] + d * 2, sh[1] - 14); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(sh[0] - 1, sh[1] + 6); ctx.stroke();
+  limb(hip, legs[0][0], legs[0][1]);
+  // feet
+  for (const [, f] of legs){ ctx.beginPath(); ctx.moveTo(f[0], f[1]); ctx.lineTo(f[0] + d * 14, f[1]); ctx.stroke(); }
+  // accent: scarf (A) / bag strap (B)
+  if (s.accent === 'scarf'){
+    ctx.strokeStyle = '#d9483b'; ctx.lineWidth = 9;
+    ctx.beginPath(); ctx.moveTo(sh[0] - 12, sh[1] - 8); ctx.lineTo(sh[0] + 12, sh[1] - 8); ctx.stroke();
+    const fl = Math.sin(s.t * 3) * 6 + s.walk * 10;
+    ctx.beginPath(); ctx.moveTo(sh[0] - d * 8, sh[1] - 6); ctx.quadraticCurveTo(sh[0] - d * 20, sh[1] + 14, sh[0] - d * (26 + fl), sh[1] + 28); ctx.stroke();
+    ctx.lineWidth = lw; ctx.strokeStyle = INK;
+  }
+  limb(shA, near[0], near[1]);
+  // hands
+  for (const h of [far[1], near[1]]){ ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(h[0], h[1], 6, 0, Math.PI * 2); ctx.fill(); }
+  // head
+  const hx = sh[0] + d * 3, hy = sh[1] - 48;
+  ctx.fillStyle = '#fffdf7'; ctx.beginPath(); ctx.arc(hx, hy, 34, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  if (s.accent === 'pony'){ // ponytail + bow
+    const sw = Math.sin(s.t * 4 + s.phase) * 0.15;
+    ctx.save(); ctx.translate(hx - d * 30, hy - 14); ctx.rotate(-d * (0.4 + sw));
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(-d * 22, 14, -d * 16, 44); ctx.stroke();
+    ctx.fillStyle = '#3d7ccf'; ctx.beginPath(); ctx.ellipse(-d * 2, 0, 8, 6, 0.5, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.ellipse(d * 8, -4, 8, 6, -0.5, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+  if (s.accent === 'scarf'){ // little beanie
+    ctx.fillStyle = '#d9483b'; ctx.beginPath(); ctx.arc(hx, hy - 6, 35, Math.PI * 1.05, Math.PI * 1.95); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(hx, hy - 44, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  }
+  // face: looks the way she faces, unless looking back
+  const fd = d * (1 - 2 * (s.lookBack || 0));
+  const ex = hx + fd * 12 + (s.look || 0) * 4, ey = hy - 2;
+  const open = 1 - (s.blink || 0);
+  ctx.fillStyle = INK;
+  for (const dx of [-11, 11]){ ctx.beginPath(); ctx.ellipse(ex + dx, ey, 4.5, Math.max(0.8, 6.5 * open), 0, 0, Math.PI * 2); ctx.fill(); }
+  // cheeks
+  ctx.save(); ctx.globalAlpha = 0.35; ctx.fillStyle = '#f08a8a';
+  for (const dx of [-20, 20]){ ctx.beginPath(); ctx.ellipse(ex + dx, ey + 13, 6, 4, 0, 0, Math.PI * 2); ctx.fill(); } ctx.restore();
+  // mouth
+  ctx.lineWidth = 4;
+  const m = s.talk || 0, smile = s.smile == null ? 1 : s.smile;
+  if (m > 0.08){ ctx.fillStyle = '#7a3b44'; ctx.beginPath(); ctx.ellipse(ex, ey + 17, 7, 2 + m * 7, 0, 0, Math.PI * 2); ctx.fill(); }
+  else { ctx.beginPath(); ctx.moveTo(ex - 9, ey + 14); ctx.quadraticCurveTo(ex, ey + 14 + 8 * smile, ex + 9, ey + 14); ctx.stroke(); }
+  ctx.restore();
+  return {head: [s.x + hx, GROUND + hy], hand: [s.x + near[1][0], GROUND + near[1][1]]};
+}
+
+// ---------- props ----------
+function bubble(x, y, tailX, tailY, text, a, side){
+  if (a <= 0.01) return;
+  ctx.save(); ctx.globalAlpha = Math.min(1, a * 1.4);
+  const sc = 0.85 + 0.15 * ss(a * 1.6);
+  ctx.font = '46px Hand, sans-serif';
+  const lines = text.split('\n'), w = Math.max(...lines.map(l => ctx.measureText(l).width)) + 64, h = lines.length * 54 + 34;
+  ctx.translate(x, y); ctx.scale(sc, sc);
+  ctx.fillStyle = '#ffffff'; ctx.strokeStyle = INK; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.roundRect(-w / 2, -h / 2, w, h, 30);
+  ctx.fill(); ctx.stroke();
+  // tail
+  const tx = (tailX - x) / sc, ty = (tailY - y) / sc;
+  ctx.beginPath(); ctx.moveTo(side * 18 - 14, h / 2 - 2); ctx.quadraticCurveTo(tx * 0.4, ty * 0.6, tx, ty); ctx.quadraticCurveTo(tx * 0.3 + 10, ty * 0.45, side * 18 + 16, h / 2 - 2);
+  ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.fillRect(side * 18 - 12, h / 2 - 6, 26, 8);
+  ctx.fillStyle = INK; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  lines.forEach((l, i) => ctx.fillText(l, 0, -h / 2 + 17 + 27 + i * 54));
+  ctx.restore();
+}
+function scene(t){
+  // paper sky
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#e9f1f4'); g.addColorStop(0.75, '#fbf6ea'); g.addColorStop(1, '#f3ead8');
+  ctx.fillStyle = g; ctx.fillRect(-200, -200, W + 400, H + 400);
+  // sun + clouds (hand-drawn)
+  ctx.lineWidth = 4; ctx.strokeStyle = INK; ctx.lineCap = 'round';
+  ctx.fillStyle = '#ffd877'; ctx.beginPath(); ctx.arc(1660, 170, 58, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  for (let i = 0; i < 10; i++){ const a = i * Math.PI / 5 + t * 0.15; ctx.beginPath(); ctx.moveTo(1660 + Math.cos(a) * 76, 170 + Math.sin(a) * 76); ctx.lineTo(1660 + Math.cos(a) * 96, 170 + Math.sin(a) * 96); ctx.stroke(); }
+  for (const [x0, y, s] of [[260, 170, 1], [880, 120, 0.8], [1280, 260, 0.65]]){
+    const x = ((x0 + t * 12 * s) % (W + 400)) - 100;
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(-60, 10, 40, Math.PI * 0.5, Math.PI * 1.5); ctx.arc(-10, -22, 52, Math.PI, Math.PI * 1.9); ctx.arc(55, 0, 42, Math.PI * 1.3, Math.PI * 0.5); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+  }
+  // far hills
+  ctx.fillStyle = '#dfe9d2'; ctx.beginPath(); ctx.moveTo(0, 760); ctx.quadraticCurveTo(400, 640, 820, 740); ctx.quadraticCurveTo(1250, 650, 1920, 730); ctx.lineTo(1920, GROUND); ctx.lineTo(0, GROUND); ctx.fill();
+  ctx.lineWidth = 3; ctx.stroke();
+  // tree (left) + bench (right) + lamp post (centre-back)
+  ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.moveTo(230, GROUND); ctx.lineTo(236, 620); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(234, 690); ctx.lineTo(190, 650); ctx.moveTo(236, 660); ctx.lineTo(280, 630); ctx.stroke();
+  ctx.fillStyle = '#b9d99a'; const sw = Math.sin(t * 1.3) * 4;
+  const blobs = [[200 + sw, 590, 70], [280 + sw, 570, 74], [240 + sw, 510, 76]];
+  ctx.lineWidth = 10; for (const [x, y, r] of blobs){ ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke(); }
+  for (const [x, y, r] of blobs){ ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); }
+  ctx.lineWidth = 5;
+  // bench: backrest slats, seat, legs
+  ctx.fillStyle = '#e2b77d';
+  ctx.beginPath(); ctx.roundRect(1560, 744, 200, 16, 5); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.roundRect(1560, 772, 200, 16, 5); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.roundRect(1548, 806, 224, 18, 5); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(1572, 760); ctx.lineTo(1572, 806); ctx.moveTo(1748, 760); ctx.lineTo(1748, 806);
+  ctx.moveTo(1566, 824); ctx.lineTo(1562, GROUND); ctx.moveTo(1754, 824); ctx.lineTo(1758, GROUND); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(1400, GROUND); ctx.lineTo(1400, 560); ctx.quadraticCurveTo(1400, 530, 1430, 530); ctx.stroke();
+  ctx.fillStyle = '#fff6cf'; ctx.beginPath(); ctx.moveTo(1418, 530); ctx.lineTo(1450, 530); ctx.lineTo(1458, 562); ctx.lineTo(1410, 562); ctx.closePath(); ctx.fill(); ctx.stroke();
+  // ground
+  ctx.fillStyle = '#efe3c8'; ctx.fillRect(-200, GROUND, W + 400, H);
+  ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(0, GROUND); ctx.lineTo(W, GROUND); ctx.stroke();
+  ctx.lineWidth = 3; ctx.globalAlpha = 0.5;
+  for (const [x, y] of [[120, 920], [520, 960], [880, 905], [1340, 950], [1700, 915], [1880, 990], [300, 1010]]){ ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 40, y); ctx.stroke(); }
+  ctx.globalAlpha = 1;
+}
+function pop(x, y, a, txt, col){
+  if (a <= 0.01) return;
+  ctx.save(); ctx.globalAlpha = a; ctx.font = 'bold 64px Hand, sans-serif'; ctx.fillStyle = col; ctx.strokeStyle = INK; ctx.lineWidth = 3;
+  ctx.textAlign = 'center'; ctx.translate(x, y - (1 - a) * 10); ctx.fillText(txt, 0, 0); if (txt !== '♥') ctx.strokeText(txt, 0, 0); ctx.restore();
+}
+
+// ---------- timeline ----------
+const LINES = [ // [who, text, start, end]
+  ['A', 'Hey! Long time\nno see!', 7.5, 9.7],
+  ['B', 'I know! How have\nyou been?', 9.9, 12.2],
+  ['A', 'Good! Busy.\nYou?', 12.4, 14.2],
+  ['B', 'Same. We should\nget coffee!', 14.4, 16.8],
+  ['A', 'Definitely.\nHigh five!', 17.0, 18.7],
+  ['B', 'See you around!', 20.3, 22.2],
+  ['A', 'Bye!', 21.2, 22.4],
+];
+function talking(who, t){ for (const [w, , a, b] of LINES) if (w === who && t > a + 0.1 && t < b - 0.3) return Math.abs(Math.sin((t - a) * 11)) * 0.9; return 0; }
+function blinkAt(t, list){ for (const b of list){ const u = (t - b) / 0.15; if (u >= 0 && u <= 1) return Math.sin(u * Math.PI); } return 0; }
+
+function stateA(t){
+  // walk in 1.0–6.0 (slowing at the end), step to the high five 18.7–19.2, turn + walk away left from 22.6,
+  // stop & look back 25.4–27.4, then off left
+  const SPEED = 175;
+  let x, walk = 0, dir = 1, phase;
+  if (t < 6.0){ const u = (t - 1) / 5; x = lerp(-150, 760, ss(Math.max(0, u)) * 0.2 + Math.max(0, u) * 0.8); walk = t > 1 ? 1 - ss((t - 5.3) / 0.7) * 0.9 : 0; }
+  else if (t < 22.6){ x = 760 + 125 * win(t, 18.7, 20.6, 0.45); walk = 0.35 * (win(t, 18.7, 19.2, 0.2) + win(t, 20.1, 20.6, 0.2)); }
+  else { dir = -1; const go = (tt) => Math.max(0, tt - 22.8) - Math.max(0, Math.min(tt, 27.6) - 25.4) * 0.92;
+    x = 760 - SPEED * go(t); walk = (t > 22.8 ? 1 : 0) * (1 - win(t, 25.4, 27.6, 0.35) * 0.95); }
+  phase = t * 7.2;
+  const wave = win(t, 6.3, 7.4, 0.25) + win(t, 25.9, 27.2, 0.25);
+  return {x, dir, walk, phase, t, accent: 'scarf', waveArm: 1, wave: Math.min(1, wave),
+    five: win(t, 19.0, 19.9, 0.25), gesture: Math.min(1, talking('A', t) > 0 ? 0.6 : 0) * win(t, 7.5, 18.6, 0.3),
+    talk: talking('A', t), lookBack: win(t, 25.4, 27.5, 0.3), smile: 1,
+    blink: blinkAt(t, [3.1, 8.8, 13.0, 16.1, 21.0, 24.2, 29.0])};
+}
+function stateB(t){
+  const SPEED = 175;
+  let x, walk = 0, dir = -1;
+  if (t < 6.0){ const u = (t - 1.2) / 4.8; x = lerp(2070, 1160, Math.max(0, u) * 0.85 + ss(Math.max(0, u)) * 0.15); walk = t > 1.2 ? 1 - ss((t - 5.3) / 0.7) * 0.9 : 0; }
+  else if (t < 22.6){ x = 1160 - 125 * win(t, 18.7, 20.6, 0.45); walk = 0.35 * (win(t, 18.7, 19.2, 0.2) + win(t, 20.1, 20.6, 0.2)); }
+  else { dir = 1; const go = (tt) => Math.max(0, tt - 22.9) - Math.max(0, Math.min(tt, 27.6) - 25.4) * 0.92;
+    x = 1160 + SPEED * go(t); walk = (t > 22.9 ? 1 : 0) * (1 - win(t, 25.4, 27.6, 0.35) * 0.95); }
+  const wave = win(t, 6.4, 7.5, 0.25) + win(t, 25.9, 27.2, 0.25);
+  return {x, dir, walk, phase: t * 7.2 + 1.1, t, accent: 'pony', waveArm: 1, wave: Math.min(1, wave),
+    five: win(t, 19.0, 19.9, 0.25), gesture: (talking('B', t) > 0 ? 0.6 : 0) * win(t, 9.9, 16.8, 0.3),
+    talk: talking('B', t), lookBack: win(t, 25.45, 27.5, 0.3), smile: 1,
+    blink: blinkAt(t, [2.6, 7.2, 11.4, 15.0, 18.0, 23.5, 28.4])};
+}
+function render(t){
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  // gentle camera: wide, slight push during the chat
+  const z = 1 + 0.08 * win(t, 7, 22, 2.5), cx = 960, cy = 620;
+  ctx.translate(960, 700); ctx.scale(z, z); ctx.translate(-960, -700);
+  ctx.translate(0, 0);
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.restore();
+  scene(t);
+  const a = figure(stateA(t)), b = figure(stateB(t));
+  // "!" when they notice each other
+  const n = win(t, 5.2, 6.4, 0.2);
+  pop(a.head[0], a.head[1] - 70, n, '!', '#d9483b'); pop(b.head[0], b.head[1] - 70, n, '!', '#3d7ccf');
+  // high-five burst
+  const hf = win(t, 19.45, 19.95, 0.12);
+  if (hf > 0){ const mx = (a.hand[0] + b.hand[0]) / 2, my = (a.hand[1] + b.hand[1]) / 2 - 10;
+    ctx.save(); ctx.strokeStyle = '#e8a93a'; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.globalAlpha = hf;
+    for (let i = 0; i < 8; i++){ const an = i * Math.PI / 4, r0 = 22 + (1 - hf) * 10, r1 = 50 + (1 - hf) * 20; ctx.beginPath(); ctx.moveTo(mx + Math.cos(an) * r0, my + Math.sin(an) * r0); ctx.lineTo(mx + Math.cos(an) * r1, my + Math.sin(an) * r1); ctx.stroke(); }
+    ctx.restore(); }
+  // hearts when they look back at each other
+  const hb = win(t, 26.0, 27.4, 0.3);
+  pop(a.head[0], a.head[1] - 70 - (t - 26) * 8, hb, '♥', '#d9483b'); pop(b.head[0], b.head[1] - 70 - (t - 26) * 8, hb, '♥', '#3d7ccf');
+  // speech bubbles
+  for (const [w, txt, s, e] of LINES){
+    const al = win(t, s, e, 0.18);
+    const hd = (w === 'A' ? a : b).head, side = w === 'A' ? -1 : 1;
+    bubble(hd[0] + (w === 'A' ? -40 : 40), hd[1] - 190 - (w === 'A' && t > 21 ? 0 : 0), hd[0] + (w === 'A' ? 18 : -18), hd[1] - 46, txt, al, side);
+  }
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  const f = Math.max(1 - t / 0.7, ss((t - (DUR - 1.2)) / 1.2));
+  if (f > 0){ ctx.fillStyle = `rgba(251,246,234,${f})`; ctx.fillRect(0, 0, W, H); }
+}
+window.R = t => { render(t); return 1; };
+document.fonts.load('46px Hand').then(() => { window.READY = 1; R(0); });
+</script></body></html>

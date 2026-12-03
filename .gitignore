@@ -13,3 +13,8 @@ food/*.png
 !brand/wild/*.jpg
 ferry/seg/
 ferry/out/
+stick/*.mp4
+stick/*.png
+stick/*.wav
+stick/*.log
+stick/list.txt
