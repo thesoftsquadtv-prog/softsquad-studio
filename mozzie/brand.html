@@ -1,0 +1,65 @@
+<!doctype html><html><head><style>@font-face{font-family:Hand;src:url(PatrickHand.ttf)}body{margin:0;background:#000}</style></head>
+<body><canvas id=c width=2560 height=1440></canvas>
+<script>const W = 2560, H = 1440;</script>
+<script src="helpers2.js"></script><script>
+// Channel art for "I Am Dougie": #pfp (800x800) and #banner (2560x1440, safe area 1546x423 in the middle)
+BOIL = 0; SALT = 0;
+function paper(w, h){
+  ctx.fillStyle = '#ece6cf'; ctx.fillRect(0, 0, w, h);
+  ctx.save(); ctx.globalAlpha = 0.16; for (let i = 0; i < 180; i++){ const x = hash(i, 41) * w, y = hash(i, 43) * h; ctx.strokeStyle = '#8a8068'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 30, y - 34); ctx.stroke(); } ctx.restore();
+}
+function helmet(){
+  const d = circ(0, -505, 96, 74, Math.PI, Math.PI * 2.02, 24); const dome = d.concat([[96, -505], [-96, -505]]);
+  fillPts(dome, '#c3c9cc', 1); sk(dome, 3.2, true);
+  fillPts([[-104, -512], [104, -512], [104, -494], [-104, -494]], '#aeb5b9', 1); sk(polyl([-104, -512], [104, -512], [104, -494], [-104, -494], [-104, -512]), 2.6);
+  for (let r = 0; r < 3; r++) for (let c = -3; c <= 3; c++){ const x = c * 22 + (r % 2) * 11, y = -530 - r * 20; if (Math.abs(x) < 80 - r * 18){ ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(x, y, 3.2, 0, 7); ctx.fill(); } }
+}
+function knife(x, y, a){
+  ctx.save(); ctx.translate(x, y); ctx.rotate(a);
+  const hdl = [[-9, 30], [9, 30], [8, -16], [-8, -16]]; fillPts(hdl, '#6b4a33', 1); sk(polyl(...hdl, hdl[0]), 2.6);
+  const bl = [[-12, -16], [12, -16], [12, -96], [-4, -134], [-12, -100]]; fillPts(bl, '#d4d9dc', 1); sk(bl.concat([bl[0]]), 2.8);
+  ctx.restore();
+}
+function potLid(x, y){ ctx.save(); ctx.translate(x, y); fillPts(circ(0, 0, 78, 78), '#b9bfc2', 1); sk(circ(0, 0, 78, 78), 3.4); sk(circ(0, 0, 64, 64), 1.6); fillPts(circ(0, 0, 20, 14), '#3c3a38', 1); sk(circ(0, 0, 20, 14), 2.4); ctx.restore(); }
+function cushion(at){ const c = [at(0.12, -86), at(0.12, 86), at(0.8, 96), at(0.8, -96)]; fillPts(c, '#b5574a', 1); sk(c.concat([c[0]]), 3);
+  for (const [u, w] of [[0.32, -36], [0.32, 36], [0.58, -36], [0.58, 36]]){ const p = at(u, w); sk(circ(p[0], p[1], 6, 5), 2); } sk(polyl(at(0.68, -120), at(0.7, 120)), 9); }
+function title(x, y, size, lines){
+  ctx.save(); ctx.textAlign = 'center'; ctx.lineJoin = 'round';
+  lines.forEach(([txt, s], i) => { ctx.font = `${size * s}px Hand, 'Noto Color Emoji'`; const yy = y + i * size * 1.05;
+    ctx.strokeStyle = INK; ctx.lineWidth = size * s * 0.14; ctx.strokeText(txt, x, yy); ctx.fillStyle = '#fffdf4'; ctx.fillText(txt, x, yy); });
+  ctx.restore();
+}
+
+function pfp(){
+  ctx.canvas.width = 800; ctx.canvas.height = 800; ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = '#e9d9a8'; ctx.fillRect(0, 0, 800, 800);
+  ctx.save(); ctx.globalAlpha = 0.25; fillPts(circ(400, 400, 360, 360), '#fff6d6', 1); ctx.restore();
+  // big face: wide-eyed, red nose, the mosquito sitting on it, sweat
+  ctx.save(); ctx.translate(400, 450); ctx.scale(2.85, 2.85);
+  head(0, 0, 84, {eyes: 'cross', mouth: 'wobble', brow: 0.6, t: 0, bump: 1, sweat: 1});
+  mozzie(6, 6, 0.75, 0, {sit: true, flip: true});
+  ctx.restore();
+}
+function banner(){
+  ctx.canvas.width = 2560; ctx.canvas.height = 1440; ctx.setTransform(1, 0, 0, 1, 0, 0);
+  paper(2560, 1440);
+  // floor band
+  fillPts([[0, 1000], [2560, 1000], [2560, 1440], [0, 1440]], '#cdbf9f', 1); sk(seg([-20, 1000], [2580, 1000], 20), 3);
+  // Dougie in "armour" on the left of the safe area, glaring at the mosquito
+  ctx.save(); ctx.translate(820, 990); ctx.scale(0.82, 0.82);
+  stick({neck: [0, -390], hip: [6, -150], legs: [[[-74, -76], [-118, 0]], [[86, -76], [120, 0]]],
+         arms: [[[-110, -300], [-70, -250]], [[110, -330], [120, -420]]], deco: cushion});
+  head(0, -470, 84, {eyes: 'squint', mouth: 'grit', brow: -1, t: 0, bump: 1, slap: 1, sweat: 1, look: [0.9, -0.3]});
+  helmet(); potLid(-60, -260); mitt([-70, -250], [-110, -300], false);
+  knife(120, -428, 0.1); fillPts(circ(120, -420, 20, 16), SKIN, 1); sk(circ(120, -420, 20, 16), 3);
+  ctx.restore();
+  // the mosquito, unbothered, with ghost frames
+  for (const [dx, al] of [[60, 0.12], [30, 0.24]]){ ctx.save(); ctx.globalAlpha = al; fillPts(circ(1015 + dx, 560 + dx * 0.4, 30, 12), '#3c3834', 1); ctx.restore(); }
+  mozzie(1000, 560, 2.2, 0.3, {flip: true});
+  ctx.save(); ctx.font = '44px Hand'; ctx.fillStyle = INK; ctx.fillText('bzz', 1040, 500); ctx.restore();
+  // name + tagline on the right of the safe area
+  title(1530, 640, 150, [['I Am Dougie', 1], ['a guy vs. everything \u{1F62D}', 0.5]]);
+  ctx.save(); ctx.font = '40px Hand'; ctx.fillStyle = '#5a5140'; ctx.textAlign = 'center'; ctx.fillText('new disaster every day', 1530, 880); ctx.restore();
+}
+document.fonts.load('40px Hand').then(() => { (location.hash === '#pfp' ? pfp : banner)(); window.READY = 1; });
+</script></body></html>
