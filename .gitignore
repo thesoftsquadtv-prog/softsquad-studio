@@ -25,3 +25,4 @@ mozzie/*.log
 mozzie/list.txt
 mozzie/alist.txt
 mozzie/blist.txt
+mozzie/clist.txt
