@@ -212,7 +212,7 @@ function stick(p){ // p: {neck, hip, arms:[[el,hd],[el,hd]], legs:[[kn,ft],[kn,f
 }
 // rolled-up newspaper gripped in the middle of his fist: a newsprint tube with a printed masthead and columns,
 // a spiral end, a loose flap, a butt sticking out below the hand, and his fingers wrapped OVER it.
-function newspaper(x, y, a, len = 200, from = null){
+function newspaper(x, y, a, len = 200, noFist = false){
   const R = 21, top = -len * 0.78, bot = len * 0.22;          // grip sits ~1/4 up from the bottom end
   ctx.save(); ctx.translate(x, y); ctx.rotate(a);
   const tubeP = [[-R, top], [R, top + 3], [R + 1, bot], [-R + 1, bot + 2]];
@@ -233,6 +233,7 @@ function newspaper(x, y, a, len = 200, from = null){
   // loose outer flap curling off the top end
   const flap = [[R, top + 3], [R + 16, top - 8], [R + 8, top + 30], [R, top + 34]]; fillPts(flap, '#e9e6d6', 1); sk(flap.concat([flap[0]]), 2.2, false, 0.8);
   // the fist wrapped round it: palm behind, four finger bands across the front, thumb over the top
+  if (noFist){ ctx.restore(); return; }
   const fist = circ(4, 2, R + 8, 26); fillPts(fist, SKIN, 1); sk(fist, 3);
   for (let i = 0; i < 4; i++){ const ky = -17 + i * 11; sk(circ(R + 9, ky + 5, 7, 6, -1.6, 1.6, 8), 2.2, false, 0.5); sk(seg([-4, ky + 10], [R + 6, ky + 10], 2), 1.6, false, 0.4); }
   sk(quad([-R - 2, -6], [-6, -26], [R - 2, -22]), 2.8, false, 0.6);   // thumb wrapped over the front
@@ -327,11 +328,13 @@ function render(t){
     const wind = win(t, 15.0, 15.5, 0.12), hit = ss((t - 15.38) / 0.12);
     const neck = [540, 830], hip = [552, 1070];
     stick({neck, hip, bend: -8, legs: [[[470, 1150], [450, 1236]], [[630, 1150], [640, 1228]]],
-           arms: [[[460, 930], [470, 1000]], [[640, 820], [lerp(660, 600, hit), lerp(700, 770, hit)]]]});
-    const nx = lerp(660, 600, hit), ny = lerp(700, 770, hit);
-    newspaper(nx, ny, lerp(lerp(0.05, -0.35, wind), -1.45, hit), 200);
+           arms: [[[460, 930], [470, 1000]], [[640, 820], [lerp(660, 610, hit), lerp(700, 792, hit)]]]});
+    const nx = lerp(660, 610, hit), ny = lerp(700, 792, hit);
+    const npA = lerp(lerp(0.05, -0.35, wind), -1.45, hit);
+    if (hit < 0.5) newspaper(nx, ny, npA, 200);
     head(545, 740, 84, {eyes: t >= 13.35 ? 'cross' : 'squint', look: [0.3, 0], mouth: t >= 13.35 ? 'wobble' : 'grit', brow: t >= 13.35 ? 0.3 : -1, t, slap: 1,
       sweat: t > 10.6 ? 1 : 0, bump: 0});
+    if (hit >= 0.5) newspaper(nx, ny, npA, 200);   // the whack lands ACROSS his face
     if (t > 15.38 && t < 15.62) lines(560, 755, 70, 130, 10);
   } else if (fallen){
     // toppled back onto the bed, dizzy
@@ -344,6 +347,8 @@ function render(t){
     head(545, 740, 84, {eyes: t > 16.4 ? 'spiral' : 'wide', mouth: t > 16.4 ? 'wobble' : 'o', brow: 0.6, t, slap: 1, bump: ss((t - 15.5) / 0.2)});
     ctx.restore();
     HEADP = P(545, 740); BELLY = P(548, 990);
+    { const d = ss((t - 15.6) / 0.6); const bounce = Math.abs(Math.sin(Math.min(1, (t - 16.2) / 0.4) * Math.PI)) * 18 * (t > 16.2 && t < 16.6 ? 1 : 0);
+      newspaper(lerp(640, 760, d), lerp(780, 1440, d) - bounce, lerp(-1.4, 1.42, d) + (1 - d) * 2.2, 200, true); }
     if (t > 16.5 && t < 19.4){ stars(HEADP[0], HEADP[1] - 120, t); }
     if (t > 20.8) zzz(HEADP[0] + 40, HEADP[1] - 90, t, 0.8, ss((t - 20.8) / 0.4));
   }
