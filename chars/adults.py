@@ -5,19 +5,23 @@ def face(m,skin,lashes=False):
     s=f'<ellipse cx="91" cy="66" rx="6" ry="9" fill="{skin}"/><ellipse cx="169" cy="66" rx="6" ry="9" fill="{skin}"/>'
     s+=f'<ellipse cx="130" cy="62" rx="38" ry="43" fill="{skin}"/>'
     lash=lambda x:(f'<path d="M{x-6} 59 l-4 -3 M{x+6} 59 l4 -3" stroke="{INK}" stroke-width="2" stroke-linecap="round"/>' if lashes else '')
-    if m=="read":   # awake, gazing down at the page: big soft brown eyes under relaxed lids
+    if m in ("read","scroll"):   # awake, gazing down at the page: big soft brown eyes under relaxed lids
         for x,o in ((115,-1),(145,1)):
             s+=f'<g transform="translate({x} 70) scale(1.0) translate({-x} -70)">'
             s+=f'<path d="M{x-8} 66 q8 -2.5 16 0 q-1 12 -8 12 q-7 0 -8 -12z" fill="#ffffff"/>'
-            s+=f'<ellipse cx="{x}" cy="72.5" rx="5.6" ry="6" fill="#6b4352"/>'
-            s+=f'<ellipse cx="{x}" cy="73.5" rx="3.2" ry="3.6" fill="#2e1f2a"/>'
+            s+=f'<ellipse cx="{x}" cy="{74.5 if m=="scroll" else 72.5}" rx="5.6" ry="6" fill="#6b4352"/>'
+            s+=f'<ellipse cx="{x}" cy="{76 if m=="scroll" else 73.5}" rx="3.2" ry="3.6" fill="#2e1f2a"/>'
             s+=f'<circle cx="{x+2}" cy="71" r="1.9" fill="#fff"/><circle cx="{x-2}" cy="75.5" r="0.9" fill="#fff" opacity=".8"/>'
             s+=f'<path d="M{x-8} 66 q8 -2.5 16 0 v-6 h-16z" fill="{skin}"/>'
             s+=f'<path d="M{x-8.6} 66.2 q8.6 -3.4 17.2 0" stroke="{INK}" stroke-width="2.6" fill="none" stroke-linecap="round"/>'
             s+=f'<path d="M{x+o*8.6} 66.2 l{o*3.4} -2.2" stroke="{INK}" stroke-width="1.8" stroke-linecap="round"/>'
             s+='</g>'
-        s+=f'<path d="M108 55 q7 -3 14 -1 M138 54 q7 -2 14 1" stroke="{INK}" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".65"/>'
-        s+=f'<path d="M124 84 q6 4 12 0" stroke="{INK}" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
+        if m=="scroll":  # waiting on a reply: inner brow ends lifted (worried), small uncertain wavy mouth
+            s+=f'<path d="M107 55 q8 -1 15 -6 M138 49 q7 5 15 6" stroke="{INK}" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".8"/>'
+            s+=f'<path d="M124 86 q3 -2.5 6 0 q3 2.5 6 0" stroke="{INK}" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
+        else:
+            s+=f'<path d="M108 55 q7 -3 14 -1 M138 54 q7 -2 14 1" stroke="{INK}" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".65"/>'
+            s+=f'<path d="M124 84 q6 4 12 0" stroke="{INK}" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
         s+='<ellipse cx="104" cy="81" rx="8" ry="4" fill="#ff8fa3" opacity=".24"/><ellipse cx="156" cy="81" rx="8" ry="4" fill="#ff8fa3" opacity=".24"/>'
     elif m=="sleep":
         s+=f'<path d="M108 66 q7 4 14 0 M138 66 q7 4 14 0" stroke="{INK}" stroke-width="3" fill="none" stroke-linecap="round"/>'
@@ -176,6 +180,11 @@ def arms(m,col,skin,cuff=None):
         for hx,d in ((104,1),(156,-1)):  # palm under the lower corner, thumb over the page edge
             s+=f'<ellipse cx="{hx}" cy="164" rx="8" ry="7.5" fill="{skin}"/><path d="M{hx+1*d} 160 q{5*d} -3 {8*d} 1" stroke="{skin}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M{hx+1*d} 160 q{5*d} -3 {8*d} 1" stroke="rgba(0,0,0,.14)" stroke-width="1" fill="none" transform="translate(0 2.6)"/>'
         return s
+    elif m=="scroll": # both hands holding a phone upright at chest height, thumb on the screen, eyes down on it (screen light on the chin)
+        P=["M94 120 Q82 152 112 164","M166 120 Q178 152 148 164"]
+        s='<defs><radialGradient id="pglow"><stop offset="0" stop-color="#cfe2ff" stop-opacity=".5"/><stop offset="1" stop-color="#cfe2ff" stop-opacity="0"/></radialGradient></defs><ellipse cx="130" cy="128" rx="40" ry="34" fill="url(#pglow)"/>'
+        s+="".join(f'<path d="{p}" stroke="rgba(0,0,0,.13)" stroke-width="20" fill="none" stroke-linecap="round"/><path d="{p}" stroke="{col}" stroke-width="17" fill="none" stroke-linecap="round"/>' for p in P)
+        return s
     elif m in ("mug","popcorn"): # both hands round a steaming mug / a popcorn bowl held at the chest
         P=["M94 120 Q84 152 112 160","M166 120 Q176 152 148 160"]
         s="".join(f'<path d="{p}" stroke="rgba(0,0,0,.13)" stroke-width="20" fill="none" stroke-linecap="round"/><path d="{p}" stroke="{col}" stroke-width="17" fill="none" stroke-linecap="round"/>' for p in P)
@@ -204,6 +213,17 @@ def vibe_hand(skin):  # palm laid flat on the outer side of the right headphone 
     s=f'<path d="M{hx-7*d} 86 q{-5*d} -16 {-1*d} -30 q{3*d} -6 {9*d} -3 q{6*d} 3 {7*d} 14 q{1*d} 12 {-3*d} 19 q{-6*d} 4 {-12*d} 0z" fill="{skin}" stroke="rgba(0,0,0,.20)" stroke-width="1.2"/>'
     s+=f'<path d="M{hx-1*d} 60 v11 M{hx+3*d} 60 v12" stroke="rgba(0,0,0,.16)" stroke-width="1.1" stroke-linecap="round"/>'
     s+=f'<path d="M{hx+5*d} 78 q{4*d} -2 {6*d} -7" stroke="{skin}" stroke-width="5" fill="none" stroke-linecap="round"/>'
+    return s
+def phone_front(skin):  # the phone held in both hands for the 'scroll' mood, drawn over hoodie strings / necklaces
+    s=''
+    s+='<rect x="114" y="122" width="32" height="54" rx="6" fill="#2a2438"/><rect x="116.5" y="125.5" width="27" height="47" rx="4" fill="#eef4ff"/>'
+    s+='<rect x="125" y="123.4" width="10" height="2.2" rx="1.1" fill="#4a4458"/>'
+    for x,y,w,c in ((119,131,15,"#d9d4e4"),(125,138,16,"#8fb4e0"),(119,145,13,"#d9d4e4"),(126,152,15,"#8fb4e0")):
+        s+=f'<rect x="{x}" y="{y}" width="{w}" height="5" rx="2.5" fill="{c}"/>'
+    for hx,d in ((116,1),(144,-1)):  # palms round the lower sides, fingers wrapping the back edge
+        s+=f'<path d="M{hx-6*d} 176 q{-3*d} -14 {1*d} -22 q{4*d} -3 {7*d} 1 q{1*d} 12 {-1*d} 21z" fill="{skin}"/>'
+    s+=f'<path d="M144 171 q-4 -2 -7 -7 q-2.5 -4.5 0.5 -6.5 q3 -1.5 5.5 2 q2.5 4 3 8z" fill="{skin}" stroke="rgba(0,0,0,.18)" stroke-width="0.9"/>'
+    s+='<path d="M137.6 158.6 q1.6 -1.6 3.4 0.2 q-0.6 1.6 -2 1.8 q-1.2 -0.4 -1.4 -2z" fill="#ffe4d4" opacity=".85"/>'
     return s
 def gasp_hands(skin):
     s=""
@@ -234,7 +254,7 @@ def adult(m,skin,top,bottom_c,shoe_c,no_arms=False,bottom="slim",jacket=None,lap
     belt_s=f'<rect x="98" y="192" width="64" height="7" rx="3" fill="{belt}"/><rect x="126" y="191" width="9" height="9" rx="2" fill="#ffd166"/>' if belt else ''
     bulge=(f'<ellipse cx="130" cy="172" rx="42" ry="25" fill="{jacket or top}"/>' if m in ("stuffed","doze") else '')
     crease=('<path d="M110 190 q20 8 40 0" stroke="rgba(0,0,0,.10)" stroke-width="3" fill="none" stroke-linecap="round"/>' if m in ("stuffed","doze") else '')
-    return sh+hair_back+extra_back+b+bulge+outfit(top,jacket,lapel)+crease+belt_s+neck+strap+('' if no_arms else arms(m,sleeve or jacket or top,skin))+face({'candle':'read','mug':'calm','popcorn':'happy','vibe':'calm'}.get(m,m),skin,lashes)+hair_front+extra+(gasp_hands(skin) if m=="gasp" and not no_arms else '')+(vibe_hand(skin) if m=="vibe" and not no_arms else '')
+    return sh+hair_back+extra_back+b+bulge+outfit(top,jacket,lapel)+crease+belt_s+neck+strap+('' if no_arms else arms(m,sleeve or jacket or top,skin))+face({'candle':'read','mug':'calm','popcorn':'happy','vibe':'calm'}.get(m,m),skin,lashes)+hair_front+extra+(gasp_hands(skin) if m=="gasp" and not no_arms else '')+(vibe_hand(skin) if m=="vibe" and not no_arms else '')+(phone_front(skin) if m=="scroll" and not no_arms else '')
 
 HAIR={
  # Milo: oversized sage hoodie under an open denim jacket, cargo trousers, chunky sneakers, crossbody bag

@@ -518,6 +518,37 @@ def _():
      endcard("Your December<br>joy? ❄️","Tell us below 👇",numbers=False),
     ])
 
+@ep(30,"ep30-what-if-unread-messages","What If You Could See Everyone's Unread Messages? 💬 #shorts",
+ "what if you could see everyone's unread messages? 💬 which one are you? 👇\n\nbe honest: how many unread do you have right now? 💬\n\n#thesoftsquad #groupchat #unread #secretsanta #december #relatable #whatif #animation #shorts",
+ ["unread messages","group chat","secret santa","december","what if","relatable","the soft squad","animation"])
+def _():
+    L="💬 unread messages"
+    return build([
+     wif_hook("What if you could see<br>everyone's unread<br>messages? 💬",
+        {"Milo":("0",RED),"Kemi":("0",GRN),"Juno":("2,847",PUR),"Amara":("1",AMB),"Toffee":("1",TOF)},
+        prop=card("<small>group chat · now</small>🎁 Secret Santa<br>999+ new",40),prop_w=620),
+     reveal("Juno","Juno: 2,847 unread",L,"2,847",PUR,None,sub="*muted the family chat.<br>peace achieved*",moods=[[0,"mug"]]),
+     reveal("Milo","Milo: 0 unread",L,"0",RED,None,sub="*replied to Kemi in 0.4s.<br>she hasn't opened it*",moods=[[0,"scroll"]]),
+     reveal("Kemi","Kemi: inbox zero?",L,"0",GRN,None,sub="*then the Secret Santa<br>chat woke up*",moods=[[0,"spark"],[2.0,"gasp"]],swap=(2.0,"999+",RED,None),dur=4.8),
+     reveal("Amara","Amara: 1 unread",L,"1",AMB,None,sub="*from herself: “drink water.”<br>sent Monday*",moods=[[0,"calm"],[2.0,"forced"]]),
+     reveal("Toffee","Toffee: 1 unread",L,"1",TOF,None,sub="*from the vet.<br>suddenly very asleep*",moods=[[0,"box"]]),
+     endcard("Your unread<br>count? 💬","Drop your number 👇",numbers=False),
+    ])
+
+@ep(31,"ep31-friends-at-secret-santa","Your Friends at Secret Santa 🎁 #shorts",
+ "every friend group has these 5 at secret santa 🎁 which one are you? 👇\n\ntag the friend who always breaks the budget 💬\n\n#thesoftsquad #secretsanta #christmas #friends #december #relatable #animation #shorts",
+ ["secret santa","christmas","friends","december","relatable","the soft squad","animation"])
+def _():
+    return build([
+     hook("Your friends at<br>Secret Santa 🎁",card("<small>group chat · now</small>🎁 names drawn!<br>budget: $20",44),mood="spark",prop_x=230,prop_w=620),
+     who("Kemi","Made the group chat,",sub="the spreadsheet<br>AND the rules 📋",moods=[[0,"spark"]],dur=4.0),
+     who("Milo","Drew Kemi's name.",sub="*has panicked for 3 weeks*",moods=[[0,"forced"]],dur=4.0),
+     who("Juno","Gives a book.<br>Every year.",sub="it's always the right book 📖",moods=[[0,"read"]],dur=4.2),
+     who("Amara","“I got everyone<br>a little something 💗”",sub="*the budget was<br>for ONE person*",moods=[[0,"gifts"]],dur=4.6),
+     who("Toffee","Helped decorate.",sub="*is now also decorated*",moods=[[0,"lights"]],dur=4.0,size=84),
+     endcard("Which one<br>are you? 🎁"),
+    ])
+
 if __name__=="__main__":
     n=int(sys.argv[1]); e=EPS[n]
     sys.argv=[sys.argv[0]]+sys.argv[2:]
