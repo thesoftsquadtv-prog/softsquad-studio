@@ -210,12 +210,32 @@ function stick(p){ // p: {neck, hip, arms:[[el,hd],[el,hd]], legs:[[kn,ft],[kn,f
   tube(seg(at(-0.08, 0), at(0.04, 0), 2), 26, SKIN);
   if (arms[1]) armDraw(arms[1][0], arms[1][1], arms[1][1][0] < nx ? -1 : 1);
 }
-function newspaper(x, y, a, len = 190){
+// rolled-up newspaper gripped in the middle of his fist: a newsprint tube with a printed masthead and columns,
+// a spiral end, a loose flap, a butt sticking out below the hand, and his fingers wrapped OVER it.
+function newspaper(x, y, a, len = 200, from = null){
+  const R = 21, top = -len * 0.78, bot = len * 0.22;          // grip sits ~1/4 up from the bottom end
   ctx.save(); ctx.translate(x, y); ctx.rotate(a);
-  const r = [[-14, -len], [14, -len], [16, 20], [-16, 20]];
-  fillPts(r, '#ecebe0', 1); sk(polyl(...r, r[0]), 3);
-  sk(circ(0, -len, 14, 6), 2.4);
-  for (let i = 0; i < 6; i++) sk(seg([-9, -len + 30 + i * 24], [9, -len + 26 + i * 24], 2), 1.4, false, 0.8);
+  const tubeP = [[-R, top], [R, top + 3], [R + 1, bot], [-R + 1, bot + 2]];
+  fillPts(tubeP, '#dcd8c6', 1);
+  // print: headline band, a photo box, column lines; the paper's own shading on one side
+  ctx.save(); ctx.beginPath(); ctx.rect(-R, top, R * 2, bot - top); ctx.clip();
+  fillPts([[-R, top + 26], [R, top + 26], [R, top + 50], [-R, top + 50]], '#2b2826', 0.85);
+  ctx.save(); ctx.fillStyle = '#f2efe2'; ctx.font = 'bold 15px Hand'; ctx.textAlign = 'center'; ctx.translate(0, top + 43); ctx.fillText('NEWS', 0, 0); ctx.restore();
+  fillPts([[-R + 4, top + 62], [2, top + 62], [2, top + 98], [-R + 4, top + 98]], '#9d998a', 1); sk(polyl([-R + 4, top + 62], [2, top + 62], [2, top + 98], [-R + 4, top + 98], [-R + 4, top + 62]), 1.4, false, 0.6);
+  for (let i = 0; i < 4; i++) sk(seg([7, top + 64 + i * 9], [R - 3, top + 64 + i * 9], 2), 1.2, false, 0.5);
+  for (let i = 0; i < 7; i++) sk(seg([-R + 4, top + 110 + i * 10], [R - 4, top + 110 + i * 10], 2), 1.2, false, 0.5);
+  fillPts([[R * 0.35, top], [R, top], [R, bot], [R * 0.35, bot]], '#000', 0.08);
+  ctx.restore();
+  sk(polyl(...tubeP, tubeP[0]), 3);
+  // rolled ends: ellipses with a spiral inside
+  for (const [ey, sc] of [[top, 1], [bot + 1, 0.9]]){ const e = circ(0, ey, R, 7); fillPts(e, '#e9e6d6', 1); sk(e, 2.4);
+    const sp = []; for (let i = 0; i < 18; i++){ const an = i * 0.7, rr = 2 + i * 1.0 * sc; sp.push([Math.cos(an) * rr, ey + Math.sin(an) * rr * 0.33]); } sk(sp, 1.4, false, 0.4); }
+  // loose outer flap curling off the top end
+  const flap = [[R, top + 3], [R + 16, top - 8], [R + 8, top + 30], [R, top + 34]]; fillPts(flap, '#e9e6d6', 1); sk(flap.concat([flap[0]]), 2.2, false, 0.8);
+  // the fist wrapped round it: palm behind, four finger bands across the front, thumb over the top
+  const fist = circ(4, 2, R + 8, 26); fillPts(fist, SKIN, 1); sk(fist, 3);
+  for (let i = 0; i < 4; i++){ const ky = -17 + i * 11; sk(circ(R + 9, ky + 5, 7, 6, -1.6, 1.6, 8), 2.2, false, 0.5); sk(seg([-4, ky + 10], [R + 6, ky + 10], 2), 1.6, false, 0.4); }
+  sk(quad([-R - 2, -6], [-6, -26], [R - 2, -22]), 2.8, false, 0.6);   // thumb wrapped over the front
   ctx.restore();
 }
 
@@ -309,7 +329,7 @@ function render(t){
     stick({neck, hip, bend: -8, legs: [[[470, 1150], [450, 1236]], [[630, 1150], [640, 1228]]],
            arms: [[[460, 930], [470, 1000]], [[640, 820], [lerp(660, 600, hit), lerp(700, 770, hit)]]]});
     const nx = lerp(660, 600, hit), ny = lerp(700, 770, hit);
-    newspaper(nx, ny, lerp(lerp(0.35, -0.2, wind), -1.35, hit), 190);
+    newspaper(nx, ny, lerp(lerp(0.05, -0.35, wind), -1.45, hit), 200);
     head(545, 740, 84, {eyes: t >= 13.35 ? 'cross' : 'squint', look: [0.3, 0], mouth: t >= 13.35 ? 'wobble' : 'grit', brow: t >= 13.35 ? 0.3 : -1, t, slap: 1,
       sweat: t > 10.6 ? 1 : 0, bump: 0});
     if (t > 15.38 && t < 15.62) lines(560, 755, 70, 130, 10);
