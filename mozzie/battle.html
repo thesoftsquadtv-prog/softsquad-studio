@@ -1,0 +1,210 @@
+<!doctype html><html><head><style>@font-face{font-family:Hand;src:url(PatrickHand.ttf)}body{margin:0;background:#000}</style></head>
+<body><canvas id=c width=1080 height=1920></canvas>
+<script>const W = 1080, H = 1920, FPS = 24, DUR = 32.5;</script>
+<script src="helpers.js"></script><script>
+// "me vs. the 3am mosquito, part 2": Dougie suits up and waits. 3 hours later... the moment he gives up, it comes back.
+const FY = 1545;                      // where his feet stand on the floor
+const SW = [1010, 1150];              // wall light switch
+
+// ---------- room (no nightstand: a wall switch, a clock, a ceiling bulb) ----------
+function room2(t, light, dawn){
+  ctx.fillStyle = '#c9cbb5'; ctx.fillRect(-300, -300, W + 600, H + 600);
+  sk(seg([700, -60], [700, 1120], 10), 3); sk(seg([700, 1120], [-60, 1310], 8), 3); sk(seg([700, 1120], [1140, 1290], 6), 3);
+  fillPts([[-300, 1310], [700, 1120], [1400, 1290], [1400, 2300], [-300, 2300]], '#bdb79f', 1);
+  for (let i = -6; i <= 9; i++){ const x = 700 + i * 210; sk(seg([700 + i * 24, 1122 + Math.abs(i) * 2], [x, 2200], 6), 1.6, false, 1.2); }
+  const rug = circ(600, 1600, 380, 120); fillPts(rug, '#a89a86', 1); sk(rug, 3); sk(circ(600, 1600, 318, 92), 1.8);
+  for (let i = 0; i < 26; i++){ const a = i / 26 * Math.PI * 2; sk(seg([600 + Math.cos(a) * 380, 1600 + Math.sin(a) * 120], [600 + Math.cos(a) * 404, 1600 + Math.sin(a) * 132], 1), 1.5, false, 1); }
+  // window: night sky with the moon, or the first light of dawn three hours later
+  const win0 = [[150, 430], [470, 380], [470, 760], [150, 830]];
+  fillPts(win0, dawn ? '#e9d6b2' : (light ? '#9aa3a6' : '#a9b0a6'), 1);
+  if (dawn){ fillPts([[150, 700], [470, 650], [470, 760], [150, 830]], '#f2c98f', 0.9); fillPts(circ(390, 735, 34, 24, Math.PI, Math.PI * 2.02, 16).concat([[424, 735]]), '#f7e2a6', 1); }
+  else { fillPts(circ(400, 470, 30), '#efeedd', 0.9); sk(circ(400, 470, 30), 2.2); }
+  sk(polyl(...win0, win0[0]), 3.4); sk(seg([310, 405], [310, 795], 5), 2.4); sk(seg([150, 630], [470, 570], 5), 2.4);
+  // framed doodle
+  sk(polyl([800, 480], [960, 500], [958, 640], [800, 625], [800, 480]), 2.6); sk(quad([815, 600], [860, 520], [940, 590]), 2); sk(circ(905, 540, 14), 1.8);
+  // wall clock: 3:00 now, 6:00 after the time jump
+  const cx = 860, cy = 790, hrs = t < 18 ? 3 + Math.min(0.25, Math.max(0, t - 13) / 40) : 6 + Math.max(0, t - 19) / 120;
+  fillPts(circ(cx, cy, 52, 52), '#f4f1e4', 1); sk(circ(cx, cy, 52, 52), 3.2); sk(circ(cx, cy, 44, 44), 1.4);
+  for (let i = 0; i < 12; i++){ const a = i / 12 * Math.PI * 2; sk(seg([cx + Math.cos(a) * 36, cy + Math.sin(a) * 36], [cx + Math.cos(a) * 42, cy + Math.sin(a) * 42], 1), i % 3 ? 1.4 : 2.6, false, 0.3); }
+  const ha = (hrs % 12) / 12 * Math.PI * 2 - Math.PI / 2, ma = (hrs % 1) * Math.PI * 2 - Math.PI / 2;
+  sk(seg([cx, cy], [cx + Math.cos(ha) * 22, cy + Math.sin(ha) * 22], 2), 4, false, 0.3);
+  sk(seg([cx, cy], [cx + Math.cos(ma) * 34, cy + Math.sin(ma) * 34], 2), 2.6, false, 0.3);
+  // light switch plate on the back wall
+  const pl = [[SW[0] - 22, SW[1] - 34], [SW[0] + 22, SW[1] - 32], [SW[0] + 22, SW[1] + 36], [SW[0] - 22, SW[1] + 34]];
+  fillPts(pl, '#efece0', 1); sk(polyl(...pl, pl[0]), 2.6);
+  const up = light ? -1 : 1; const tg = [[SW[0] - 7, SW[1] - 4 + up * 12], [SW[0] + 7, SW[1] - 4 + up * 12], [SW[0] + 7, SW[1] + 4], [SW[0] - 7, SW[1] + 4]];
+  fillPts(tg, '#d7d2c0', 1); sk(polyl(...tg, tg[0]), 2);
+}
+function bedFrame(blanket){ bed(blanket); }
+
+// ---------- Dougie standing (local rig from the audition) ----------
+function walkLegs(base, p, A, stride = 46){
+  return base.map(([k, f], i) => { const ph = p + i * Math.PI, sx = Math.sin(ph) * stride * A, lift = Math.max(0, Math.cos(ph)) * 26 * A;
+    return [[k[0] + sx * 0.5, k[1] - lift * 0.6], [f[0] + sx, f[1] - lift]]; });
+}
+const LEGS0 = [[[-40, -80], [-54, 0]], [[50, -80], [50, 0]]];
+const ARMS0 = [[[-96, -280], [-90, -200]], [[100, -280], [96, -196]]];
+function helmet(){   // a kitchen colander worn as a helmet
+  const d = circ(0, -505, 96, 74, Math.PI, Math.PI * 2.02, 24); const dome = d.concat([[96, -505], [-96, -505]]);
+  fillPts(dome, '#c3c9cc', 1); sk(dome, 3.2, true);
+  fillPts([[-104, -512], [104, -512], [104, -494], [-104, -494]], '#aeb5b9', 1); sk(polyl([-104, -512], [104, -512], [104, -494], [-104, -494], [-104, -512]), 2.6);
+  for (let r = 0; r < 3; r++) for (let c = -3; c <= 3; c++){ const x = c * 22 + (r % 2) * 11, y = -530 - r * 20; if (Math.abs(x) < 80 - r * 18) { ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(x, y, 3.2, 0, 7); ctx.fill(); } }
+  for (const s of [-1, 1]) sk(circ(s * 112, -503, 12, 8, s > 0 ? -1.6 : 1.6, s > 0 ? 1.6 : 4.7, 10), 3);
+  ctx.save(); ctx.globalAlpha = 0.6; sk(quad([-60, -560], [-40, -574], [-14, -578]), 3, false, 0.4); ctx.restore();
+}
+function cushionArmor(at){   // a sofa cushion strapped to his chest with a dressing-gown belt
+  const c = [at(0.12, -86), at(0.12, 86), at(0.8, 96), at(0.8, -96)]; fillPts(c, '#b5574a', 1); sk(c.concat([c[0]]), 3);
+  for (const [u, w] of [[0.32, -36], [0.32, 36], [0.58, -36], [0.58, 36]]){ const p = at(u, w); sk(circ(p[0], p[1], 6, 5), 2); sk(seg([p[0] - 18, p[1] - 14], [p[0] - 6, p[1] - 4], 2), 1.4); }
+  sk(polyl(at(0.68, -120), at(0.7, 120)), 9); const k = at(0.69, 30); sk(circ(k[0], k[1], 12, 9), 2.6); sk(seg([k[0] + 4, k[1] + 6], [k[0] + 12, k[1] + 42], 3), 5);
+}
+function potLid(x, y, a = 0, flat = 0){
+  ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.scale(1, 1 - 0.78 * flat);
+  fillPts(circ(0, 0, 78, 78), '#b9bfc2', 1); sk(circ(0, 0, 78, 78), 3.4); sk(circ(0, 0, 64, 64), 1.6);
+  fillPts(circ(0, 0, 20, 14), '#3c3a38', 1); sk(circ(0, 0, 20, 14), 2.4);
+  ctx.save(); ctx.globalAlpha = 0.55; sk(quad([-50, -30], [-34, -50], [-8, -58]), 3, false, 0.4); ctx.restore();
+  ctx.restore();
+}
+function knife(x, y, a, glint = 0){   // a kitchen knife held by the handle, blade up
+  ctx.save(); ctx.translate(x, y); ctx.rotate(a);
+  const hdl = [[-9, 30], [9, 30], [8, -16], [-8, -16]]; fillPts(hdl, '#6b4a33', 1); sk(polyl(...hdl, hdl[0]), 2.6);
+  for (const y2 of [-4, 16]){ ctx.fillStyle = '#d8d2c0'; ctx.beginPath(); ctx.arc(0, y2, 2.6, 0, 7); ctx.fill(); }
+  const bl = [[-12, -16], [12, -16], [12, -96], [-4, -134], [-12, -100]]; fillPts(bl, '#d4d9dc', 1); sk(bl.concat([bl[0]]), 2.8);
+  sk(seg([6, -22], [6, -100], 3), 1.4, false, 0.4);
+  if (glint > 0){ ctx.save(); ctx.globalAlpha = glint; const g = [-2, -110]; for (const [dx, dy] of [[0, -1], [1, 0], [0, 1], [-1, 0]]) sk(seg([g[0] + dx * 6, g[1] + dy * 6], [g[0] + dx * 24, g[1] + dy * 24], 1), 2.6, false, 0.2); ctx.restore(); }
+  ctx.restore();
+}
+// o: {s, legs, arms, face, gear:{helmet, armor, lid, knife}, tilt, glint, bags}
+function doug(x, fy, o){
+  ctx.save(); ctx.translate(x, fy); ctx.scale(o.dir || 1, 1); ctx.rotate(o.tilt || 0);
+  const arms = o.arms || ARMS0, g = o.gear || {};
+  ctx.save(); ctx.translate(0, o.crouch || 0);
+  stick({neck: [0, -390], hip: [6, -150], legs: o.legs || LEGS0, arms, open: o.open,
+         deco: g.armor ? (at) => { ctx.save(); ctx.globalAlpha = Math.min(1, g.armor); cushionArmor(at); ctx.restore(); } : null});
+  head(0, -470, 84, o.face);
+  if (o.bags){ ctx.save(); ctx.globalAlpha = o.bags;
+    for (const sd of [-1, 1]){ const ex = sd * 25; sk(quad([ex - 18, -2], [ex, 8], [ex + 18, -2]), 2); sk(quad([ex - 14, 6], [ex, 14], [ex + 14, 6]), 1.4);
+      ctx.strokeStyle = '#c0574a'; ctx.lineWidth = 1.6; for (const k of [-1, 1]){ ctx.beginPath(); ctx.moveTo(ex + k * 14, -486 + 470 - 10); ctx.lineTo(ex + k * 6, -486 + 470 - 14); ctx.stroke(); } }
+    ctx.restore(); }
+  if (g.helmet){ ctx.save(); const pop = 1 + 0.3 * (1 - Math.min(1, g.helmet)); ctx.translate(0, -505); ctx.scale(pop, pop); ctx.translate(0, 505); helmet(); ctx.restore(); }
+  if (g.lid){ const h = arms[0][1]; potLid(h[0] + 10, h[1] - 10, o.lidA || 0); mitt(h, arms[0][0], false); }
+  if (g.knife){ const h = arms[1][1]; knife(h[0], h[1] - 8, o.knifeA || 0, o.glint || 0); const f = circ(h[0], h[1], 20, 16); fillPts(f, SKIN, 1); sk(f, 3); for (let i = 0; i < 3; i++) sk(seg([h[0] - 14, h[1] - 6 + i * 7], [h[0] + 14, h[1] - 6 + i * 7], 2), 1.4, false, 0.4); }
+  ctx.restore(); ctx.restore();
+}
+function puff(x, y, a){ if (a <= 0 || a >= 1) return; ctx.save(); ctx.globalAlpha = 1 - a;
+  for (let i = 0; i < 8; i++){ const an = i / 8 * Math.PI * 2, r0 = 40 + a * 40, r1 = 60 + a * 70; sk(seg([x + Math.cos(an) * r0, y + Math.sin(an) * r0], [x + Math.cos(an) * r1, y + Math.sin(an) * r1], 1), 3); } ctx.restore(); }
+function zzz2(x, y, t, a = 1){ ctx.save(); ctx.fillStyle = INK; ctx.font = '54px Hand';
+  for (let i = 0; i < 3; i++){ const u = ((t * 0.5 + i / 3) % 1); ctx.globalAlpha = a * Math.sin(u * Math.PI); ctx.fillText('z', x + u * 60 + i * 4, y - u * 120); } ctx.restore(); }
+function bang(x, y, a){ if (a <= 0) return; ctx.save(); ctx.globalAlpha = a; for (let i = 0; i < 9; i++){ const an = i / 9 * Math.PI * 2 + 0.3; sk(seg([x + Math.cos(an) * 55, y + Math.sin(an) * 55], [x + Math.cos(an) * 105, y + Math.sin(an) * 105], 2), 3.4); } ctx.restore(); }
+
+// ---------- the film ----------
+function render(t){
+  const frame = Math.round(t * FPS); BOIL = Math.floor(frame / 3) % 3; SALT = 0;
+  const light = t >= 8.45 && t < 26.25, dawn = t >= 17;
+  const inBed1 = t < 6.0, inBed2 = t >= 26.6;
+  let cam = {x: 600, y: 1180, z: 1.22};
+  if ((t >= 6.0 && t < 12.6) || (t >= 24.4 && t < 26.6)) cam = {x: 680, y: 1180, z: 1.22};
+  if (inBed1) cam = {x: key(t, [[0, 460], [4, 380]]), y: 1190, z: key(t, [[0, 1.55], [4, 1.8]])};
+  if (t >= 13.4 && t < 17) cam = {x: 600, y: key(t, [[13.4, 1180], [17, 1110]]), z: key(t, [[13.4, 1.22], [17, 1.5]])};
+  if (t >= 19 && t < 23) cam = {x: 600, y: 1110, z: key(t, [[19, 1.5], [23, 1.62]])};
+  if (inBed2) cam = {x: key(t, [[26.6, 400], [32.5, 330]]), y: 1180, z: key(t, [[26.6, 1.8], [32.5, 2.05]])};
+  const sh = Math.max(win(t, 4.85, 5.05, 0.04), win(t, 23.25, 23.45, 0.04), win(t, 29.2, 29.4, 0.04));
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.translate(W / 2 + (hash(frame, 1) - 0.5) * 30 * sh, H / 2 + (hash(frame, 2) - 0.5) * 30 * sh);
+  ctx.scale(cam.z, cam.z); ctx.translate(-cam.x, -cam.y);
+  room2(t, light, dawn);
+
+  // things he dropped stay on the floor
+  const dropL = ss((t - 23.15) / 0.3), dropK = ss((t - 23.5) / 0.3), dropH = ss((t - 23.85) / 0.45);
+  const floorItems = () => {
+    if (t >= 23.15 && !inBed2 || inBed2){ potLid(lerp(530, 470, dropL), lerp(1310, 1580, dropL), 0, dropL); }
+    if (t >= 23.5 && !inBed2 || inBed2){ knife(lerp(680, 700, dropK), lerp(1250, 1600, dropK), lerp(-0.2, 1.45, dropK)); }
+    if (t >= 23.85 && !inBed2 || inBed2){ ctx.save(); ctx.translate(lerp(600, 760, dropH), lerp(1040, 1600 - 505 * 0.55, dropH)); ctx.rotate(lerp(0, 2.6, dropH)); ctx.scale(0.55, 0.55); helmet(); ctx.restore(); }
+  };
+
+  if (inBed1){
+    // asleep, the buzz, eyes open, the slap
+    bedFrame('on');
+    const awake = t >= 3.0;
+    const slapA = win(t, 4.55, 5.4, 0.12);
+    const face = {eyes: t < 3.0 ? 'closed' : t < 4.5 ? 'wide' : t < 5.0 ? 'squint' : 'tired', look: t < 4.5 && awake ? [Math.sin((t - 3) * 5) * 0.9, -0.2] : [0.3, -0.3],
+      mouth: t < 3.0 ? 'snore' : t < 4.5 ? 'flat' : t < 5.0 ? 'grit' : 'flat', brow: t < 3 ? 0 : t < 4.5 ? 0.8 : -1, t, tilt: -0.08,
+      slap: ss((t - 4.85) / 0.1), bump: ss((t - 4.9) / 0.15)};
+    head(255, 1150, 82, face);
+    if (slapA > 0){ const hx = lerp(430, 225, ss((t - 4.55) / 0.3)), hy = lerp(1240, 1170, ss((t - 4.55) / 0.3));
+      tube(quad([450, 1250], [370, 1215], [hx, hy], 10), 20, SKIN); tube(quad([450, 1250], [370, 1215], [hx, hy], 10).slice(0, 3), 36, '#d9e2e6'); mitt([hx, hy], [370, 1215], true); }
+    bang(215, 1165, win(t, 4.85, 5.1, 0.05));
+    if (t < 2.8) zzz2(330, 1080, t, 1 - ss((t - 2.4) / 0.3));
+    if (t > 3.0 && t < 3.6){ ctx.save(); ctx.fillStyle = INK; ctx.font = '120px Hand'; ctx.globalAlpha = win(t, 3.0, 3.6, 0.08); ctx.fillText('!', 330, 1040); ctx.restore(); }
+    // mosquito
+    if (t > 0.8 && t < 3.0) mozzie(key(t, [[0.8, 760], [1.8, 520], [3.0, 345]]), key(t, [[0.8, 900], [1.8, 1050], [3.0, 1130]]) + Math.sin(t * 9) * 22, 1.2, t);
+    else if (t >= 3.6 && t < 4.85) mozzie(300 + Math.cos(t * 7) * 60, 1140 + Math.sin(t * 9) * 36, 1.2, t);
+    else if (t >= 4.85 && t < 6.0) mozzie(lerp(300, 640, ss((t - 4.85) / 1.0)), lerp(1120, 820, ss((t - 4.85) / 1.0)) + Math.sin(t * 12) * 20, 1.2, t);
+  } else if (!inBed2){
+    bedFrame('heap');
+    floorItems();
+    let x = 930, walk = 0, p = t * 9, arms = ARMS0, legs = LEGS0, face = {eyes: 'squint', mouth: 'grit', brow: -1, t, bump: 1, slap: 1}, gear = {}, crouch = 0, tilt = 0, bags = 0, lidA = 0, knifeA = 0, glint = 0;
+    if (t < 8.0){ x = lerp(470, 930, ss((t - 6.3) / 1.7)); walk = t > 6.3 && t < 8.0 ? 1 : 0; if (t < 6.3) puff(470, FY - 300, (t - 6.0) / 0.35); }
+    // flick the switch
+    const reach = win(t, 8.0, 8.9, 0.25);
+    if (reach > 0) arms = [ARMS0[0], [[lerp(100, 120, reach), lerp(-280, -400, reach)], [lerp(96, SW[0] - x - 8, reach), lerp(-196, SW[1] - FY + 6, reach)]]];
+    // gearing up (pops), facing the room
+    if (t >= 9.0){ gear = {helmet: ss((t - 9.2) / 0.18), armor: ss((t - 10.0) / 0.18), lid: t >= 10.8, knife: t >= 11.6};
+      if (gear.helmet === 0) gear.helmet = false; if (gear.armor === 0) gear.armor = false; }
+    if (t >= 10.8) arms = [[[-110, -300], [-70, -250]], arms[1]];
+    if (t >= 11.6) arms = [arms[0], [[110, -330], [120, -420]]];
+    if (t >= 9.0 && t < 12.4) face = {eyes: 'squint', mouth: 'grit', brow: -1, t, bump: 1, slap: 1};
+    glint = win(t, 11.75, 12.2, 0.1);
+    // march to the middle of the room, battle stance
+    if (t >= 12.4){ x = lerp(930, 600, ss((t - 12.4) / 1.0)); walk = t < 13.4 ? 1 : 0; }
+    if (t >= 13.4 && t < 23.1){
+      legs = [[[-74, -76], [-118, 0]], [[86, -76], [120, 0]]]; crouch = 18;
+      const dart = Math.sin(t * 2.2) > 0 ? 1 : -1;
+      face = {eyes: 'squint', mouth: 'grit', brow: -1, t, bump: 1, slap: 1, look: [dart * 0.9, -0.2], sweat: t > 15 ? 1 : 0};
+      if (t >= 19){   // three hours later: drooping, bloodshot, wobbling
+        face = {eyes: 'tired', mouth: Math.abs(t - 21.2) < 0.6 ? 'o' : 'wobble', brow: 0.4, t, bump: 1, look: [0, 0.4]};
+        bags = 1; tilt = Math.sin(t * 1.6) * 0.04;
+        arms = [[[-104, -270], [-60, -205]], [[104, -300], [118, -330]]]; lidA = 0.2; knifeA = 0.55;
+      }
+      if (t >= 22.4 && t < 23.1) face = {eyes: 'closed', mouth: 'flat', brow: 0.6, t, bump: 1};   // a long sigh
+    }
+    if (t >= 23.1){
+      gear = {helmet: t < 23.85, armor: t < 24.3 ? 1 - ss((t - 24.0) / 0.3) : false, lid: false, knife: false};
+      face = {eyes: 'tired', mouth: 'flat', brow: 0.6, t, bump: 1}; bags = 1;
+      arms = [[[-90, -270], [-84, -190]], [[96, -270], [92, -190]]];
+      x = lerp(600, 930, ss((t - 24.6) / 1.2)); walk = t > 24.6 && t < 25.8 ? 0.7 : 0;
+      const r2 = win(t, 25.8, 26.5, 0.2);
+      if (r2 > 0) arms = [arms[0], [[lerp(96, 120, r2), lerp(-270, -400, r2)], [lerp(92, SW[0] - x - 8, r2), lerp(-190, SW[1] - FY + 6, r2)]]];
+    }
+    if (t >= 24.0 && t < 24.3) puff(600, FY - 280, (t - 24.0) / 0.3);
+    doug(x, FY - (walk ? Math.abs(Math.sin(p)) * 8 : 0), {legs: walk ? walkLegs(LEGS0, p, walk) : legs, arms, face, gear, crouch, tilt, bags, lidA, knifeA, glint});
+    for (const [t0, gx, gy] of [[9.2, x, FY - 560], [10.0, x, FY - 280], [10.8, x - 70, FY - 260], [11.6, x + 120, FY - 470]]) puff(gx, gy, (t - t0) / 0.35);
+  } else {
+    // back in bed, gear on the floor, lights off... and then
+    floorItems();
+    bedFrame('on');
+    const close = ss((t - 27.2) / 0.6), snap = t >= 29.2;
+    const face = snap ? {eyes: 'wide', mouth: 'o', brow: 1, t, tilt: -0.08, bump: 1, look: [0.5, -0.3]}
+                      : {eyes: close > 0.5 ? 'closed' : 'tired', mouth: close > 0.5 ? 'smile' : 'flat', brow: 0.3, t, tilt: -0.08, bump: 1};
+    head(255, 1150, 82, face);
+    if (t > 27.8 && t < 29.1) zzz2(330, 1080, t, ss((t - 27.8) / 0.3) * (1 - ss((t - 28.8) / 0.3)));
+    if (t > 28.3){ const u = ss((t - 28.3) / 0.85); mozzie(lerp(700, 330, u), lerp(850, 1125, u) + Math.sin(t * 10) * 18 * (1 - u), 1.2, t, {flip: true}); }
+    if (t > 29.2 && t < 29.8){ ctx.save(); ctx.fillStyle = INK; ctx.font = '120px Hand'; ctx.globalAlpha = win(t, 29.2, 29.8, 0.08); ctx.fillText('!', 340, 1030); ctx.restore(); }
+  }
+
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  if (!light){ ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = dawn ? '#8a90a0' : '#6f7d9c'; ctx.fillRect(0, 0, W, H); ctx.restore(); }
+  // flash on the switch click
+  const fl = win(t, 8.45, 8.6, 0.05) * 0.25; if (fl > 0){ ctx.fillStyle = `rgba(255,250,220,${fl})`; ctx.fillRect(0, 0, W, H); }
+  // "3 HOURS LATER" card
+  const card = win(t, 17.0, 19.0, 0.2);
+  if (card > 0){ ctx.save(); ctx.globalAlpha = card; ctx.fillStyle = '#c9cbb5'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = INK; ctx.textAlign = 'center'; ctx.font = '150px Hand'; ctx.fillText('3 HOURS', 540, 900); ctx.fillText('LATER', 540, 1060); ctx.restore(); }
+  ctx.save(); ctx.globalAlpha = 0.06; for (let i = 0; i < 400; i++){ ctx.fillStyle = i % 2 ? '#000' : '#fff'; ctx.fillRect(hash(i, 3) * W, hash(i, 5) * H, 2, 2); } ctx.restore();
+  ctx.save(); ctx.font = '78px Hand'; ctx.textAlign = 'center'; ctx.fillStyle = '#fffdf4'; ctx.strokeStyle = '#1d1b1a'; ctx.lineWidth = 10; ctx.lineJoin = 'round';
+  const cap = 'me vs. the 3am mosquito'; ctx.strokeText(cap, W / 2, 230); ctx.fillText(cap, W / 2, 230); ctx.restore();
+  const f = Math.max(1 - t / 0.5, ss((t - (DUR - 0.8)) / 0.8));
+  if (f > 0){ ctx.fillStyle = `rgba(0,0,0,${f})`; ctx.fillRect(0, 0, W, H); }
+}
+window.R = t => { render(t); return 1; };
+document.fonts.load('40px Hand').then(() => { window.READY = 1; R(0); });
+</script></body></html>
