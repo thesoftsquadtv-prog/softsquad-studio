@@ -139,11 +139,64 @@ function head(cx, cy, r, f){
   if (f.sweat){ ctx.save(); ctx.globalAlpha = f.sweat; const s = quad([r * 0.8, -r * 0.6], [r * 0.95, -r * 0.3], [r * 0.82, -r * 0.25]).concat(quad([r * 0.82, -r * 0.25], [r * 0.66, -r * 0.3], [r * 0.8, -r * 0.6])); fillPts(s, '#bfe0f2', 1); sk(s, 2.2); ctx.restore(); }
   ctx.restore();
 }
-function stick(p){ // p: {neck, hip, arms:[[el,hd],[el,hd]], legs:[[kn,ft],[kn,ft]]}
-  sk(quad(p.neck, [lerp(p.neck[0], p.hip[0], 0.5) + (p.bend || 0), lerp(p.neck[1], p.hip[1], 0.5)], p.hip), 3.6);
-  for (const [k, f] of p.legs || []){ sk(quad(p.hip, k, f), 3.6); sk(seg(f, [f[0] + 22, f[1] + 2], 2), 3.6); }
-  const sh = [lerp(p.neck[0], p.hip[0], 0.12), lerp(p.neck[1], p.hip[1], 0.12)];
-  for (const [e, h] of p.arms || []){ sk(quad(sh, e, h), 3.4); sk(circ(h[0], h[1], 9), 2.6); }
+// ---------- body with volume: outlined noodle limbs, bean torso, mitten hands ----------
+const SKIN = '#f1eee2', SHIRT = '#d9e2e6', SHORTS = '#8f9a8a';
+function jit(pts, amp = 1.4){ SALT++; return pts.map((p, i) => [p[0] + (hash(i, SALT) - 0.5) * 2 * amp, p[1] + (hash(i + 17, SALT + 3) - 0.5) * 2 * amp]); }
+function tube(pts, w, fill){
+  const q = jit(pts);
+  ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.beginPath(); q.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
+  ctx.strokeStyle = INK; ctx.lineWidth = w + 7; ctx.stroke();
+  ctx.strokeStyle = fill; ctx.lineWidth = w; ctx.stroke();
+  ctx.restore();
+}
+function mitt(h, from, open){
+  const a = Math.atan2(h[1] - from[1], h[0] - from[0]);
+  ctx.save(); ctx.translate(h[0], h[1]); ctx.rotate(a);
+  const palm = circ(6, 0, 19, 16); fillPts(palm, SKIN, 1); sk(palm, 3);
+  // three finger bumps + thumb
+  for (let i = -1; i <= 1; i++) sk(quad([18, i * 9 - 4], [30 + (open ? 6 : 0), i * 9], [18, i * 9 + 4]), 2.6, false, 0.8);
+  sk(quad([0, -15], [6, -30], [14, -16]), 2.6, false, 0.8);
+  ctx.restore();
+}
+function stick(p){ // p: {neck, hip, arms:[[el,hd],[el,hd]], legs:[[kn,ft],[kn,ft]], bend}
+  const [nx, ny] = p.neck, [hx, hy] = p.hip;
+  const L = Math.hypot(hx - nx, hy - ny), dx = (hx - nx) / L, dy = (hy - ny) / L, px = -dy, py = dx;
+  const at = (u, w) => [nx + dx * L * u + px * w + (p.bend || 0) * Math.sin(u * Math.PI) * px, ny + dy * L * u + py * w + (p.bend || 0) * Math.sin(u * Math.PI) * py];
+  const side2 = (u, side, w) => { const a = at(u, w), b = at(u, -w); return (a[0] - b[0]) * side > 0 ? a : b; };
+  const sh = (side) => side2(0.1, side, 44);
+  // legs (behind the torso): shorts on the thigh, skin below, rounded feet
+  for (const [k, f] of p.legs || []){
+    const side = f[0] < hx ? -1 : 1, hp = side2(0.97, side, 28);
+    tube(quad(hp, k, f, 10), 34, SKIN);
+    const thigh = quad(hp, k, f, 10).slice(0, 4); tube(thigh, 44, SHORTS);
+    const foot = circ(f[0] + 14, f[1] - 4, 30, 15); fillPts(foot, SKIN, 1); sk(foot, 3);
+  }
+  // far arm behind the body
+  const arms = p.arms || [];
+  const armDraw = (e, h, side) => {
+    const s0 = sh(side);
+    tube(quad(s0, e, h, 10), 28, SKIN);
+    tube(quad(s0, e, h, 10).slice(0, 3), 38, SHIRT);   // short sleeve
+    mitt(h, e, p.open);
+  };
+  if (arms[0]) armDraw(arms[0][0], arms[0][1], arms[0][1][0] < nx ? -1 : 1);
+  // torso: a soft bean in a t-shirt, shorts at the bottom
+  const tor = [];
+  for (let i = 0; i <= 10; i++){ const u = i / 10, w = 30 + 30 * Math.sin(Math.min(1, u * 1.3) * Math.PI * 0.5) + 6 * u; tor.push(at(u, w)); }
+  const bot = []; for (let i = 1; i < 8; i++){ const a = i / 8 * Math.PI; bot.push([hx + dx * 14 * Math.sin(a) + px * Math.cos(a) * 66, hy + dy * 14 * Math.sin(a) + py * Math.cos(a) * 66]); }
+  const back = []; for (let i = 10; i >= 0; i--){ const u = i / 10, w = 30 + 30 * Math.sin(Math.min(1, u * 1.3) * Math.PI * 0.5) + 6 * u; back.push(at(u, -w)); }
+  const body = tor.concat(bot, back);
+  fillPts(body, SHIRT, 1);
+  ctx.save(); ctx.beginPath(); body.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath(); ctx.clip();
+  const sb = [at(0.78, 90), at(0.78, -90), at(1.3, -90), at(1.3, 90)]; fillPts(sb, SHORTS, 1); sk(seg(at(0.78, -70), at(0.78, 70), 6), 2.6);
+  ctx.restore();
+  sk(body, 3.4, true);
+  // collar
+  sk(quad(at(0.02, -24), at(0.12, 0), at(0.02, 24), 8), 2.4);
+  // neck
+  tube(seg(at(-0.08, 0), at(0.04, 0), 2), 26, SKIN);
+  if (arms[1]) armDraw(arms[1][0], arms[1][1], arms[1][1][0] < nx ? -1 : 1);
 }
 function newspaper(x, y, a, len = 190){
   ctx.save(); ctx.translate(x, y); ctx.rotate(a);
@@ -227,7 +280,7 @@ function render(t){
     const slapArm = win(t, 6.5, 7.5, 0.12);
     head(255, 1150, 82, {eyes: awake ? 'wide' : wide2 ? 'wide' : t > 5.6 ? 'squint' : 'closed', look: wide2 ? [0.2, -0.6] : look, mouth: awake ? 'flat' : wide2 ? 'o' : t > 5.6 ? 'grit' : 'snore', brow: awake ? 0.8 : t > 5.6 && !wide2 ? -1 : wide2 ? 0.9 : 0, t, tilt: -0.08, slap: ss((t - 6.75) / 0.1)});
     if (slapArm > 0){ const hx = lerp(420, 215, ss((t - 6.5) / 0.25)), hy = lerp(1230, 1175, ss((t - 6.5) / 0.25));
-      sk(quad([420, 1250], [360, 1210], [hx, hy]), 3.4); sk(circ(hx, hy, 12), 2.6);
+      tube(quad([440, 1250], [360, 1215], [hx, hy], 10), 24, SKIN); tube(quad([440, 1250], [360, 1215], [hx, hy], 10).slice(0, 3), 36, SHIRT); mitt([hx, hy], [360, 1215], true);
       if (t > 6.72 && t < 6.95){ lines(205, 1170, 60, 110, 9); }
     }
     if (t < 3.0 || (t > 4.9 && t < 5.4)) zzz(330, 1080, t, 1, t < 3.0 ? 1 - ss((t - 2.6) / 0.3) : 1);
