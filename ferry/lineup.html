@@ -1,0 +1,13 @@
+<!doctype html><html><body style="margin:0;background:#f3e6cf"><canvas id=c width=1920 height=1080></canvas>
+<script src="chars.js"></script><script>
+const ctx=document.getElementById('c').getContext('2d');
+ctx.fillStyle='#f3e6cf';ctx.fillRect(0,0,1920,1080);
+ctx.fillStyle='#d9c3a0';ctx.fillRect(0,900,1920,180);
+function at(x,y,s,f){ctx.save();ctx.translate(x,y);ctx.scale(s,s);f();ctx.restore();}
+at(260,900,1.6,()=>elephant(ctx,NIA,{mouth:'flat',eye:{open:.7,lookX:.4}}));
+at(660,900,1.6,()=>elephant(ctx,TAVI,{mouth:'smallsmile',eye:{lookX:.3,lookY:-.2}}));
+at(980,900,1.6,()=>kito(ctx,{grin:1,ledger:true}));
+at(1300,900,1.6,()=>sefa(ctx,{}));
+at(1700,900,1.6,()=>bride(ctx,{dir:-1}));
+window.done=true;
+</script></body></html>

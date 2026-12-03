@@ -1,0 +1,47 @@
+<!doctype html><html><head><style>@font-face{font-family:CG;src:url(../fonts/cormorant-garamond-latin-500-italic.woff2)}</style></head>
+<body style="margin:0"><canvas id=c width=1920 height=1080></canvas>
+<script src="chars.js"></script><script>
+const ctx=document.getElementById('c').getContext('2d');
+const SHEETS={
+ nia:{name:'NIA',sub:'runs the ferry · competent, tired, dry',bg:'#efe2c9',draw:(st)=>elephant(ctx,NIA,st),focus:[12,-330],z:1.55,
+  ex:[['dry, tired',{mouth:'flat',eye:{open:.6,lookX:.6,lookY:.1,brow:0}}],
+      ['deadpan joke',{mouth:'smallsmile',eye:{open:.5,lookX:-.4,lookY:0,brow:-.2,browH:.2},tilt:-.05,trunk:{sway:-.3}}],
+      ['caught',{mouth:'o',eye:{open:1,lookX:-.7,lookY:-.1,brow:.4,browH:.7},earF:1,trunk:{curl:-.3}}],
+      ['small nod',{mouth:'press',eye:{open:.45,lookX:-.5,lookY:.6,brow:.6},tilt:.12,headY:8,trunk:{curl:-.15,sway:-.2}}]]},
+ tavi:{name:'TAVI',sub:'her younger brother · kind, readable',bg:'#ece3cf',draw:(st)=>elephant(ctx,TAVI,st),focus:[12,-330],z:1.55,
+  ex:[['helpful',{mouth:'smile',eye:{open:1,lookX:.5,lookY:.1,browH:.4}}],
+      ['reaching for the cake',{mouth:'o',eye:{open:1,lookX:.6,lookY:.7,browH:.2},trunk:{curl:.4,sway:.4}}],
+      ['already knows',{mouth:'flat',eye:{open:.85,lookX:-.6,lookY:0,brow:.5}}],
+      ['"on the way back"',{mouth:'press',eye:{open:.9,lookX:-.6,lookY:-.1,brow:.8,wet:.7},tilt:-.04,trunk:{curl:-.2}}]]},
+ kito:{name:'KITO',sub:'weaverbird · runs the accounts · confident',bg:'#f0e4c4',draw:(st)=>kito(ctx,Object.assign({ledger:true},st)),focus:[6,-100],z:3.2,
+  ex:[['deal grin',{grin:1,eye:{open:.9,lookX:.6,squint:.35}}],
+      ['"I\'m handling the refund"',{talk:.7,grin:.6,eye:{open:1,lookX:.7,browH:.6}}],
+      ['the smile hangs',{grin:1,sweat:.6,eye:{open:1,lookX:-.6,lookY:0,brow:.4}}],
+      ['caught out',{grin:.35,sweat:1,eye:{open:1,lookX:-.2,lookY:.5,brow:.9},tilt:.08,wingN:{a:.9}}]]},
+ sefa:{name:'SEFA',sub:'grey heron · runs the landing · sharp',bg:'#e6e3d6',draw:(st)=>sefa(ctx,st),focus:[40,-330],z:1.75,
+  ex:[['sharp',{eye:{open:.75,lookX:.6,brow:-.6},plume:.6}],
+      ['"What happened?"',{talk:.6,eye:{open:1,lookX:.5,browH:.5},plume:.8}],
+      ['kind',{eye:{open:.65,lookX:.4,lookY:.3,brow:.4},plume:.1,tilt:.12}],
+      ['said too much — goes still',{still:1,eye:{open:1,lookX:-.1,brow:.3,browH:.3},plume:0}]]},
+ bride:{name:'THE BRIDE',sub:'young hippo · holding the cake',bg:'#efe0d8',draw:(st)=>bride(ctx,st),focus:[8,-250],z:1.45,
+  ex:[['anxious',{eye:{open:1,lookX:.2,lookY:.2,brow:.7}}],
+      ['holding on',{shrink:.6,mouth:'press',eye:{open:.8,lookX:.4,lookY:.8,brow:.8},cakeY:6}],
+      ['"my mother\'s up there"',{talk:.35,eye:{open:1,lookX:-.3,lookY:-.9,brow:.9,wet:.6},tilt:-.06}],
+      ['hands over the cake',{cake:false,mouth:'smallsmile',eye:{open:.7,lookX:.6,lookY:.2,brow:.4}}]]}
+};
+const S=SHEETS[location.hash.slice(1)||'nia'];
+ctx.fillStyle=S.bg;ctx.fillRect(0,0,1920,1080);
+ctx.fillStyle='#3b2a26';ctx.font='600 44px Georgia, serif';ctx.fillText(S.name,70,92);const nw=ctx.measureText(S.name).width;
+ctx.font='italic 30px CG, Georgia, serif';ctx.fillStyle='#6d5446';ctx.fillText(S.sub,70+nw+22,92);
+ctx.font='italic 26px Georgia';ctx.fillStyle='#9a8170';ctx.textAlign='right';ctx.fillText('Last Ferry Home · ep.1 "One Way" · expression sheet',1850,92);ctx.textAlign='left';
+const W=440,H=820,X0=70,Y0=150;
+S.ex.forEach(([label,st],i)=>{
+  const x=X0+i*(W+20),y=Y0;
+  ctx.save();ctx.beginPath();ctx.roundRect(x,y,W,H,22);ctx.fillStyle='#fbf5ea';ctx.fill();ctx.clip();
+  ctx.translate(x+W/2,y+H*0.42);ctx.scale(S.z,S.z);ctx.translate(-S.focus[0],-S.focus[1]);
+  S.draw(st);ctx.restore();
+  ctx.save();ctx.fillStyle='rgba(251,245,234,.92)';ctx.fillRect(x,y+H-90,W,90);ctx.restore();
+  ctx.fillStyle='#3b2a26';ctx.font='italic 32px CG, Georgia, serif';ctx.textAlign='center';ctx.fillText(label,x+W/2,y+H-36);ctx.textAlign='left';
+  ctx.strokeStyle='#d8c6ac';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(x,y,W,H,22);ctx.stroke();
+});
+</script></body></html>
