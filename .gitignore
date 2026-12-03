@@ -11,3 +11,5 @@ food/*.png
 */out/
 *.log
 !brand/wild/*.jpg
+ferry/seg/
+ferry/out/

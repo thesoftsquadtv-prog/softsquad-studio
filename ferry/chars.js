@@ -87,7 +87,7 @@ function eye(ctx, x, y, rx, ry, e, side, opts){
 // brow: x,y centre above the eye; w half width; side +1 = right eye (inner end is LEFT for right eye when facing camera)
 function brow(ctx, x, y, w, b, side, color, thick){
   // b: -1 angry (inner down), +1 worried (inner up); h raise
-  const tilt = (b || 0) * w * 0.45;
+  const tilt = (b || 0) * w * 0.7;
   const inner = side > 0 ? -1 : 1; // inner end direction in x
   const xi = x + inner * w, xo = x - inner * w;
   const yi = y - tilt, yo = y + tilt * 0.35;
@@ -192,8 +192,8 @@ function elephant(ctx, C, st){
   eye(ctx, -26, -26, 16 * er, 19 * er, e, -1, eo);
   eye(ctx, 34, -24, 13.5 * er, 17.5 * er, e, 1, Object.assign({}, eo, {lid: C.skinD}));
   const bh = -(e.browH || 0) * 10;
-  brow(ctx, -26, -52 + bh, 16, e.brow, -1, '#5f5a6e', 4.6);
-  brow(ctx, 34, -49 + bh, 13, e.brow, 1, '#5f5a6e', 4.2);
+  brow(ctx, -26, -52 + bh, 16, e.brow, -1, '#4a4558', 5);
+  brow(ctx, 34, -49 + bh, 13, e.brow, 1, '#4a4558', 4.6);
   // cheeks
   if (st.blush){ ctx.save(); ctx.globalAlpha = 0.35 * st.blush; ctx.fillStyle = '#e88f8f'; ctx.beginPath(); ctx.ellipse(-36, 6, 13, 7, 0, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.ellipse(46, 8, 10, 6, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
 
@@ -459,7 +459,7 @@ function bride(ctx, st){
   // mouth line on the snout
   ctx.save(); ctx.strokeStyle = INK; ctx.lineWidth = OW; ctx.lineCap = 'round';
   const m = st.mouth || 'worry', t = st.talk || 0;
-  if (t > 0.05){ const p = P(`M-26 30 Q4 ${34 + t * 16} 34 30 Q4 34 -26 30 Z`); fs(ctx, p, '#6e3b3b'); }
+  if (t > 0.05){ const p = ell(4, 31 + t * 3, 11 + t * 5, 2.5 + t * 9); fs(ctx, p, '#6e3b3b'); ctx.save(); ctx.clip(p); ctx.fillStyle = '#d97c7c'; ctx.beginPath(); ctx.ellipse(4, 31 + t * 9, 8, 4 + t * 3, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
   else if (m === 'smallsmile'){ ctx.beginPath(); ctx.moveTo(-24, 28); ctx.quadraticCurveTo(4, 40, 32, 28); ctx.stroke(); }
   else if (m === 'press'){ ctx.beginPath(); ctx.moveTo(-20, 32); ctx.quadraticCurveTo(4, 28, 28, 32); ctx.stroke(); }
   else { ctx.beginPath(); ctx.moveTo(-24, 34); ctx.quadraticCurveTo(4, 24, 32, 34); ctx.stroke(); }
@@ -467,10 +467,10 @@ function bride(ctx, st){
   // eyes (set high on the head)
   eye(ctx, -18, -36, 11, 13, e, -1, {iris: C.iris, lid: C.skin, lash: true});
   eye(ctx, 18, -37, 10, 12.5, e, 1, {iris: C.iris, lid: C.skin, lash: true});
-  brow(ctx, -18, -55 - (e.browH || 0) * 8, 11, e.brow, -1, '#7d5f64', 3.6);
-  brow(ctx, 18, -56 - (e.browH || 0) * 8, 10, e.brow, 1, '#7d5f64', 3.4);
+  brow(ctx, -18, -54 - (e.browH || 0) * 7, 11, e.brow, -1, '#4f3438', 4.4);
+  brow(ctx, 18, -55 - (e.browH || 0) * 7, 10, e.brow, 1, '#4f3438', 4.2);
   // flower crown + veil comb
-  for (const [fx, fy, c] of [[-24, -64, '#f3b6c4'], [-10, -68, '#ffffff'], [4, -69, '#f7d48a'], [18, -67, '#f3b6c4']]){ fs(ctx, ell(fx, fy, 7, 6), c, 2); }
+  for (const [fx, fy, c] of [[-24, -68, '#f3b6c4'], [-10, -72, '#ffffff'], [4, -73, '#f7d48a'], [18, -71, '#f3b6c4']]){ fs(ctx, ell(fx, fy, 7, 6), c, 2); }
   ctx.restore();
   // arms holding the cake (in front of the chest), or not
   const cake = st.cake !== false;
