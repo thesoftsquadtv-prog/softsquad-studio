@@ -1,0 +1,286 @@
+<!doctype html><html><head><style>@font-face{font-family:Hand;src:url(PatrickHand.ttf)}body{margin:0;background:#000}</style></head>
+<body><canvas id=c width=1080 height=1920></canvas><script>
+// "me vs the 3am mosquito" — hand-drawn ink on toned paper, 9:16, ~22.5 s. Original character + story.
+const W = 1080, H = 1920, FPS = 24, DUR = 22.5;
+const ctx = document.getElementById('c').getContext('2d');
+const INK = '#1d1b1a';
+const ss = u => u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u);
+const lerp = (a, b, u) => a + (b - a) * u;
+const win = (t, a, b, r = 0.2) => ss((t - a) / r) * (1 - ss((t - b) / r));
+const key = (t, ks) => { if (t <= ks[0][0]) return ks[0][1]; for (let i = 1; i < ks.length; i++) if (t < ks[i][0]) { const [t0, v0] = ks[i - 1], [t1, v1] = ks[i]; return lerp(v0, v1, ss((t - t0) / (t1 - t0))); } return ks[ks.length - 1][1]; };
+
+// ---------- hand-drawn line "boil" ----------
+let BOIL = 0, HEADP = [300, 1150], BELLY = [500, 1200];
+function hash(a, b){ let h = Math.sin(a * 127.1 + b * 311.7 + BOIL * 74.7) * 43758.5453; return h - Math.floor(h); }
+let SALT = 0;
+function sk(pts, w = 3.2, closed = false, amp = 1.7){
+  SALT++;
+  for (let pass = 0; pass < 2; pass++){
+    ctx.beginPath();
+    pts.forEach((p, i) => {
+      const jx = (hash(i + pass * 97, SALT) - 0.5) * 2 * amp, jy = (hash(i + 31 + pass * 53, SALT + 7) - 0.5) * 2 * amp;
+      i ? ctx.lineTo(p[0] + jx, p[1] + jy) : ctx.moveTo(p[0] + jx, p[1] + jy);
+    });
+    if (closed) ctx.closePath();
+    ctx.lineWidth = pass ? w * 0.45 : w; ctx.strokeStyle = INK; ctx.globalAlpha = pass ? 0.55 : 1;
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.stroke(); ctx.globalAlpha = 1;
+  }
+}
+const seg = (a, b, n = 6) => Array.from({length: n + 1}, (_, i) => [lerp(a[0], b[0], i / n), lerp(a[1], b[1], i / n)]);
+const quad = (a, c, b, n = 10) => Array.from({length: n + 1}, (_, i) => { const u = i / n; return [(1 - u) ** 2 * a[0] + 2 * u * (1 - u) * c[0] + u * u * b[0], (1 - u) ** 2 * a[1] + 2 * u * (1 - u) * c[1] + u * u * b[1]]; });
+const circ = (cx, cy, rx, ry = rx, a0 = 0, a1 = Math.PI * 2.04, n = 34) => Array.from({length: n + 1}, (_, i) => { const a = lerp(a0, a1, i / n); return [cx + Math.cos(a) * rx, cy + Math.sin(a) * ry]; });
+const polyl = (...pts) => pts.flatMap((p, i) => i ? seg(pts[i - 1], p, 5).slice(1) : [p]);
+function fillPts(pts, col, a = 1){ ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = col; ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.fill(); ctx.restore(); }
+function hatch(x0, y0, x1, y1, step = 16, a = 0.25){ ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, x1 - x0, y1 - y0); ctx.clip(); ctx.globalAlpha = a;
+  for (let x = x0 - (y1 - y0); x < x1; x += step) sk(seg([x, y1], [x + (y1 - y0), y0], 3), 1.6, false, 1.2); ctx.restore(); }
+
+// ---------- room ----------
+const BED = {x0: 120, x1: 900, top: 1250, base: 1400};
+function room(t, light){
+  // paper
+  ctx.fillStyle = '#c9cbb5'; ctx.fillRect(-300, -300, W + 600, H + 600);
+  // back walls + corner + floor line
+  sk(seg([700, -60], [700, 1120], 10), 3);
+  sk(seg([700, 1120], [-60, 1310], 8), 3);
+  sk(seg([700, 1120], [1140, 1290], 6), 3);
+  // floor: boards converging to the corner, a rug, slippers, a glass of water
+  fillPts([[-300, 1310], [700, 1120], [1400, 1290], [1400, 2300], [-300, 2300]], '#bdb79f', 1);
+  for (let i = -6; i <= 9; i++){ const x = 700 + i * 210; sk(seg([700 + i * 24, 1122 + Math.abs(i) * 2], [x, 2200], 6), 1.6, false, 1.2); }
+  const rug = circ(560, 1590, 360, 120); fillPts(rug, '#a89a86', 1); sk(rug, 3); sk(circ(560, 1590, 300, 92), 1.8);
+  for (let i = 0; i < 26; i++){ const a = i / 26 * Math.PI * 2; sk(seg([560 + Math.cos(a) * 360, 1590 + Math.sin(a) * 120], [560 + Math.cos(a) * 384, 1590 + Math.sin(a) * 132], 1), 1.5, false, 1); }
+  for (const [x, y, r] of [[330, 1520, -0.15], [430, 1545, 0.1]]){ ctx.save(); ctx.translate(x, y); ctx.rotate(r); const sl = circ(0, 0, 56, 22); fillPts(sl, '#e6e2d2', 1); sk(sl, 2.8); sk(quad([-10, -16], [20, -32], [44, -10]), 2.4); ctx.restore(); }
+  const gl = [[935, 1112], [965, 1112], [962, 1148], [938, 1148]]; fillPts(gl, '#dfe8e8', 1); sk(polyl(...gl, gl[0]), 2.2); sk(seg([937, 1124], [963, 1124], 2), 1.4);
+  // window on the left wall with the moon
+  const win0 = [[150, 430], [470, 380], [470, 760], [150, 830]];
+  fillPts(win0, light ? '#d8dccb' : '#a9b0a6', 1);
+  sk(polyl(...win0, win0[0]), 3.4);
+  sk(seg([310, 405], [310, 795], 5), 2.4); sk(seg([150, 630], [470, 570], 5), 2.4);
+  sk(circ(400, 470, 30), 2.2); fillPts(circ(400, 470, 30), '#efeedd', 0.9);
+  // a framed doodle on the back wall
+  sk(polyl([800, 480], [960, 500], [958, 640], [800, 625], [800, 480]), 2.6);
+  sk(quad([815, 600], [860, 520], [940, 590]), 2); sk(circ(905, 540, 14), 1.8);
+  // nightstand + lamp (right)
+  sk(polyl([890, 1150], [1060, 1150], [1060, 1420], [890, 1420], [890, 1150]), 3);
+  sk(seg([890, 1260], [1060, 1260], 4), 2.2); sk(circ(975, 1210, 6), 2);
+  sk(seg([975, 1150], [975, 1010], 4), 3);
+  const shade = [[920, 1010], [1030, 1010], [1005, 930], [945, 930]];
+  fillPts(shade, light ? '#f3e6a8' : '#d9d4bf', 1); sk(polyl(...shade, shade[0]), 3);
+  // lamp pull-chain
+  const pull = (t > 19.55 && t < 19.9) ? 18 * Math.sin((t - 19.55) / 0.35 * Math.PI) : 0;
+  sk(seg([1012, 1010], [1012, 1060 + pull], 4), 1.6); sk(circ(1012, 1066 + pull, 5), 1.6);
+}
+function bed(blanket){
+  // headboard (left)
+  sk(polyl([BED.x0, BED.top + 40], [BED.x0, 1000], [BED.x0 + 40, 960], [BED.x0 + 80, 1000], [BED.x0 + 80, BED.top]), 3.4);
+  // mattress
+  const top = [[BED.x0 + 80, BED.top], [BED.x1, BED.top - 20], [BED.x1 + 30, BED.top + 30], [BED.x0 + 60, BED.top + 60]];
+  fillPts(top, '#e8e6d8', 1); sk(polyl(...top, top[0]), 3.2);
+  const side = [[BED.x0 + 60, BED.top + 60], [BED.x1 + 30, BED.top + 30], [BED.x1 + 30, BED.top + 120], [BED.x0 + 60, BED.top + 150]];
+  fillPts(side, '#bcbfa8', 1); sk(polyl(...side, side[0]), 3.2);
+  for (const x of [BED.x0 + 70, BED.x1 + 20]) sk(seg([x, BED.top + 140 - (x > 500 ? 30 : 0)], [x, BED.base + 20 - (x > 500 ? 30 : 0)], 3), 3.4);
+  // pillow
+  const pw = circ(250, 1222, 105, 34);
+  fillPts(pw, '#f4f2e6', 1); sk(pw, 3);
+  if (blanket === 'on'){
+    const b = [[330, 1188], [520, 1150], [760, 1160], [880, 1176], [905, 1205], [900, 1262], [330, 1300], [300, 1240]];
+    const curve = quad([330, 1188], [600, 1110], [870, 1176], 14).concat(quad([880, 1176], [930, 1190], [905, 1265], 5)).concat(seg([905, 1265], [330, 1305], 8)).concat(quad([330, 1305], [290, 1250], [330, 1188], 5));
+    fillPts(curve, '#9fa78e', 1); sk(curve, 3.2);
+    sk(quad([480, 1170], [560, 1215], [640, 1180]), 2); sk(quad([700, 1178], [760, 1220], [820, 1186]), 2);   // folds
+    hatch(330, 1250, 905, 1305, 18, 0.25);
+  } else if (blanket === 'heap'){
+    const c = quad([700, 1210], [780, 1140], [880, 1200], 10).concat(quad([880, 1200], [930, 1240], [880, 1262], 5)).concat(quad([880, 1262], [760, 1290], [690, 1258], 6));
+    fillPts(c, '#9fa78e', 1); sk(c, 3); sk(quad([740, 1215], [780, 1245], [830, 1215]), 2);
+  }
+}
+
+// ---------- the guy (stick body, big expressive head, cowlick) ----------
+function head(cx, cy, r, f){
+  ctx.save(); ctx.translate(cx, cy); ctx.rotate(f.tilt || 0);
+  fillPts(circ(0, 0, r, r * 0.96), '#f1eee2', 1); sk(circ(0, 0, r, r * 0.96), 3.4);
+  // cowlick
+  sk(quad([-8, -r * 0.94], [-30, -r * 1.45], [14, -r * 1.3]), 3); sk(quad([6, -r * 0.95], [10, -r * 1.25], [30, -r * 1.2]), 2.4);
+  const lx = (f.look ? f.look[0] : 0) * 9, ly = (f.look ? f.look[1] : 0) * 8;
+  const E = [[-r * 0.36, -r * 0.08], [r * 0.36, -r * 0.08]];
+  for (let k = 0; k < 2; k++){
+    const [ex, ey] = E[k], side = k ? 1 : -1;
+    if (f.eyes === 'closed'){ sk(quad([ex - 18, ey], [ex, ey + 12], [ex + 18, ey]), 3); }
+    else if (f.eyes === 'spiral'){ const sp = []; for (let i = 0; i < 26; i++){ const a = i * 0.55 + (f.t || 0) * 8 * side, rr = 2 + i * 0.75; sp.push([ex + Math.cos(a) * rr, ey + Math.sin(a) * rr]); } sk(sp, 2.4, false, 0.8); }
+    else {
+      const wide = f.eyes === 'wide' ? 1.25 : f.eyes === 'tired' ? 1 : 1;
+      const rx = 17 * wide, ry = 21 * wide;
+      fillPts(circ(ex, ey, rx, ry), '#fbfaf3', 1); sk(circ(ex, ey, rx, ry), 2.8);
+      let px = ex + lx, py = ey + ly + 2;
+      if (f.eyes === 'cross') px = ex - side * 8, py = ey + 7;
+      ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(px, py, f.eyes === 'wide' ? 6 : 7.5, 0, Math.PI * 2); ctx.fill();
+      if (f.eyes === 'tired' || f.eyes === 'squint'){   // heavy lid
+        const lid = f.eyes === 'squint' ? 0.62 : 0.45;
+        fillPts([[ex - rx - 2, ey - ry - 2], [ex + rx + 2, ey - ry - 2], [ex + rx + 2, ey - ry + ry * 2 * lid], [ex - rx - 2, ey - ry + ry * 2 * lid]], '#f1eee2', 1);
+        sk(seg([ex - rx, ey - ry + ry * 2 * lid + (f.eyes === 'squint' ? side * -3 : 0)], [ex + rx, ey - ry + ry * 2 * lid + (f.eyes === 'squint' ? side * 3 : 0)], 3), 3);
+      }
+    }
+    // brows
+    const b = f.brow || 0;   // -1 angry, +1 worried/surprised
+    const by = ey - 34 - (f.eyes === 'wide' ? 8 : 0);
+    sk(seg([ex - 16, by + (side < 0 ? -b * 6 : b * 6) * -1 + (b > 0.5 ? -6 : 0)], [ex + 16, by + (side < 0 ? b * 6 : -b * 6) * -1 + (b > 0.5 ? -6 : 0)], 3), 3);
+  }
+  // nose (small hook) + mouth
+  sk(quad([2, r * 0.08], [-12, r * 0.22], [4, r * 0.28]), 2.6);
+  const m = f.mouth || 'flat', my = r * 0.5;
+  if (m === 'snore'){ sk(circ(0, my, 9, 7 + Math.sin((f.t || 0) * 5) * 3), 2.6); }
+  else if (m === 'o'){ fillPts(circ(0, my, 12, 15), '#3a2a26', 1); sk(circ(0, my, 12, 15), 2.6); }
+  else if (m === 'grit'){ fillPts([[-24, my - 8], [24, my - 8], [24, my + 8], [-24, my + 8]], '#fbfaf3', 1); sk(polyl([-24, my - 8], [24, my - 8], [24, my + 8], [-24, my + 8], [-24, my - 8]), 2.6); for (const x of [-12, 0, 12]) sk(seg([x, my - 8], [x, my + 8], 2), 1.6); sk(seg([-24, my], [24, my], 3), 1.6); }
+  else if (m === 'wobble'){ sk([[-20, my], [-10, my - 5], [0, my + 2], [10, my - 5], [20, my + 1]], 2.8); }
+  else if (m === 'smile'){ sk(quad([-18, my - 4], [0, my + 12], [18, my - 4]), 2.8); }
+  else sk(seg([-14, my], [14, my], 3), 2.8);
+  // cheek slap mark
+  if (f.slap){ ctx.save(); ctx.globalAlpha = f.slap; fillPts(circ(-r * 0.55, r * 0.3, 26, 20), '#d77b6e', 0.6); for (let i = 0; i < 4; i++) sk(seg([-r * 0.55 - 18 + i * 11, r * 0.3 - 14], [-r * 0.55 - 14 + i * 11, r * 0.3 + 14], 2), 1.8); ctx.restore(); }
+  // nose bump
+  if (f.bump){ ctx.save(); ctx.globalAlpha = f.bump; fillPts(circ(2, r * 0.2, 14, 12), '#d77b6e', 0.8); sk(circ(2, r * 0.2, 14, 12), 2.4); ctx.restore(); }
+  if (f.sweat){ ctx.save(); ctx.globalAlpha = f.sweat; const s = quad([r * 0.8, -r * 0.6], [r * 0.95, -r * 0.3], [r * 0.82, -r * 0.25]).concat(quad([r * 0.82, -r * 0.25], [r * 0.66, -r * 0.3], [r * 0.8, -r * 0.6])); fillPts(s, '#bfe0f2', 1); sk(s, 2.2); ctx.restore(); }
+  ctx.restore();
+}
+function stick(p){ // p: {neck, hip, arms:[[el,hd],[el,hd]], legs:[[kn,ft],[kn,ft]]}
+  sk(quad(p.neck, [lerp(p.neck[0], p.hip[0], 0.5) + (p.bend || 0), lerp(p.neck[1], p.hip[1], 0.5)], p.hip), 3.6);
+  for (const [k, f] of p.legs || []){ sk(quad(p.hip, k, f), 3.6); sk(seg(f, [f[0] + 22, f[1] + 2], 2), 3.6); }
+  const sh = [lerp(p.neck[0], p.hip[0], 0.12), lerp(p.neck[1], p.hip[1], 0.12)];
+  for (const [e, h] of p.arms || []){ sk(quad(sh, e, h), 3.4); sk(circ(h[0], h[1], 9), 2.6); }
+}
+function newspaper(x, y, a, len = 190){
+  ctx.save(); ctx.translate(x, y); ctx.rotate(a);
+  const r = [[-14, -len], [14, -len], [16, 20], [-16, 20]];
+  fillPts(r, '#ecebe0', 1); sk(polyl(...r, r[0]), 3);
+  sk(circ(0, -len, 14, 6), 2.4);
+  for (let i = 0; i < 6; i++) sk(seg([-9, -len + 30 + i * 24], [9, -len + 26 + i * 24], 2), 1.4, false, 0.8);
+  ctx.restore();
+}
+
+// ---------- the mosquito ----------
+function mozzie(x, y, s, t, opts = {}){
+  ctx.save(); ctx.translate(x, y); ctx.scale(s * (opts.flip ? -1 : 1), s);
+  // wings (blurred flutter when flying)
+  const fl = opts.sit ? 0.15 : Math.sin(t * 90) * 0.5 + 0.5;
+  ctx.globalAlpha = opts.sit ? 0.9 : 0.55;
+  sk(circ(-4, -10 - fl * 4, 13, 6, 0, Math.PI * 2.04, 14), 1.4, false, 0.5);
+  sk(circ(6, -11 + fl * 3, 12, 5, 0, Math.PI * 2.04, 14), 1.4, false, 0.5);
+  ctx.globalAlpha = 1;
+  // body, head, proboscis, legs
+  const bdy = circ(-14, 0, 15, 6, 0, Math.PI * 2.04, 16); fillPts(bdy, '#5c5650', 1); sk(bdy, 2, false, 0.6);
+  fillPts(circ(6, -2, 6, 6, 0, Math.PI * 2.04, 12), '#2e2a27', 1);
+  sk(seg([11, 0], [26, 6], 2), 1.6, false, 0.4);
+  for (const [a, b] of [[[-6, 2], [-16, 16]], [[0, 2], [4, 17]], [[2, 1], [14, 14]]]) sk(seg(a, b, 2), 1.3, false, 0.5);
+  if (opts.mask){ fillPts([[2, -6], [12, -6], [12, 1], [2, 1]], '#4a6fa8', 1); }
+  if (opts.rub){ const r = Math.sin(t * 22) * 3; sk(seg([4, 3], [14 + r, -2], 2), 1.6, false, 0.4); sk(seg([4, 4], [14 - r, 0], 2), 1.6, false, 0.4); }
+  ctx.restore();
+}
+function zzz(x, y, t, s = 1, a = 1){
+  ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = INK; ctx.font = `${Math.round(54 * s)}px Hand`;
+  for (let i = 0; i < 3; i++){ const u = ((t * 0.5 + i / 3) % 1); ctx.globalAlpha = a * Math.sin(u * Math.PI); ctx.fillText('z', x + u * 60 * s + i * 4, y - u * 120 * s); }
+  ctx.restore();
+}
+function lines(x, y, r0, r1, n, a = 1){ ctx.save(); ctx.globalAlpha = a; for (let i = 0; i < n; i++){ const an = i / n * Math.PI * 2 + 0.3; sk(seg([x + Math.cos(an) * r0, y + Math.sin(an) * r0], [x + Math.cos(an) * r1, y + Math.sin(an) * r1], 2), 3.4); } ctx.restore(); }
+function stars(x, y, t){ for (let i = 0; i < 4; i++){ const a = t * 3 + i * Math.PI / 2, px = x + Math.cos(a) * 110, py = y + Math.sin(a) * 34;
+  const st = []; for (let k = 0; k < 11; k++){ const an = k / 10 * Math.PI * 2 - Math.PI / 2, rr = k % 2 ? 7 : 17; st.push([px + Math.cos(an) * rr, py + Math.sin(an) * rr]); }
+  fillPts(st, '#f1d36a', 1); sk(st, 2.2, false, 0.6); } }
+
+// ---------- timeline ----------
+function render(t){
+  const frame = Math.round(t * FPS); BOIL = Math.floor(frame / 3) % 3; SALT = 0;
+  const light = t > 7.6 && t < 19.75;
+  // camera
+  let cam = {x: 500, y: 1180, z: 1.3};
+  if (t < 7.6) cam = {x: key(t, [[0, 540], [6, 420]]), y: key(t, [[0, 1180], [6, 1200]]), z: key(t, [[0, 1.3], [6, 1.7]])};
+  if (t >= 10.0 && t < 13.0) cam = {x: 540, y: key(t, [[10, 990], [13, 910]]), z: key(t, [[10, 1.3], [13, 1.5]])};
+  if (t >= 13.0 && t < 15.5) cam = {x: 545, y: 735, z: 2.3};
+  if (t >= 15.5 && t < 18.6) cam = {x: 520, y: 1180, z: 1.3};
+  if (t >= 18.6) cam = {x: 470, y: 1210, z: key(t, [[18.6, 1.45], [22.5, 1.6]])};
+  // shake on impacts
+  const sh = Math.max(win(t, 6.72, 6.95, 0.04), win(t, 15.5, 15.75, 0.04), win(t, 16.35, 16.55, 0.04));
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.translate(W / 2 + (hash(frame, 1) - 0.5) * 30 * sh, H / 2 + (hash(frame, 2) - 0.5) * 30 * sh);
+  ctx.scale(cam.z, cam.z); ctx.translate(-cam.x, -cam.y);
+
+  room(t, light);
+  const standing = t >= 10.0 && t < 15.6;
+  const fallen = t >= 15.6;
+  const sitting = t >= 7.8 && t < 10.0;
+  bed(standing || fallen ? 'heap' : 'on');
+
+  // mosquito path
+  let mz = null;
+  if (t > 0.8 && t < 3.0) mz = {x: key(t, [[0.8, 1150], [1.6, 760], [2.3, 520], [3.0, 330]]) , y: key(t, [[0.8, 700], [1.6, 980], [2.3, 1050], [3.0, 1150]]) + Math.sin(t * 9) * 26, s: 1.2};
+  else if (t > 5.2 && t < 6.75) mz = {x: 300 + Math.cos(t * 7) * 70, y: 1140 + Math.sin(t * 9) * 40, s: 1.2};
+  else if (t >= 6.75 && t < 7.5) mz = {x: lerp(330, 620, ss((t - 6.75) / 0.7)), y: lerp(1120, 760, ss((t - 6.75) / 0.7)) + Math.sin(t * 12) * 20, s: 1.2};
+  else if (t >= 7.8 && t < 10.0) mz = {x: 195, y: 975, s: 1.2, sit: true, rub: true, flip: false};      // on the headboard, right behind him
+  else if (t >= 12.6 && t < 13.4) mz = {x: lerp(820, 560, ss((t - 12.6) / 0.8)), y: lerp(560, 748, ss((t - 12.6) / 0.8)) + Math.sin(t * 11) * 18 * (1 - ss((t - 12.6) / 0.8)), s: 1.0, flip: true};
+  else if (t >= 13.4 && t < 15.45) mz = {x: 556, y: 742, s: 1.0, sit: true, flip: true, rub: t > 14.2};
+  else if (t >= 15.45 && t < 16.2) mz = {x: lerp(556, 760, ss((t - 15.45) / 0.7)), y: lerp(742, 560, ss((t - 15.45) / 0.7)), s: 1.0};
+  else if (t >= 18.6 && t < 19.55) mz = {x: key(t, [[18.6, 760], [19.55, 1000]]), y: key(t, [[18.6, 900], [19.55, 1062]]) + Math.sin(t * 10) * 14, s: 1.1};
+  else if (t >= 19.55 && t < 19.9) mz = {x: 1004, y: 1062 + win(t, 19.55, 19.9, 0.15) * 14, s: 1.1, sit: true};
+  else if (t >= 19.9 && t < 20.6) mz = {x: key(t, [[19.9, 1000], [20.6, 590]]), y: key(t, [[19.9, 1062], [20.6, 1180]]) + Math.sin(t * 10) * 14, s: 1.1, flip: true, belly: 1};
+  else if (t >= 20.6) mz = {x: 590, y: 1180, s: 1.1, sit: true, mask: t > 21.0, belly: 1};
+
+  // the guy
+  if (t < 7.8){
+    // lying in bed: head on the pillow, body under the blanket
+    const awake = t >= 3.0 && t < 4.7, wide2 = t >= 6.7;
+    const look = t < 4.7 ? [Math.sin((t - 3.0) * 5) * 0.9, -0.2] : [0, 0];
+    const slapArm = win(t, 6.5, 7.5, 0.12);
+    head(255, 1150, 82, {eyes: awake ? 'wide' : wide2 ? 'wide' : t > 5.6 ? 'squint' : 'closed', look: wide2 ? [0.2, -0.6] : look, mouth: awake ? 'flat' : wide2 ? 'o' : t > 5.6 ? 'grit' : 'snore', brow: awake ? 0.8 : t > 5.6 && !wide2 ? -1 : wide2 ? 0.9 : 0, t, tilt: -0.08, slap: ss((t - 6.75) / 0.1)});
+    if (slapArm > 0){ const hx = lerp(420, 215, ss((t - 6.5) / 0.25)), hy = lerp(1230, 1175, ss((t - 6.5) / 0.25));
+      sk(quad([420, 1250], [360, 1210], [hx, hy]), 3.4); sk(circ(hx, hy, 12), 2.6);
+      if (t > 6.72 && t < 6.95){ lines(205, 1170, 60, 110, 9); }
+    }
+    if (t < 3.0 || (t > 4.9 && t < 5.4)) zzz(330, 1080, t, 1, t < 3.0 ? 1 - ss((t - 2.6) / 0.3) : 1);
+  } else if (sitting){
+    // sitting up, blanket over the legs, looking everywhere except behind him
+    const lk = key(t, [[7.8, 0], [8.2, -1], [8.7, -1], [9.0, 1], [9.5, 1], [9.8, 0]]);
+    stick({neck: [330, 1000], hip: [360, 1215], arms: [[[275, 1110], [300, 1200]], [[420, 1110], [450, 1190]]]});
+    head(330, 915, 82, {eyes: 'tired', look: [lk, key(t, [[8.8, 0], [9.1, -0.6], [9.6, 0]])], mouth: 'flat', brow: -0.6, t, slap: 1});
+  } else if (standing){
+    // standing on the bed, newspaper rolled and raised
+    const crossT = ss((t - 13.35) / 0.15);
+    const wind = win(t, 15.0, 15.5, 0.12), hit = ss((t - 15.38) / 0.12);
+    const neck = [540, 830], hip = [552, 1070];
+    stick({neck, hip, bend: -8, legs: [[[470, 1150], [450, 1236]], [[630, 1150], [640, 1228]]],
+           arms: [[[460, 930], [470, 1000]], [[640, 820], [lerp(660, 600, hit), lerp(700, 770, hit)]]]});
+    const nx = lerp(660, 600, hit), ny = lerp(700, 770, hit);
+    newspaper(nx, ny, lerp(lerp(0.35, -0.2, wind), -1.35, hit), 190);
+    head(545, 740, 84, {eyes: t >= 13.35 ? 'cross' : 'squint', look: [0.3, 0], mouth: t >= 13.35 ? 'wobble' : 'grit', brow: t >= 13.35 ? 0.3 : -1, t, slap: 1,
+      sweat: t > 10.6 ? 1 : 0, bump: 0});
+    if (t > 15.38 && t < 15.62) lines(560, 755, 70, 130, 10);
+  } else if (fallen){
+    // toppled back onto the bed, dizzy
+    const fallU = ss((t - 15.6) / 0.8);
+    const R = -fallU * 1.42, TX = 250 * fallU, TY = 8 * fallU;
+    const P = (x, y) => { const dx = x - 552, dy = y - 1236; return [552 + TX + dx * Math.cos(R) - dy * Math.sin(R), 1236 + TY + dx * Math.sin(R) + dy * Math.cos(R)]; };
+    ctx.save(); ctx.translate(552 + TX, 1236 + TY); ctx.rotate(R); ctx.translate(-552, -1236);
+    const neck = [540, 830], hip = [552, 1070];
+    stick({neck, hip, legs: [[[500, 1150], [470, 1236]], [[600, 1150], [620, 1230]]], arms: [[[460, 900], [420, 960]], [[640, 880], [690, 930]]]});
+    head(545, 740, 84, {eyes: t > 16.4 ? 'spiral' : 'wide', mouth: t > 16.4 ? 'wobble' : 'o', brow: 0.6, t, slap: 1, bump: ss((t - 15.5) / 0.2)});
+    ctx.restore();
+    HEADP = P(545, 740); BELLY = P(548, 990);
+    if (t > 16.5 && t < 19.4){ stars(HEADP[0], HEADP[1] - 120, t); }
+    if (t > 20.8) zzz(HEADP[0] + 40, HEADP[1] - 90, t, 0.8, ss((t - 20.8) / 0.4));
+  }
+  if (mz && mz.belly && t >= 20.6){ mz.x = BELLY[0]; mz.y = BELLY[1] - 10 + Math.sin(t * 2.2) * 3; }
+  if (mz) mozzie(mz.x, mz.y, mz.s, t, mz);
+  if (t > 20.6) { ctx.save(); ctx.fillStyle = INK; ctx.font = '30px Hand'; const u = ((t * 0.7) % 1); ctx.globalAlpha = Math.sin(u * Math.PI) * ss((t - 21.0) / 0.3); ctx.fillText('bzz', BELLY[0] + 20 + u * 30, BELLY[1] - 30 - u * 50); ctx.restore(); }
+  // "!" when he wakes
+  if (t > 3.0 && t < 3.6){ ctx.save(); ctx.fillStyle = INK; ctx.font = '120px Hand'; ctx.globalAlpha = win(t, 3.0, 3.6, 0.08); ctx.fillText('!', 330, 1040); ctx.restore(); }
+
+  // night: dim everything; the lamp pool when it's on
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  if (!light){ ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = '#6f7d9c'; ctx.fillRect(0, 0, W, H); ctx.restore(); }
+  // paper grain
+  ctx.save(); ctx.globalAlpha = 0.06; for (let i = 0; i < 400; i++){ ctx.fillStyle = i % 2 ? '#000' : '#fff'; ctx.fillRect(hash(i, 3) * W, hash(i, 5) * H, 2, 2); } ctx.restore();
+  // caption (meme style, top)
+  ctx.save(); ctx.font = '78px Hand'; ctx.textAlign = 'center'; ctx.fillStyle = '#fffdf4'; ctx.strokeStyle = '#1d1b1a'; ctx.lineWidth = 10; ctx.lineJoin = 'round';
+  const cap = 'me vs. the 3am mosquito';
+  ctx.strokeText(cap, W / 2, 230); ctx.fillText(cap, W / 2, 230); ctx.restore();
+  // fade in/out
+  const f = Math.max(1 - t / 0.5, ss((t - (DUR - 0.8)) / 0.8));
+  if (f > 0){ ctx.fillStyle = `rgba(0,0,0,${f})`; ctx.fillRect(0, 0, W, H); }
+}
+window.R = t => { render(t); return 1; };
+document.fonts.load('40px Hand').then(() => { window.READY = 1; R(0); });
+</script></body></html>
