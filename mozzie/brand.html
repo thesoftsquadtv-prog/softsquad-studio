@@ -3,7 +3,7 @@
 <script>const W = 2560, H = 1440;</script>
 <script src="helpers2.js"></script><script>
 // Channel art for "I Am Dougie": #pfp (800x800) and #banner (2560x1440, safe area 1546x423 in the middle)
-BOIL = 0; SALT = 0;
+BOIL = 0; SALT = 0; const NAME = new URLSearchParams(location.search).get('n') || 'Poor Dougie';
 function paper(w, h){
   ctx.fillStyle = '#ece6cf'; ctx.fillRect(0, 0, w, h);
   ctx.save(); ctx.globalAlpha = 0.16; for (let i = 0; i < 180; i++){ const x = hash(i, 41) * w, y = hash(i, 43) * h; ctx.strokeStyle = '#8a8068'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 30, y - 34); ctx.stroke(); } ctx.restore();
@@ -58,7 +58,7 @@ function banner(){
   mozzie(1000, 560, 2.2, 0.3, {flip: true});
   ctx.save(); ctx.font = '44px Hand'; ctx.fillStyle = INK; ctx.fillText('bzz', 1040, 500); ctx.restore();
   // name + tagline on the right of the safe area
-  title(1530, 640, 150, [['I Am Dougie', 1], ['a guy vs. everything \u{1F62D}', 0.5]]);
+  title(1530, 640, 150, [[NAME, 1], ['a guy vs. everything \u{1F62D}', 0.5]]);
   ctx.save(); ctx.font = '40px Hand'; ctx.fillStyle = '#5a5140'; ctx.textAlign = 'center'; ctx.fillText('new disaster every day', 1530, 880); ctx.restore();
 }
 document.fonts.load('40px Hand').then(() => { (location.hash === '#pfp' ? pfp : banner)(); window.READY = 1; });
