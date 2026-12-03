@@ -111,8 +111,8 @@ function head(cx, cy, r, f){
   ctx.globalAlpha = 0.35; fillPts(circ(-r * 0.42, -r * 0.5, r * 0.32, r * 0.2), '#fffbe8', 1); ctx.restore();
   sk(hp, 3.4, true);
   // messy tufts + one stray hair
-  for (const [x0, c, x1] of [[-30, [-48, -r * 1.5], -6], [-8, [0, -r * 1.65], 14], [10, [40, -r * 1.45], 30]]) sk(quad([x0, -r * 0.92], c, [x1, -r * 1.25]), 3);
-  sk(quad([22, -r * 0.95], [60, -r * 1.35], [44, -r * 1.55]), 1.8);
+  if (!f.noHair) for (const [x0, c, x1] of [[-30, [-48, -r * 1.5], -6], [-8, [0, -r * 1.65], 14], [10, [40, -r * 1.45], 30]]) sk(quad([x0, -r * 0.92], c, [x1, -r * 1.25]), 3);
+  if (!f.noHair) sk(quad([22, -r * 0.95], [60, -r * 1.35], [44, -r * 1.55]), 1.8);
   const lx = (f.look ? f.look[0] : 0) * 9, ly = (f.look ? f.look[1] : 0) * 8;
   const E = [[-r * 0.3, -r * 0.2], [r * 0.3, -r * 0.2]];
   for (let k = 0; k < 2; k++){
@@ -212,7 +212,6 @@ function stick(p){ // p: {neck, hip, arms:[[el,hd],[el,hd]], legs:[[kn,ft],[kn,f
   sk(circ(...at(0.76, 0), 5, 4), 2); }
   if (p.deco) p.deco(at);                                  // belly button
   const sb = [at(0.84, 100), at(0.84, -100), at(1.4, -100), at(1.4, 100)]; fillPts(sb, p.shorts || SHORTS, 1); sk(seg(at(0.84, -80), at(0.84, 80), 6), 2.6);
-  { const sh = []; for (let i = 0; i <= 10; i++){ const u = i / 10; sh.push(at(u, BW(u) * 0.5 + 8)); } for (let i = 10; i >= 0; i--){ const u = i / 10; sh.push(at(u, BW(u) + 30)); } sh.push(at(1.4, 120)); fillPts(sh, '#3a3020', 0.13); }
   ctx.restore();
   sk(body, 3.4, true);
   // collar

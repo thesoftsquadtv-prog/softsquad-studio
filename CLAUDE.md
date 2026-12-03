@@ -54,12 +54,16 @@ Charity: "make sure things that are out of place should be looked out for."
 | I Am Dougie (was Crumb Club / Into the Wild Hours) | 8212990 | UC_H2r0rLOvUhpxDi2N0CztQ, name "I Am Dougie | Animations", handle @iamdougie.official (Charity 4 Dec) | Hand-drawn comedy Shorts: Dougie vs. everyday disasters, dark-ish but ad-safe, 4K vertical, funny-comment titles + emoji. **Read `mozzie/DOUGIE.md`**. Wildlife docs (wild/WILD.md) shelved; its daily task stays disabled. |
 
 Timezone for all brands: Africa/Lagos. **Charity's rule (20 Nov 2026): every video goes out by 19:00 Lagos — nothing scheduled after 19:00 or overnight.**
-Daily slots (Lagos): Soft Squad 16:00 + 19:00 (YouTube + TikTok; 19:00 filled through 2 Dec), safe space after dark 18:00, Soft Ambience 18:30, Into the Wild Hours 19:00. The daily manager runs at 10:43, so it schedules for the same day's slots (or the next free day). Always check getScheduledPosts first so nothing double-posts; if you find any post scheduled after 19:00, move it to that brand's slot.
+Daily slots (Lagos): Soft Squad 16:00 + 19:00 (YouTube + TikTok; 19:00 filled through 2 Dec), safe space after dark 18:00, Soft Ambience 18:30, I Am Dougie 19:00. The daily manager runs at 10:43, so it schedules for the same day's slots (or the next free day). Always check getScheduledPosts first so nothing double-posts; if you find any post scheduled after 19:00, move it to that brand's slot.
 
 ## Results so far (first 11 h)
 - safe space after dark "what i need right now": 652 views, 52% viewed, 3 subs — strong start.
 - Soft Ambience 1-min rainy lane: 12 views, 53% viewed — testing 20 s loops (lightning hook) instead.
 - Soft Squad: 11 subs, 6.6k views/28 days; comfort-list Shorts are the best performers.
+
+## I Am Dougie — launch (4 Dec 2026)
+- Ep1 "the mosquito waited 3 hours for this moment 😭" (mozzie/battle2.html, 4K, category COMEDY) scheduled 4 Dec 19:00 Lagos (Metricool post 453352626). Reviewer pass fixed: lid knob in front of the hand, no glassy torso shade, eye bags drawn at the head (were at the feet), cushion reads as a cushion, clock hands, dark night window, shoulder under the duvet, slap arm from the shoulder, faint motion streaks instead of black ghost blobs, colander handles, no hair through the helmet.
+- Old Crumb Club videos set to Private by Charity. Next: ep2 "The Pepper".
 
 ## Results — 3 Dec 2026 (Thursday)
 - Metricool now through 30 Nov. safe space: **"he still reaches for me in his sleep" 1,290 / 23 likes = channel best** (bed, him, a tiny physical gesture); tree up 156, first morning 389. Soft Squad: Christmas spirit 931, paycheck 289, Milo's Crush pt5 259, 30 Nov posts not counted yet. Soft Ambience: fireside interior **66** (worst), xmaslights 265, cabinsnow 113, bookshop xmas 74 → interiors and Christmas remakes flop; storms/landmarks (lighthouse 832, cabin storm 471) stay best.
