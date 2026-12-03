@@ -22,3 +22,6 @@
 ## Episode slate
 1 3 Hours Later (mosquito) — first Short · 2 The Pepper (friends' hot-pepper dare; ad-safe stand-in for the drug idea; no bestiality jokes, ever)
 3 99% Wi-Fi · 4 Flat-Pack wardrobe · 5 PUSH door · 6 Gym Day 1 · 7 Microwave egg · 8 Home haircut · 9 Zoo selfie · 10 The Interview
+
+## Long-form
+- Weekly Sunday compilation from 20 Dec 2026: 16:9, 8-12 min, episodes centred on the paper background, title cards between, a NEW intro + outro gag; built on Saturday runs, scheduled Sunday 19:00 (that Sunday's Short moves to 16:00). Approved by Charity 4 Dec.
