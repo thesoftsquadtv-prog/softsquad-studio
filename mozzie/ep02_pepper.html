@@ -1,0 +1,235 @@
+<!doctype html><html><head><style>@font-face{font-family:Hand;src:url(PatrickHand.ttf)}body{margin:0;background:#000}</style></head>
+<body><canvas id=c width=2160 height=3840></canvas>
+<script>const W = 1080, H = 1920, FPS = 24, DUR = 19.5;</script>
+<script src="helpers2.js"></script><script>
+// I Am Dougie ep2 "The Pepper": Dougie slides the milk away (he won't need it), eats one tiny chilli, thumbs-up...
+// then the heat hits. He stretches for the milk, gulps it, relief — and burps a fireball. Smoke alarm. Thumbs-up anyway.
+const FY = 1420, DX = 520;           // where he stands (feet hidden behind the counter)
+const CT = 1250;                       // counter top front edge
+const ALARM = [600, 418];              // smoke alarm on the wall near the ceiling
+
+// ---------- kitchen ----------
+function kitchen(t, alarmOn){
+  ctx.fillStyle = '#ece6cf'; ctx.fillRect(-300, -300, W + 600, H + 600);
+  ctx.save(); ctx.globalAlpha = 0.16; for (let i = 0; i < 60; i++){ const x = hash(i, 41) * 1300 - 100, y = hash(i, 43) * 900 - 100; ctx.strokeStyle = '#8a8068'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 26, y - 30); ctx.stroke(); } ctx.restore();
+  sk(seg([-300, 400], [1400, 400], 12), 3);                                   // ceiling line
+  fillPts([[-300, -300], [1400, -300], [1400, 400], [-300, 400]], '#cdcbbd', 1); sk(seg([-300, 400], [1400, 400], 12), 3);
+  // window (daytime) left
+  const wn = [[110, 500], [430, 500], [430, 860], [110, 860]];
+  fillPts(wn, '#bcd6d6', 1); fillPts(circ(330, 600, 34, 34), '#f4efc8', 0.9);
+  for (const [cx, cy] of [[200, 640], [260, 620], [320, 650]]) fillPts(circ(cx, cy, 40, 18), '#e6efe9', 0.9);
+  sk(polyl(...wn, wn[0]), 3.4); sk(seg([270, 500], [270, 860], 5), 2.4); sk(seg([110, 680], [430, 680], 5), 2.4);
+  fillPts([[96, 860], [444, 860], [452, 884], [88, 884]], '#e0d8be', 1); sk(polyl([96, 860], [444, 860], [452, 884], [88, 884], [96, 860]), 2.6);
+  // a pot plant on the sill
+  const pot = [[150, 860], [196, 860], [190, 822], [156, 822]]; fillPts(pot, '#c4704f', 1); sk(polyl(...pot, pot[0]), 2.4);
+  for (const [a, b] of [[[173, 822], [150, 776]], [[173, 822], [176, 764]], [[173, 822], [200, 780]]]){ const l = quad(a, [lerp(a[0], b[0], 0.5) + 10, lerp(a[1], b[1], 0.5)], b, 6); sk(l, 2.2); fillPts(circ(b[0], b[1], 12, 7), '#7c9a5e', 1); sk(circ(b[0], b[1], 12, 7), 2); }
+  // upper cabinets right
+  for (const x0 of [700, 880]){ const c = [[x0, 420], [x0 + 170, 420], [x0 + 170, 760], [x0, 760]]; fillPts(c, '#d9cba4', 1); sk(polyl(...c, c[0]), 3); sk(polyl([x0 + 18, 440], [x0 + 152, 440], [x0 + 152, 740], [x0 + 18, 740], [x0 + 18, 440]), 1.6); sk(seg([x0 + (x0 === 700 ? 150 : 22), 690], [x0 + (x0 === 700 ? 150 : 22), 730], 2), 3.4); }
+  // tiled backsplash behind the counter
+  fillPts([[-300, 1010], [1400, 1010], [1400, CT - 40], [-300, CT - 40]], '#e4e2d6', 1);
+  ctx.save(); ctx.globalAlpha = 0.6; for (let r = 0; r < 4; r++){ const y = 1010 + r * 50; sk(seg([-300, y], [1400, y], 14), 1.3, false, 1); for (let c = 0; c < 26; c++){ const x = -300 + c * 70 + (r % 2) * 35; sk(seg([x, y], [x, y + 50], 1), 1.2, false, 0.8); } } ctx.restore();
+  sk(seg([-300, 1010], [1400, 1010], 12), 2.6);
+  // smoke alarm on the wall by the ceiling: a disc with a red LED that blinks when it goes off
+  const [ax, ay] = ALARM;   fillPts([[ax - 50, 400], [ax + 50, 400], [ax + 46, ay], [ax - 46, ay]], '#e6e3d6', 1); sk(polyl([ax - 50, 400], [ax - 46, ay], [ax + 46, ay], [ax + 50, 400]), 2.6);   // base ring on the ceiling
+  fillPts(circ(ax, ay, 46, 14), '#f2efe4', 1); sk(circ(ax, ay, 46, 14), 2.8);                                        // the face of the alarm, seen from below
+  for (const dx of [-20, -8, 4, 16]) sk(seg([ax + dx, ay - 6], [ax + dx + 4, ay + 6], 1), 1.4, false, 0.3);           // vent slots
+  const led = alarmOn && Math.floor(t * 4) % 2 === 0;
+  if (led){ fillPts(circ(ax + 32, ay + 2, 14, 10), '#ff6a50', 0.35); }
+  fillPts(circ(ax + 32, ay + 2, 4.5, 3.5), led ? '#ff3b2f' : '#8a4a40', 1);
+}
+function counter(){
+  // top surface (worktop) in slight perspective + front face with drawers
+  const top = [[-300, CT - 40], [1400, CT - 40], [1400, CT], [-300, CT]]; fillPts(top, '#d8c7a0', 1); sk(seg([-300, CT - 40], [1400, CT - 40], 14), 3); sk(seg([-300, CT], [1400, CT], 14), 3.2);
+  fillPts([[-300, CT], [1400, CT], [1400, CT + 26], [-300, CT + 26]], '#b9a57c', 1); sk(seg([-300, CT + 26], [1400, CT + 26], 14), 2.4);
+  fillPts([[-300, CT + 26], [1400, CT + 26], [1400, 2400], [-300, 2400]], '#c7b088', 1);
+  for (const x of [60, 360, 660, 960]){ sk(polyl([x, CT + 50], [x + 270, CT + 50], [x + 270, CT + 240], [x, CT + 240], [x, CT + 50]), 2.6); sk(seg([x + 105, CT + 96], [x + 165, CT + 96], 2), 4.4, false, 0.3);
+    sk(polyl([x, CT + 270], [x + 270, CT + 270], [x + 270, CT + 700], [x, CT + 700], [x, CT + 270]), 2.6); }
+  hatch(-300, CT + 26, 1400, CT + 60, 22, 0.18);
+}
+// a bowl of small red chillies on the worktop (left), a cutting board under the one he eats
+function chilliBowl(){
+  const bx = 345, by = CT - 22;
+  for (const [x, y, a] of [[-24, -30, -0.6], [0, -36, 0.3], [22, -28, 0.9], [-8, -24, 1.8]]) pepper(bx + x, by + y, a, 0.6);
+  const bw = quad([bx - 60, by - 26], [bx, by + 30], [bx + 60, by - 26], 14).concat([[bx - 60, by - 26]]); fillPts(bw, '#7aa0b8', 1); sk(bw, 3);
+  sk(circ(bx, by - 26, 60, 10, 0, Math.PI), 2.4);
+  const bd = [[620, CT - 30], [860, CT - 30], [870, CT - 12], [610, CT - 12]]; fillPts(bd, '#e0b77c', 1); sk(polyl(...bd, bd[0]), 2.6);
+}
+function pepper(x, y, a, s = 1){   // a small curved red chilli, green cap + stem; origin = where the stem meets the cap
+  ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.scale(s, s);
+  const b = quad([-12, 4], [-18, 36], [8, 58], 10).concat(quad([8, 58], [4, 32], [12, 4], 8)); fillPts(b, '#d9342b', 1); sk(b, 2.8, true, 0.6);
+  ctx.save(); ctx.globalAlpha = 0.6; sk(quad([-6, 16], [-10, 36], [-2, 54]), 2.2, false, 0.3); ctx.restore();
+  const cap = [[-15, 6], [15, 6], [10, -4], [-10, -4]]; fillPts(cap, '#5f8a3c', 1); sk(polyl(...cap, cap[0]), 2.2, false, 0.4);
+  sk(quad([0, -4], [2, -16], [10, -22], 4), 3, false, 0.3);
+  ctx.restore();
+}
+function glass(x, y, a, milk, s = 1){   // a tall glass of milk; origin = bottom centre; milk = 0..1 fill (stays level-ish when tipped)
+  ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.scale(s, s);
+  const g = [[-27, 0], [27, 0], [32, -104], [-32, -104]];
+  if (milk > 0 && Math.cos(a) < 0){ const d = 104 * milk * 0.75; const m = [[-32, -104], [32, -104], [30 - 5 * milk, -104 + d], [-30 + 5 * milk, -104 + d + 8]]; fillPts(m, '#fbfaf3', 1); sk(seg(m[3], m[2], 3), 2, false, 0.4); }   // tipped up: the milk runs to the rim
+  else if (milk > 0){ const lv = -104 * milk; const m = [[-27, 0], [27, 0], [27 + 5 * milk, lv - Math.sin(a) * 10], [-27 - 5 * milk, lv + Math.sin(a) * 10]]; fillPts(m, '#fbfaf3', 1); sk(seg(m[3], m[2], 3), 2, false, 0.4); }
+  else { ctx.save(); ctx.globalAlpha = 0.6; fillPts([[-27, 0], [27, 0], [28, -14], [-28, -10]], '#fbfaf3', 1); ctx.restore(); }   // a film left at the bottom
+  fillPts(g, '#e8f1f2', 0.35); sk(polyl(...g, g[0]), 2.8); sk(circ(0, -104, 32, 7), 2, false, 0.4);
+  if (milk > 0 && Math.cos(a) >= 0) sk(circ(0, -104 * milk, 28 + 4 * milk, 6), 1.6, false, 0.4);
+  ctx.save(); ctx.globalAlpha = 0.7; sk(seg([-18, -90], [-14, -16], 3), 2.4, false, 0.3); ctx.restore();
+  ctx.restore();
+}
+function grip(x, y, a){ ctx.save(); ctx.translate(x, y); ctx.rotate(a);
+  for (let i = 0; i < 3; i++){ const yy = -66 + i * 15; const f = quad([2, yy - 6], [44, yy - 8], [40, yy + 6], 6).concat(quad([40, yy + 6], [14, yy + 9], [2, yy + 6], 6)); fillPts(f, SKIN, 1); sk(f, 2.4, true, 0.5); }
+  const th = quad([-30, -40], [-40, -58], [-30, -76], 6); tube(th, 15, SKIN); ctx.restore(); }
+function fist(h){   // thumbs-up: a rounded curled-finger fist, finger creases on the knuckle side, thick thumb from its inner top corner
+  const [x, y] = h; const f = circ(x + 2, y + 4, 25, 28); fillPts(f, SKIN, 1); sk(f, 3, true);
+  for (let i = 0; i < 3; i++){ const yy = y - 6 + i * 12; sk(quad([x + 4, yy], [x + 22, yy + 3], [x + 26, yy + 8], 4), 1.8, false, 0.4); }
+  tube(quad([x - 14, y - 14], [x - 20, y - 40], [x - 10, y - 56], 6), 17, SKIN);
+}
+function puff(x, y, a, sz = 1){ if (a <= 0 || a >= 1) return; ctx.save(); ctx.globalAlpha = 1 - a;
+  for (let i = 0; i < 8; i++){ const an = i / 8 * Math.PI * 2, r0 = (30 + a * 40) * sz, r1 = (48 + a * 70) * sz; sk(seg([x + Math.cos(an) * r0, y + Math.sin(an) * r0], [x + Math.cos(an) * r1, y + Math.sin(an) * r1], 1), 3); } ctx.restore(); }
+function steam(x, y, t, a, dir){ if (a <= 0) return;   // ear steam: soft unoutlined puffs that widen as they shoot out and up
+  for (let i = 0; i < 5; i++){ const u = (t * 2.6 + i / 5) % 1; const cx = x + dir * (10 + u * 70), cy = y - 8 - u * 50, rr = 7 + u * 22;
+    fillPts(circ(cx, cy, rr, rr * 0.85), '#ffffff', a * 0.75 * (1 - u * 0.8)); }
+  ctx.save(); ctx.globalAlpha = a * 0.6; for (const k of [-1, 1]) sk(seg([x + dir * 14, y - 4 + k * 12], [x + dir * 40, y - 10 + k * 18], 2), 1.4, false, 0.3); ctx.restore(); }
+function smokeWisps(x, y, t, a, h = 520){ if (a <= 0) return; ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.filter = 'blur(7px)';
+  for (let s2 = 0; s2 < 2; s2++){ const p = []; for (let k = 0; k <= 30; k++){ const u = k / 30; p.push([x + s2 * 22 + Math.sin(t * 2.4 + u * 5 + s2 * 3) * 14 * u + u * 30, y - u * h]); }
+    const g = ctx.createLinearGradient(0, y, 0, y - h); g.addColorStop(0, 'rgba(120,114,104,0)'); g.addColorStop(0.15, `rgba(120,114,104,${0.55 * a})`); g.addColorStop(0.8, `rgba(140,134,124,${0.4 * a})`); g.addColorStop(1, 'rgba(140,134,124,0)');
+    ctx.strokeStyle = g; ctx.lineWidth = 26 + s2 * 10; ctx.beginPath(); p.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.stroke(); }
+  ctx.restore(); }
+function burntHair(x, y, a){ if (a <= 0) return; ctx.save(); ctx.globalAlpha = a;   // the three tufts singed to frizzled black stubs
+  for (const [x0, x1, h] of [[-34, -20, 34], [-8, 6, 40], [14, 30, 32]]){ const p = []; for (let k = 0; k <= 8; k++){ const u = k / 8; p.push([x + lerp(x0, x1, u) + (k % 2 ? 7 : -7), y - 80 - u * h + (k % 2 ? 0 : 4)]); } sk(p, 3.2, false, 0.8); }
+  ctx.restore(); }
+function fire(x, y, a, t){ if (a <= 0) return;   // the fire burp: a fan of flame tongues roaring out of his mouth and licking upward
+  ctx.save(); ctx.translate(x, y); ctx.rotate(0.6); ctx.translate(0, -10); ctx.scale(a * 0.85, a * 0.85);
+  const tongue = (ang, len, wd, col, seed) => { const tip = [Math.sin(ang) * len, -Math.cos(ang) * len * 0.9 - 20], wob = Math.sin(t * 20 + seed) * 12;
+    const p = quad([-wd, 20], [-wd * 1.3 + tip[0] * 0.4, tip[1] * 0.45 + 10], [tip[0] + wob, tip[1]], 10).concat(quad([tip[0] + wob, tip[1]], [wd * 1.3 + tip[0] * 0.4, tip[1] * 0.45 + 10], [wd, 20], 10)).concat(circ(0, 20, wd, wd * 0.8, 0, Math.PI, 10));
+    const pw = p.map((q, i) => [q[0] + Math.sin(i * 1.7 + t * 25 + seed) * 5, q[1] + Math.cos(i * 1.3 + t * 21) * 3]); fillPts(pw, col, 1); sk(pw, 2.6, true, 1); };
+  for (const [ang, len, k] of [[-1.0, 200, 1], [-0.45, 260, 2], [0.05, 300, 3], [0.55, 250, 4], [1.05, 190, 5]]) tongue(ang * 0.6, len, 30, '#e8682d', k);
+  for (const [ang, len, k] of [[-0.6, 170, 6], [0.0, 220, 7], [0.6, 165, 8]]) tongue(ang * 0.6, len, 22, '#f3a33a', k);
+  tongue(0.0, 120, 14, '#f8df6a', 9);
+  for (let i = 0; i < 12; i++){ const an = -1.2 + hash(i, 77) * 2.4, d = 120 + hash(i, 78) * 200; fillPts(circ(Math.sin(an) * d, -Math.cos(an) * d, 4, 4), i % 2 ? '#f8df6a' : '#e8682d', 1); }
+  ctx.restore(); }
+
+// ---------- Dougie (local copy of the ep1 rig, tufts can burn off) ----------
+const ARMS0 = [[[-96, -280], [-90, -200]], [[100, -280], [96, -196]]];
+const LEGS0 = [[[-40, -80], [-54, 0]], [[50, -80], [50, 0]]];
+function doug2(x, fy, o){
+  ctx.save(); ctx.translate(x, fy); ctx.scale(1 - (o.sq || 0) * 0.45, 1 + (o.sq || 0)); ctx.rotate(o.tilt || 0);
+  stick({neck: [0, -390], hip: [6, -150], legs: LEGS0, arms: o.arms || ARMS0, open: o.open});
+  head(0, -470, 84, o.face);
+  ctx.restore();
+}
+const W2L = (p) => [p[0] - DX, p[1] - FY];   // world → Dougie-local
+const L2W = (p) => [p[0] + DX, p[1] + FY];
+
+// ---------- the film ----------
+const bounce = (t, t0, amp, k = 7) => t > t0 ? amp * Math.exp(-(t - t0) * k) * Math.cos((t - t0) * 22) : 0;
+const WIDE = [620, 1090, 1.55];
+const SHOTS = [ // [start, x, y, zoom] — hard cuts only
+  [0.0, ...WIDE], [2.6, 520, 950, 2.6], [4.6, ...WIDE], [6.0, 565, 930, 3.4], [7.2, 520, 950, 2.6], [8.6, ...WIDE],
+  [10.0, 520, 940, 2.6], [12.8, 520, 960, 2.4], [14.2, ...WIDE], [15.2, 600, 560, 2.4], [16.2, ...WIDE]];
+const GLASS0 = 700, GLASS1 = 905;
+function render(t0){
+  const frame = Math.round(t0 * FPS); const t = Math.floor(t0 * 12) / 12;   // on twos
+  BOIL = Math.floor(t * 6) % 3; SALT = 0;
+  let cam = SHOTS[0]; for (const s of SHOTS) if (t >= s[0]) cam = s;
+  const shake = Math.max(win(t, 13.4, 13.7, 0.04), win(t, 7.2, 7.35, 0.04) * 0.5);
+  ctx.setTransform(2, 0, 0, 2, 0, 0);
+  ctx.translate(W / 2 + (hash(frame, 1) - 0.5) * 34 * shake, H / 2 + (hash(frame, 2) - 0.5) * 34 * shake);
+  ctx.scale(cam[3], cam[3]); ctx.translate(-cam[1], -cam[2]);
+  const alarmOn = t >= 15.2;
+  kitchen(t, alarmOn);
+
+  // ---- pose ----
+  let arms = [[[-104, -300], [-120, -440]], [[110, -290], [200, -262]]];   // pepper held up by the cheek, right hand by the glass
+  let face = {eyes: 'tired', mouth: 'smile', brow: -0.3, t, look: [-0.6, -0.4]};
+  let gx = GLASS0, gy = CT - 20, ga = 0, gmilk = 0.85, gHeld = false, pep = 'held', thumbs = false, tilt = 0, sq = 0;
+  // 1.4–2.2 he slides the glass away (cocky), hand comes back
+  const push = ss((t - 1.4) / 0.8);
+  gx = lerp(GLASS0, GLASS1, push);
+  if (t < 2.6){ const hx = t < 2.2 ? gx - DX - 24 : lerp(GLASS1 - DX - 24, 110, ss((t - 2.2) / 0.35)); arms[1] = [[lerp(110, 200, push * (t < 2.2 ? 1 : 0)), -290], [hx, t < 2.2 ? -262 : lerp(-262, -230, ss((t - 2.2) / 0.35))]];
+    face.look = t < 1.4 ? [-0.6, -0.4] : [0.8, 0.3]; if (t > 1.4 && t < 2.4) face.mouth = 'smile'; }
+  // 2.6–3.15 the chilli goes in; chewing to 4.6
+  if (t >= 2.6){ arms[1] = [[110, -290], [96, -230]]; }
+  if (t >= 2.6 && t < 4.6){ const k = ss((t - 2.6) / 0.5);
+    arms[0] = [[lerp(-104, -120, k), lerp(-300, -340, k)], [lerp(-120, -59, k), lerp(-440, -445, k)]];
+    if (t >= 3.15){ pep = 'gone'; const d = ss((t - 3.2) / 0.4); arms[0] = [[-96, -290], [lerp(-26, -90, d), lerp(-412, -230, d)]]; }
+    face = {eyes: t < 3.0 ? 'tired' : 'closed', mouth: t < 3.15 ? 'o' : (Math.floor(t * 6) % 2 ? 'flat' : 'smile'), brow: -0.3, t, look: [0, 0.4]};
+    sq = bounce(t, 3.15, -0.12) + (t > 3.2 ? Math.sin(t * 19) * 0.02 : 0); }
+  // 4.6–6.0 thumbs-up, smug ("mild")
+  if (t >= 4.6 && t < 6.0){ pep = 'gone'; arms = [[[-96, -290], [-90, -230]], [[118, -330], [120, -430]]]; thumbs = 1; face = {eyes: 'tired', mouth: 'smile', brow: -0.5, t, look: [0.3, -0.2]}; tilt = -0.05; sq = bounce(t, 4.6, 0.08); }
+  // 6.0–7.2 it hits: freeze, wide eyes, sweat
+  if (t >= 6.0 && t < 7.2){ pep = 'gone'; arms = [[[-96, -290], [-90, -230]], [[118, -330], [120, -430]]]; thumbs = 1;
+    face = {eyes: 'wide', mouth: 'flat', brow: 1, t, sweat: ss((t - 6.4) / 0.2), red: 0.15 * ss((t - 6.6) / 0.5)}; sq = bounce(t, 6.0, 0.06); }
+  // 7.2–8.6 red rises to the top of his head, steam from the ears
+  if (t >= 7.2 && t < 8.6){ pep = 'gone'; arms = [[[-96, -290], [-90, -230]], [[96, -290], [92, -230]]];
+    face = {eyes: 'wide', mouth: 'o', brow: 1, t, sweat: 1, red: lerp(0.15, 1, ss((t - 7.2) / 0.9))}; sq = bounce(t, 7.2, 0.22) + Math.sin(t * 40) * 0.015; }
+  // 8.6–10.0 the milk! the arm stretches all the way to the far glass, brings it back
+  if (t >= 8.6 && t < 10.0){ pep = 'gone'; face = {eyes: 'wide', mouth: 'o', brow: 1, t, sweat: 1, red: 1, look: [1, 0.5]};
+    const out = ss((t - 8.75) / 0.35), back = ss((t - 9.4) / 0.45);
+    const reachX = lerp(110, GLASS1 - DX - 4, out), hand = back > 0 ? [lerp(GLASS1 - DX - 4, 40, back), lerp(-300, -440, back)] : [reachX, lerp(-250, -300, out)];
+    arms = [[[-96, -290], [-90, -230]], [[lerp(110, (hand[0] + 50) / 2 + 40, Math.min(out, 1 - back * 0.7)), lerp(-290, -300, out)], hand]];
+    if (t >= 9.4){ gHeld = true; gx = DX + hand[0]; gy = FY + hand[1] + 50; ga = lerp(0, 0.5, back); }
+    sq = bounce(t, 8.75, -0.1); }
+  // 10.0–11.8 gulp: glass tipped up at the lips (bottom up and away), hand round its middle; the red drains away
+  if (t >= 10.0 && t < 12.8){ pep = 'gone'; gHeld = true;
+    const drink = t < 11.8; const dr = ss((t - 10.0) / 1.6);
+    gmilk = lerp(0.85, 0, dr); tilt = 0;
+    if (drink){ ga = -2.0; gx = DX + 96; gy = FY - 452; arms = [[[-96, -290], [-90, -230]], [[130, -360], [52, -432]]]; }
+    else { gHeld = false; ga = 0; gx = DX + 160; gy = CT - 20; arms = [[[-96, -290], [-90, -230]], [[104, -300], [96, -230]]]; }
+    face = {eyes: 'closed', mouth: drink ? 'o' : 'smile', brow: drink ? 0.6 : -0.2, t, red: 1, redA: drink ? lerp(1, 0.4, dr) : lerp(0.4, 0, ss((t - 11.8) / 0.4)), milk: drink ? 0 : 1, sweat: drink ? 1 : 0};
+    sq = drink ? Math.max(0, Math.sin((t - 10.0) * 9)) * 0.04 : bounce(t, 11.8, 0.1); }
+  // 12.8–14.2 hiccup... cheeks puff, then the fire burp
+  if (t >= 12.8 && t < 14.2){ pep = 'gone'; gHeld = false; gmilk = 0; ga = 0; arms = [[[-96, -290], [-90, -230]], [[104, -300], [96, -230]]]; gx = DX + 160; gy = CT - 20;
+    face = {eyes: t < 13.4 ? 'wide' : 'closed', mouth: t < 13.4 ? 'flat' : 'o', brow: t < 13.4 ? 1 : 0.6, t, milk: 1};
+    sq = (t < 13.4 ? 0.14 * ss((t - 12.9) / 0.3) : 0) + bounce(t, 13.4, -0.2); }
+  // 14.2– aftermath: singed, sooty, smoke rising to the alarm, a shaky thumbs-up anyway
+  const after = t >= 14.2;
+  if (after){ pep = 'gone'; gmilk = 0; gHeld = false; gx = DX + 160; gy = CT - 20; ga = 0;
+    face = {eyes: 'tired', mouth: 'flat', brow: 0.4, t, soot: 1, noHair: true, look: [0, -0.6]};
+    arms = [[[-96, -290], [-90, -230]], [[104, -300], [96, -230]]];
+    if (t >= 16.0){ const k = ss((t - 16.0) / 0.4); arms[1] = [[lerp(104, 118, k), lerp(-300, -330, k)], [lerp(96, 120, k) + Math.sin(t * 30) * 3 * k, lerp(-230, -430, k)]]; thumbs = k > 0.6 ? 1 : 0; }
+    if (t >= 15.2) face.look = [0.4, -1];   // glances up at the beeping alarm
+    if (t >= 16.6) face.look = [0, 0];
+    sq = bounce(t, 14.2, -0.06); }
+
+  // ---- draw back to front: things on the worktop behind him, Dougie, the counter (hides his legs), worktop props ----
+  doug2(DX, FY, {arms, face, sq, tilt});
+  const hw = L2W(arms[1][1]), ew = L2W(arms[1][0]), hw0 = L2W(arms[0][1]), ew0 = L2W(arms[0][0]);
+  if (thumbs) fist(hw);
+  if (pep === 'held'){ let pa = 0.2; const ox = hw0[0] + 4, oy = hw0[1] + 10;
+    if (t >= 2.6) pa = lerp(0.2, -1.1, ss((t - 2.6) / 0.5));   // at -1.1 the tip lands in his mouth (hand solved back from the mouth)
+    pepper(ox, oy, pa); mitt(hw0, ew0, false); }
+  if (after){ burntHair(DX, FY - 470, 1); smokeWisps(DX - 10, FY - 580, t, 1, 170); }
+  counter();
+  chilliBowl();
+  if (!gHeld){ glass(gx, gy, ga, gmilk); }
+  if (t < 2.2 && t > 1.3) puff(gx + 40, gy - 50, (t - 2.0) / 0.3, 0.6);
+  if (gHeld){ glass(gx, gy, ga, gmilk); grip(gx, gy, ga); }
+  // ear steam + fire on top
+  if (t >= 7.4 && t < 10.0){ steam(DX - 86, FY - 466, t, 1, -1); steam(DX + 86, FY - 466, t, 1, 1); }
+  fire(DX, FY - 416, t >= 13.4 && t < 14.2 ? Math.min(1, (t - 13.4) / 0.15) * (1 - ss((t - 13.95) / 0.25)) * (1 + (t - 13.4) * 0.4) : 0, t);
+  if (after && t >= 15.0){ if (cam[3] > 2){ smokeWisps(ALARM[0] - 60, ALARM[1] + 380, t * 0.7, 0.9, 380); ctx.save(); ctx.filter = 'blur(10px)'; fillPts(circ(ALARM[0] - 10, ALARM[1] + 30, 150, 30), '#8c867b', 0.35); ctx.restore(); } }
+  // "!" and BEEP bubbles
+  ctx.save(); ctx.fillStyle = INK; ctx.font = '120px Hand';
+  if (t > 6.0 && t < 6.8){ ctx.globalAlpha = win(t, 6.0, 6.8, 0.08); ctx.fillText('!', DX + 110, FY - 600); }
+  ctx.restore();
+  if (alarmOn){ ctx.save(); ctx.textAlign = 'center'; ctx.font = '64px Hand'; ctx.lineJoin = 'round';
+    const close = t < 16.2; ctx.font = close ? '44px Hand' : '64px Hand';
+    for (let k = 0; k < 2; k++){ const on = Math.floor(t * 4) % 2 === 0; if (!on) continue;
+      const bx = close ? ALARM[0] + [-120, 120][k] : [380, 870][k], by = close ? ALARM[1] + [40, 60][k] : [780, 800][k];
+      ctx.strokeStyle = '#fffdf4'; ctx.lineWidth = 12; ctx.strokeText('BEEP', bx, by); ctx.fillStyle = '#d0342a'; ctx.fillText('BEEP', bx, by); }
+    ctx.restore(); }
+
+  ctx.setTransform(2, 0, 0, 2, 0, 0);
+  // fire flash
+  const fl = win(t, 13.4, 13.7, 0.05) * 0.35; if (fl > 0){ ctx.fillStyle = `rgba(255,170,70,${fl})`; ctx.fillRect(0, 0, W, H); }
+  ctx.save(); ctx.globalAlpha = 0.06; for (let i = 0; i < 400; i++){ ctx.fillStyle = i % 2 ? '#000' : '#fff'; ctx.fillRect(hash(i, 3) * W, hash(i, 5) * H, 2, 2); } ctx.restore();
+  // caption: a funny comment + emoji, two lines, meme style, visible from frame 0
+  ctx.save(); ctx.textAlign = 'center'; ctx.lineJoin = 'round';
+  const CAP = ['bro pushed the milk', 'away himself \u{1F62D}'];
+  CAP.forEach((ln, i) => { const y = 200 + i * 86; ctx.font = "76px Hand, 'Noto Color Emoji'";
+    ctx.strokeStyle = '#1d1b1a'; ctx.lineWidth = 10; ctx.strokeText(ln, W / 2, y); ctx.fillStyle = '#fffdf4'; ctx.fillText(ln, W / 2, y); });
+  ctx.restore();
+  const f = ss((t0 - (DUR - 0.8)) / 0.8);
+  if (f > 0){ ctx.fillStyle = `rgba(0,0,0,${f})`; ctx.fillRect(0, 0, W, H); }
+}
+window.R = t => { render(t); return 1; };
+document.fonts.load('40px Hand').then(() => { window.READY = 1; R(0); });
+</script></body></html>

@@ -102,13 +102,19 @@ function head(cx, cy, r, f){
   ctx.save(); ctx.translate(cx, cy); ctx.rotate(f.tilt || 0);
   if (f.sq){ ctx.translate(0, r); ctx.scale(1 - f.sq * 0.5, 1 + f.sq); ctx.translate(0, -r); }
   // jug ears
-  for (const sd of [-1, 1]){ const e = circ(sd * r * 0.98, r * 0.05, 24, 30); fillPts(e, SKIN, 1); sk(e, 3); sk(quad([sd * r * 0.98 - sd * 4, -8], [sd * r * 1.1, 4], [sd * r * 0.98, 16]), 2); }
+  for (const sd of [-1, 1]){ const e = circ(sd * r * 0.98, r * 0.05, 24, 30); fillPts(e, SKIN, 1); if (f.red) fillPts(e, '#e2553f', 0.85 * (f.redA === undefined ? 1 : f.redA) * Math.min(1, f.red * 1.4)); if (f.soot) fillPts(e, '#6b5f55', 0.25 * f.soot); sk(e, 3); sk(quad([sd * r * 0.98 - sd * 4, -8], [sd * r * 1.1, 4], [sd * r * 0.98, 16]), 2); }
   // potato head: narrower brow, wide jowly bottom
   const hp = []; for (let i = 0; i <= 40; i++){ const a = i / 40 * Math.PI * 2; const k = 1 + 0.14 * Math.sin(a) - 0.04 * Math.cos(2 * a); hp.push([Math.cos(a) * r * k, Math.sin(a) * r * 0.97 * k]); }
   fillPts(hp, SKIN_D, 1);
   ctx.save(); ctx.beginPath(); hp.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.clip();
   fillPts(circ(-r * 0.2, -r * 0.16, r * 1.0, r * 0.98), SKIN, 1);
-  ctx.globalAlpha = 0.35; fillPts(circ(-r * 0.42, -r * 0.5, r * 0.32, r * 0.2), '#fffbe8', 1); ctx.restore();
+  ctx.globalAlpha = 0.35; fillPts(circ(-r * 0.42, -r * 0.5, r * 0.32, r * 0.2), '#fffbe8', 1);
+  // ep2: chilli heat rising from the chin up (f.red 0..1), soot smudges after the fire burp (f.soot 0..1)
+  if (f.red){ const ra = f.redA === undefined ? 1 : f.redA; const top = r * 1.1 - f.red * r * 2.3; fillPts([[-r * 1.3, top], [r * 1.3, top - 6], [r * 1.3, r * 1.3], [-r * 1.3, r * 1.3]], '#e2553f', 0.85 * ra);
+    fillPts([[-r * 1.3, top - 14], [r * 1.3, top - 20], [r * 1.3, top], [-r * 1.3, top + 6]], '#e2553f', 0.4 * ra); }
+  if (f.soot){ ctx.filter = 'blur(4px)'; const bl = []; for (let i = 0; i <= 28; i++){ const a = i / 28 * Math.PI * 2; const k = 0.82 + 0.18 * Math.sin(a * 5 + 1) + 0.08 * Math.sin(a * 11); bl.push([Math.cos(a) * r * 1.05 * k, r * 0.15 + Math.sin(a) * r * 0.85 * k]); } fillPts(bl, '#6b5f55', 0.33 * f.soot);
+    for (const [sx, sy, rx, ry] of [[-r * 0.62, r * 0.3, 14, 8], [r * 0.6, r * 0.42, 12, 7], [r * 0.34, -r * 0.62, 11, 6]]) fillPts(circ(sx, sy, rx, ry), '#4a3f38', 0.3 * f.soot); fillPts(circ(4, r * 0.55, 34, 16), '#4a3f38', 0.3 * f.soot); ctx.filter = 'none'; }
+  ctx.restore();
   sk(hp, 3.4, true);
   // messy tufts + one stray hair
   if (!f.noHair) for (const [x0, c, x1] of [[-30, [-48, -r * 1.5], -6], [-8, [0, -r * 1.65], 14], [10, [40, -r * 1.45], 30]]) sk(quad([x0, -r * 0.92], c, [x1, -r * 1.25]), 3);
@@ -128,7 +134,8 @@ function head(cx, cy, r, f){
       ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(px, py, f.eyes === 'wide' ? 6 : 7.5, 0, Math.PI * 2); ctx.fill();
       if (f.eyes === 'tired' || f.eyes === 'squint'){   // heavy lid
         const lid = f.eyes === 'squint' ? 0.62 : 0.45;
-        fillPts([[ex - rx - 2, ey - ry - 2], [ex + rx + 2, ey - ry - 2], [ex + rx + 2, ey - ry + ry * 2 * lid], [ex - rx - 2, ey - ry + ry * 2 * lid]], SKIN, 1);
+        ctx.save(); ctx.beginPath(); circ(ex, ey, rx + 1.5, ry + 1.5).forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.clip();
+        fillPts([[ex - rx - 2, ey - ry - 2], [ex + rx + 2, ey - ry - 2], [ex + rx + 2, ey - ry + ry * 2 * lid], [ex - rx - 2, ey - ry + ry * 2 * lid]], f.soot ? '#c4b893' : f.red && (f.redA === undefined || f.redA > 0.5) ? '#e2553f' : SKIN, 1); ctx.restore();
         sk(seg([ex - rx, ey - ry + ry * 2 * lid + (f.eyes === 'squint' ? side * -3 : 0)], [ex + rx, ey - ry + ry * 2 * lid + (f.eyes === 'squint' ? side * 3 : 0)], 3), 3);
       }
     }
@@ -149,6 +156,9 @@ function head(cx, cy, r, f){
   else if (m === 'wobble'){ sk([[-28, my], [-14, my - 6], [0, my + 2], [14, my - 6], [28, my + 1]], 2.8); teeth(); }
   else if (m === 'smile'){ sk(quad([-26, my - 6], [0, my + 14], [26, my - 6]), 2.8); teeth(); }
   else { sk(quad([-24, my + 2], [0, my - 3], [24, my + 2]), 2.8); teeth(); }
+  // milk moustache (ep2): a white band with drips over the top lip
+  if (f.milk){ const mm = quad([-32, my - 8], [0, my - 22], [32, my - 8], 10); for (let i = 0; i <= 12; i++){ const u = 1 - i / 12; mm.push([lerp(-32, 32, u), my - 6 + Math.sin(u * 19) * 2.5]); } fillPts(mm, '#ffffff', f.milk); sk(mm, 1.3, true, 0.4);
+    for (const dx of [-18, 9]){ fillPts(circ(dx, my - 3, 3.5, 5.5), '#ffffff', 0.92 * f.milk); } }
   // cheek slap mark
   if (f.slap){ ctx.save(); ctx.globalAlpha = f.slap; fillPts(circ(-r * 0.55, r * 0.3, 26, 20), '#d77b6e', 0.6); for (let i = 0; i < 4; i++) sk(seg([-r * 0.55 - 18 + i * 11, r * 0.3 - 14], [-r * 0.55 - 14 + i * 11, r * 0.3 + 14], 2), 1.8); ctx.restore(); }
   // nose bump

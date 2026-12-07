@@ -549,6 +549,23 @@ def _():
      endcard("Which one<br>are you? 🎁"),
     ])
 
+@ep(32,"ep32-what-if-christmas-shopping","What If You Could See How Much Christmas Shopping Everyone's Done? 🎁 #shorts",
+ "what if you could see how much christmas shopping everyone's done? 🎁 which one are you? 👇\n\nbe honest: what % are you at with 17 days to go? 💬\n\n#thesoftsquad #christmasshopping #christmas #december #giftideas #relatable #whatif #animation #shorts",
+ ["christmas shopping","christmas","december","gifts","what if","relatable","the soft squad","animation"])
+def _():
+    L="🎁 christmas shopping"
+    return build([
+     wif_hook("What if you could see<br>how much Christmas<br>shopping everyone's done? 🎁",
+        {"Milo":("0%",RED),"Kemi":("100%",GRN),"Juno":("5%",PUR),"Amara":("200%",AMB),"Toffee":("1 box",TOF)},
+        prop=card("<small>calendar · today</small>🎄 17 days<br>to Christmas",40),prop_w=620),
+     reveal("Milo","Milo: started yet?",L,"0%",RED,0,sub="*14 gift tabs open.<br>0 things bought*",moods=[[0,"scroll"]]),
+     reveal("Kemi","Kemi: done already?",L,"100%",GRN,100,sub="*done in October.<br>wrapped AND labelled*",moods=[[0,"deadpan"]]),
+     reveal("Juno","Juno: on track?",L,"5%",PUR,5,sub="*bought one book.<br>for herself*",moods=[[0,"read"]]),
+     reveal("Amara","Amara: a bit extra?",L,"200%",AMB,100,sub="*two gifts for everyone.<br>“just in case”*",moods=[[0,"gifts"]]),
+     reveal("Toffee","Toffee: helping?",L,"1 box",TOF,None,sub="*Kemi's gift came in it.<br>the box is his now*",moods=[[0,"box"]]),
+     endcard("Gifts done<br>so far? 🎁","Drop your % 👇",numbers=False),
+    ])
+
 if __name__=="__main__":
     n=int(sys.argv[1]); e=EPS[n]
     sys.argv=[sys.argv[0]]+sys.argv[2:]

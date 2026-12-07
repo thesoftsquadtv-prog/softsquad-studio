@@ -25,3 +25,8 @@
 
 ## Long-form
 - Weekly Sunday compilation from 20 Dec 2026: 16:9, 8-12 min, episodes centred on the paper background, title cards between, a NEW intro + outro gag; built on Saturday runs, scheduled Sunday 19:00 (that Sunday's Short moves to 16:00). Approved by Charity 4 Dec.
+
+## Episode log
+- ep1 3 Hours Later (mosquito) — 4 Dec 19:00, 1,125 views by 4 Dec in Metricool.
+- ep2 The Pepper (`ep02_pepper.html`, `audio_pepper.py`) — 8 Dec 19:00, "bro pushed the milk away himself 😭🌶️" (Metricool 458548693). Solo kitchen version (friends' dare cast not rigged yet): slides the milk away, one chilli, thumbs-up, red face + ear steam, stretch-arm grab, gulp, milk moustache, fire burp, singed + sooty, smoke alarm, shaky thumbs-up. Three reviewer passes.
+- Next: ep3 99% Wi-Fi.
