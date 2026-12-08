@@ -306,9 +306,9 @@ function stayPts(){const P=[];for(const [a,b] of STAYS){for(let i=1;i<=11;i++){c
 function boatBulbs(b,t){const {bob,rot}=boatPose(b,t);X.save();X.translate(b.x,b.y+bob);X.rotate(rot);X.scale(b.s*b.dir,b.s);
  const P=stayPts(),r=rng(5+((b.x)|0));P.forEach((p,i)=>{const c=BC[(r()*BC.length)|0],k=1+((r()*3)|0),ph=r()*6.28;bulb(p[0],p[1]+2,c,0.75+0.25*Math.sin(WK(k)*t+ph),9/Math.sqrt(b.s),0.75/Math.sqrt(b.s));});X.restore();}
 function boatBulbRefl(b,t){const {bob,rot}=boatPose(b,t);const P=stayPts(),r=rng(5+((b.x)|0));const yw=b.y+bob+14*b.s,cr=Math.cos(rot),sr=Math.sin(rot);
- X.save();X.globalCompositeOperation='lighter';X.filter='blur(1.5px)';
+ X.save();X.globalCompositeOperation='lighter';
  P.forEach((p,i)=>{const c=BC[(r()*BC.length)|0];r();r();const lx=p[0]*b.s*b.dir,ly=p[1]*b.s;const wx=b.x+lx*cr-ly*sr,wy=b.y+bob+lx*sr+ly*cr;const ry=2*yw-wy;
-  const wob=Math.sin(WK(3)*t+ry*0.07)*(2+(ry-yw)*0.03);for(let k=0;k<3;k++){X.fillStyle=`rgba(${c},${0.22-k*0.06})`;X.fillRect(wx-2.5+wob+k*1.5,ry+k*5*b.s,5,3*b.s);}});
+  const wob=Math.sin(WK(3)*t+ry*0.07)*(2+(ry-yw)*0.03);for(let k=0;k<3;k++){X.fillStyle=`rgba(${c},${0.16-k*0.045})`;X.fillRect(wx-3+wob+k*1.5,ry+k*5*b.s,6,3*b.s);}});
  X.restore();}
 // fairy lights under the terrace eaves (sagging between hooks)
 function eaveLights(t){TERR.forEach((o,i)=>{if(o.x+o.w<-10)return;const x0=Math.max(o.x+6,-10),x1=o.x+o.w-6,y=GQ-o.h+8,n=Math.round((x1-x0)/6);const pts=[];

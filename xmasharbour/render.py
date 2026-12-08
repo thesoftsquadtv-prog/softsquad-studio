@@ -16,7 +16,7 @@ async def go(out,secs,fps=30,still=None):
         else:
             ff=subprocess.Popen(["ffmpeg","-loglevel","error","-y","-f","image2pipe","-framerate",str(fps),"-i","-","-c:v","libx264","-preset","medium","-crf","18","-pix_fmt","yuv420p",out+".tmp.mp4"],stdin=subprocess.PIPE)
             for i in range(int(secs*fps)):
-                await pg.evaluate(f"draw({i/fps+OFF})");ff.stdin.write(await pg.screenshot(type="jpeg",quality=94))
+                await pg.evaluate(f"draw({i/fps+OFF+float(os.environ.get('START','0'))})");ff.stdin.write(await pg.screenshot(type="jpeg",quality=94))
             ff.stdin.close();ff.wait();os.replace(out+".tmp.mp4",out)
         await b.close()
 if sys.argv[1]=="stills": asyncio.run(go(sys.argv[2],0,still=[float(x) for x in sys.argv[3].split(",")]))
