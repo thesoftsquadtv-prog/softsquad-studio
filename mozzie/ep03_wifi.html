@@ -1,0 +1,184 @@
+<!doctype html><html><head><style>@font-face{font-family:Hand;src:url(PatrickHand.ttf)}body{margin:0;background:#000}</style></head>
+<body><canvas id=c width=2160 height=3840></canvas>
+<script>const W = 1080, H = 1920, FPS = 24, DUR = 18.0;</script>
+<script src="helpers2.js"></script><script>
+// I Am Dougie ep3 "99% Wi-Fi": the download is stuck at 99%. He shakes the phone, then finds THE pose (phone up at the ceiling,
+// standing on one leg): 100%! He celebrates, lowers his arm... connection lost, 0%. He snaps straight back into the pose.
+// 3 hours later: night outside, clock moved on, a cobweb from his raised elbow to his head, legs trembling, still 99%.
+const FY = 1520, DX = 540;             // where he stands (feet on the floor)
+const FLOOR = 1330;                    // where the back wall meets the floor
+const ROUTER = [250, 1020];            // router on its shelf (left wall)
+const CLOCK = [250, 600];
+
+// ---------- living room ----------
+function room(t, night){
+  ctx.fillStyle = night ? '#d9d3bd' : '#ece6cf'; ctx.fillRect(-400, -400, W + 800, H + 800);
+  ctx.save(); ctx.globalAlpha = 0.14; for (let i = 0; i < 70; i++){ const x = hash(i, 41) * 1400 - 150, y = hash(i, 43) * 1300 - 150; ctx.strokeStyle = '#8a8068'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 26, y - 30); ctx.stroke(); } ctx.restore();
+  // floor: boards toward us
+  fillPts([[-400, FLOOR], [1480, FLOOR], [1480, 2400], [-400, 2400]], '#c9b48c', 1);
+  for (let i = -8; i <= 8; i++) sk(seg([540 + i * 90, FLOOR], [540 + i * 260, 2300], 6), 1.5, false, 1.1);
+  sk(seg([-400, FLOOR], [1480, FLOOR], 14), 3);
+  fillPts([[-400, FLOOR - 26], [1480, FLOOR - 26], [1480, FLOOR], [-400, FLOOR]], '#ddd2b3', 1); sk(seg([-400, FLOOR - 26], [1480, FLOOR - 26], 14), 2.2);   // skirting
+  // rug under him
+  const rug = circ(DX, FY + 10, 300, 70); fillPts(rug, '#b9876a', 1); sk(rug, 3); sk(circ(DX, FY + 10, 250, 54), 1.8);
+  // window (right): daytime clouds, or night with a moon + stars
+  const wn = [[690, 820], [1000, 820], [1000, 1160], [690, 1160]];
+  fillPts(wn, night ? '#46506a' : '#bcd6d6', 1);
+  if (night){ fillPts(circ(900, 900, 30, 30), '#f2eed6', 1); fillPts(circ(912, 894, 26, 26), '#46506a', 1); for (const [sx, sy] of [[740, 880], [800, 960], [950, 1010], [760, 1080], [870, 1110]]) fillPts(circ(sx, sy, 3, 3), '#f2eed6', 0.9); }
+  else { fillPts(circ(920, 900, 30, 30), '#f4efc8', 0.9); for (const [cx, cy] of [[760, 960], [820, 940], [880, 975]]) fillPts(circ(cx, cy, 40, 17), '#e6efe9', 0.9); }
+  sk(polyl(...wn, wn[0]), 3.4); sk(seg([845, 820], [845, 1160], 5), 2.4); sk(seg([690, 990], [1000, 990], 5), 2.4);
+  fillPts([[676, 1160], [1014, 1160], [1022, 1184], [668, 1184]], '#e0d8be', 1); sk(polyl([676, 1160], [1014, 1160], [1022, 1184], [668, 1184], [676, 1160]), 2.6);
+  // wall clock above the window: day ≈ 2:50, night ≈ 5:50 ("3 hours later")
+  const [cx, cy] = CLOCK; fillPts(circ(cx, cy, 52, 52), '#f7f3e3', 1); sk(circ(cx, cy, 52, 52), 3.2);
+  for (let k = 0; k < 12; k++){ const a = k / 12 * Math.PI * 2; sk(seg([cx + Math.cos(a) * 42, cy + Math.sin(a) * 42], [cx + Math.cos(a) * 48, cy + Math.sin(a) * 48], 1), 1.6, false, 0.3); }
+  const hr = night ? 5.83 : 2.83, mn = 50 / 60; const ah = hr / 12 * Math.PI * 2 - Math.PI / 2, am = mn * Math.PI * 2 - Math.PI / 2;
+  sk(seg([cx, cy], [cx + Math.cos(ah) * 24, cy + Math.sin(ah) * 24], 2), 3.4, false, 0.3); sk(seg([cx, cy], [cx + Math.cos(am) * 38, cy + Math.sin(am) * 38], 2), 2.4, false, 0.3);
+  fillPts(circ(cx, cy, 4, 4), INK, 1);
+  // shelf (left wall) with the router + a plant
+  const sh = [[100, ROUTER[1]], [420, ROUTER[1]], [420, ROUTER[1] + 22], [100, ROUTER[1] + 22]]; fillPts(sh, '#b98f62', 1); sk(polyl(...sh, sh[0]), 2.8);
+  for (const x of [140, 380]) sk(polyl([x, ROUTER[1] + 22], [x, ROUTER[1] + 60], [x + 24, ROUTER[1] + 22]), 2.2);
+  router(t);
+  const pot = [[340, ROUTER[1]], [392, ROUTER[1]], [386, ROUTER[1] - 44], [346, ROUTER[1] - 44]]; fillPts(pot, '#c4704f', 1); sk(polyl(...pot, pot[0]), 2.4);
+  for (const [a, b] of [[[366, ROUTER[1] - 44], [340, ROUTER[1] - 100]], [[366, ROUTER[1] - 44], [370, ROUTER[1] - 112]], [[366, ROUTER[1] - 44], [398, ROUTER[1] - 96]]]){ sk(quad(a, [lerp(a[0], b[0], 0.5) + 8, lerp(a[1], b[1], 0.5)], b, 6), 2.2); fillPts(circ(b[0], b[1], 13, 7), '#7c9a5e', 1); sk(circ(b[0], b[1], 13, 7), 2); }
+  // a framed doodle (left, above the shelf)
+  sk(polyl([130, 700], [300, 690], [302, 850], [132, 858], [130, 700]), 2.6); sk(quad([150, 820], [210, 730], [285, 800]), 2); sk(circ(250, 740, 13), 1.8);
+}
+function router(t){ const [rx, ry] = ROUTER;
+  const b = [[rx - 80, ry], [rx + 50, ry], [rx + 44, ry - 40], [rx - 74, ry - 40]]; fillPts(b, '#3d3c40', 1); sk(polyl(...b, b[0]), 2.8);
+  for (const ax of [-60, 30]) sk(seg([rx + ax, ry - 40], [rx + ax + (ax < 0 ? -10 : 10), ry - 110], 3), 4, false, 0.6);
+  for (let k = 0; k < 5; k++){ const on = Math.floor(t * 6 + k * 1.7) % 3 !== 0; fillPts(circ(rx - 54 + k * 22, ry - 18, 4, 3), on ? '#7be37b' : '#2f5f33', 1); }
+}
+// phone: origin = centre, held upright; screen shows the download (pct 0..100), 'done' tick, or 'lost'
+function phone(x, y, a, st, s = 1){
+  ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.scale(s, s);
+  const body = [[-34, -62], [34, -62], [34, 62], [-34, 62]]; fillPts(body, '#2b2a2e', 1);
+  const scr = [[-28, -52], [28, -52], [28, 50], [-28, 50]]; fillPts(scr, st.lost ? '#f3dcd6' : st.done ? '#dff2dc' : '#eef3f0', 1);
+  sk(polyl(...body, body[0]), 2.8, false, 0.6);
+  // wifi icon (three arcs + dot), crossed out when lost
+  const wy = -26; ctx.save(); ctx.strokeStyle = st.lost ? '#c9473b' : '#3a6f9e'; ctx.lineCap = 'round'; ctx.lineWidth = 3.2;
+  for (const r of [6, 12, 18]){ ctx.beginPath(); ctx.arc(0, wy + 8, r, -Math.PI * 0.75, -Math.PI * 0.25); ctx.stroke(); } ctx.fillStyle = ctx.strokeStyle; ctx.beginPath(); ctx.arc(0, wy + 8, 2.4, 0, 6.28); ctx.fill();
+  if (st.lost){ ctx.lineWidth = 3.6; ctx.beginPath(); ctx.moveTo(-14, wy - 10); ctx.lineTo(14, wy + 10); ctx.stroke(); } ctx.restore();
+  // the percentage, big
+  ctx.save(); ctx.textAlign = 'center'; ctx.font = '26px Hand'; ctx.fillStyle = st.lost ? '#c9473b' : st.done ? '#3c8a3c' : INK; ctx.fillText(st.done ? '100%' : Math.round(st.pct) + '%', 0, 12); ctx.restore();
+  // progress bar
+  ctx.save(); ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(-22, 22, 44, 9, 4); ctx.stroke();
+  ctx.fillStyle = st.lost ? '#c9473b' : st.done ? '#4caf50' : '#4a8fd0'; const w = 42 * Math.min(1, st.pct / 100); if (w > 1){ ctx.beginPath(); ctx.roundRect(-21, 23, w, 7, 3); ctx.fill(); } ctx.restore();
+  // a little spinner while it's stuck
+  if (!st.done && !st.lost){ for (let k = 0; k < 6; k++){ const an = k / 6 * Math.PI * 2 + Math.floor((st.t || 0) * 8) * Math.PI / 3; fillPts(circ(Math.cos(an) * 6, 41 + Math.sin(an) * 6, 1.6, 1.6), INK, 0.25 + 0.12 * k); } }
+  if (st.done){ sk([[-8, 40], [-2, 46], [10, 34]], 2.6, false, 0.3); }
+  ctx.restore();
+}
+// fingers wrapped round the phone: thumb over the left edge, three fingertips over the right edge (drawn OVER the phone)
+function hold(x, y, a, s = 1){ ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.scale(s, s);
+  const th = circ(-34, 22, 9, 15); fillPts(th, SKIN, 1); sk(th, 2.6, true, 0.5);
+  for (let i = 0; i < 3; i++){ const f = circ(35, 8 + i * 15, 8, 7.5); fillPts(f, SKIN, 1); sk(f, 2.4, true, 0.5); }
+  ctx.restore(); }
+function cobweb(v, a, b, s){ if (s <= 0) return; ctx.save(); ctx.globalAlpha = 0.9 * s; ctx.strokeStyle = '#5e5a55'; ctx.lineWidth = 1.6; ctx.lineCap = 'round';
+  // v = corner (where his raised arm meets the shoulder), a = up the arm, b = top of the head: radials + sagging rings
+  const n = 6, rad = []; for (let k = 0; k <= n; k++){ const u = k / n; rad.push([lerp(a[0], b[0], u), lerp(a[1], b[1], u)]); }
+  for (const p of rad){ ctx.beginPath(); ctx.moveTo(v[0], v[1]); ctx.lineTo(p[0], p[1]); ctx.stroke(); }
+  for (const r of [0.3, 0.5, 0.7, 0.9]){ ctx.beginPath(); for (let k = 0; k <= n; k++){ const p = rad[k], q = [lerp(v[0], p[0], r), lerp(v[1], p[1], r)];
+      if (k === 0) ctx.moveTo(q[0], q[1]); else { const pr = rad[k - 1], pq = [lerp(v[0], pr[0], r), lerp(v[1], pr[1], r)]; ctx.quadraticCurveTo((pq[0] + q[0]) / 2 + (v[0] - (pq[0] + q[0]) / 2) * 0.08, (pq[1] + q[1]) / 2 + (v[1] - (pq[1] + q[1]) / 2) * 0.08, q[0], q[1]); } }
+    ctx.stroke(); }
+  ctx.restore(); }
+function spider(x, top, y, t){ const yy = y + Math.sin(t * 2.2) * 6; ctx.save(); ctx.strokeStyle = '#5e5a55'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, yy); ctx.stroke(); ctx.restore();
+  fillPts(circ(x, yy + 7, 7, 8), INK, 1); for (const sd of [-1, 1]) for (let k = 0; k < 3; k++) sk(quad([x, yy + 4 + k * 4], [x + sd * 9, yy - 2 + k * 5], [x + sd * 13, yy + 6 + k * 6], 3), 1.2, false, 0.2);
+  fillPts(circ(x - 2.5, yy + 5, 1.6, 1.6), '#fff', 1); fillPts(circ(x + 2.5, yy + 5, 1.6, 1.6), '#fff', 1); }
+
+// ---------- Dougie ----------
+const ARMS0 = [[[-96, -280], [-90, -200]], [[100, -280], [96, -196]]];
+const LEGS0 = [[[-40, -80], [-54, 0]], [[50, -80], [50, 0]]];
+function doug3(x, fy, o){
+  ctx.save(); ctx.translate(x, fy); ctx.rotate(o.tilt || 0); ctx.scale(1 - (o.sq || 0) * 0.45, 1 + (o.sq || 0));
+  stick({neck: [0, -390], hip: [6, -150], legs: o.legs || LEGS0, arms: o.arms || ARMS0, open: o.open});
+  head(0, -470, 84, o.face);
+  ctx.restore();
+}
+const L2W = (p, o) => { const c = Math.cos(o.tilt || 0), s = Math.sin(o.tilt || 0), sx = 1 - (o.sq || 0) * 0.45, sy = 1 + (o.sq || 0); const x = p[0] * sx, y = p[1] * sy; return [DX + x * c - y * s, FY + x * s + y * c]; };
+
+// ---------- the film ----------
+const bounce = (t, t0, amp, k = 7) => t > t0 ? amp * Math.exp(-(t - t0) * k) * Math.cos((t - t0) * 22) : 0;
+const WIDE = [540, 1130, 1.45];
+// [start, x, y, zoom, target] — hard cuts only; a target of 'phone' follows the phone, 'face' the head
+const SHOTS = [
+  [0.0, ...WIDE], [2.1, 0, 0, 4.4, 'phone'], [3.5, ...WIDE], [5.2, 0, 0, 4.4, 'phone'], [6.2, ...WIDE],
+  [8.2, 0, 0, 4.0, 'phone'], [9.2, 540, 1000, 1.9], [10.5, 0, 0, 4.4, 'phone'], [11.5, 0, 0, 2.2, 'face'], [12.6, ...WIDE],
+  [14.4, ...WIDE], [16.0, 0, 0, 2.5, 'face']];
+// poses
+const POSE = {
+  look:  {arms: [[[-96, -290], [-92, -214]], [[124, -262], [92, -350]]], legs: LEGS0},
+  up:    {arms: [[[-160, -340], [-250, -330]], [[190, -440], [170, -640]]], legs: [[[-96, -110], [-30, -70]], [[44, -80], [40, 0]]]},
+  cheer: {arms: [[[-150, -330], [-190, -440]], [[150, -330], [140, -420]]], legs: LEGS0},
+};
+function render(t0){
+  const frame = Math.round(t0 * FPS); const t = Math.floor(t0 * 12) / 12;   // on twos
+  BOIL = Math.floor(t * 6) % 3; SALT = 0;
+  let cam = SHOTS[0]; for (const s of SHOTS) if (t >= s[0]) cam = s;
+  const night = t >= 14.4;
+
+  // ---- pose + phone state ----
+  let P = POSE.look, face = {eyes: 'tired', mouth: 'flat', brow: 0.2, t, look: [0.6, 0.9]}, tilt = 0, sq = 0, shakeX = 0;
+  let st = {pct: 99, t};
+  // 0–3.5 staring at 99%; 3.5–5.2 shaking the phone
+  if (t >= 3.5 && t < 5.2){ face = {eyes: 'wide', mouth: 'grit', brow: -1, t, look: [0.6, 0.9]}; shakeX = Math.sin(t * 60) * 26; sq = Math.sin(t * 30) * 0.015; }
+  // 5.2–6.2 CU: still 99%. 6.2–8.2 he finds THE pose: phone at the ceiling, one leg up
+  if (t >= 6.2 && t < 9.2){ const k = ss((t - 6.25) / 0.35); P = {arms: [[lerp2(POSE.look.arms[0][0], POSE.up.arms[0][0], k), lerp2(POSE.look.arms[0][1], POSE.up.arms[0][1], k)], [lerp2(POSE.look.arms[1][0], POSE.up.arms[1][0], k), lerp2(POSE.look.arms[1][1], POSE.up.arms[1][1], k)]],
+      legs: [[lerp2(LEGS0[0][0], POSE.up.legs[0][0], k), lerp2(LEGS0[0][1], POSE.up.legs[0][1], k)], LEGS0[1]]};
+    face = {eyes: 'wide', mouth: 'o', brow: 0.8, t, look: [0.5, -1]}; tilt = 0.05 * Math.sin(t * 5) * k; sq = bounce(t, 6.25, 0.08);
+    st.pct = t < 8.0 ? 99 : lerp(99, 100, ss((t - 8.3) / 0.3)); if (t >= 8.6) st.done = true; }
+  // 9.2–10.5 YES: arms come down in a cheer, phone in his right hand
+  if (t >= 9.2 && t < 10.5){ P = POSE.cheer; face = {eyes: 'closed', mouth: 'smile', brow: -0.4, t}; sq = bounce(t, 9.2, 0.16); st = {pct: 100, done: true, t}; }
+  // 10.5 CU: connection lost, back to 0%. 11.5 CU face: horror. 12.6 he snaps back into the pose, frozen
+  if (t >= 10.5 && t < 12.6){ P = POSE.cheer; st = {pct: t < 10.9 ? lerp(100, 0, ss((t - 10.6) / 0.25)) : 0, lost: t >= 10.7, t}; face = {eyes: 'wide', mouth: 'flat', brow: 1, t, sweat: ss((t - 11.7) / 0.2)}; }
+  if (t >= 12.6){ const k = ss((t - 12.6) / 0.16); P = {arms: [[lerp2(POSE.cheer.arms[0][0], POSE.up.arms[0][0], k), lerp2(POSE.cheer.arms[0][1], POSE.up.arms[0][1], k)], [lerp2(POSE.cheer.arms[1][0], POSE.up.arms[1][0], k), lerp2(POSE.cheer.arms[1][1], POSE.up.arms[1][1], k)]],
+      legs: [[lerp2(LEGS0[0][0], POSE.up.legs[0][0], k), lerp2(LEGS0[0][1], POSE.up.legs[0][1], k)], LEGS0[1]]};
+    face = {eyes: 'wide', mouth: 'grit', brow: 0.6, t, look: [0.5, -1]}; sq = bounce(t, 12.6, -0.14); st = {pct: t < 13.2 ? 0 : 99, t};
+    if (night){ face = {eyes: 'tired', mouth: 'wobble', brow: 0.7, t, look: [0.5, -1], sweat: 1}; tilt = 0.035 * Math.sin(t * 9) + 0.02 * Math.sin(t * 23); sq = 0; st = {pct: 99, t}; } }
+
+  // ---- camera ----
+  const tiltNow = tilt; const o = {tilt: tiltNow, sq};
+  const hand = L2W(P.arms[1][1], o), elbow = L2W(P.arms[1][0], o);
+  const ang = Math.atan2(hand[1] - elbow[1], hand[0] - elbow[0]) + Math.PI / 2;   // phone stands along the forearm
+  const up = (t >= 6.2 && t < 9.2) || t >= 12.6;
+  const pa = up ? ang * 0.25 : -0.12, ph = [hand[0] + shakeX + (up ? 6 : 4), hand[1] - (up ? 58 : 46)];
+  let cx = cam[1], cy = cam[2]; if (cam[4] === 'phone'){ cx = ph[0]; cy = ph[1]; } if (cam[4] === 'face'){ const hd = L2W([0, -470], o); cx = hd[0]; cy = hd[1] + 10; }
+  const shake = Math.max(win(t, 3.5, 5.2, 0.05) * 0.25, win(t, 12.6, 12.9, 0.04));
+  ctx.setTransform(2, 0, 0, 2, 0, 0);
+  ctx.translate(W / 2 + (hash(frame, 1) - 0.5) * 30 * shake, H / 2 + (hash(frame, 2) - 0.5) * 30 * shake);
+  ctx.scale(cam[3], cam[3]); ctx.translate(-cx, -cy);
+
+  room(t, night);
+  // the shaking hand drags the phone; draw Dougie, then phone over his hand, then fingers over the phone
+  const PP = {arms: [P.arms[0], [P.arms[1][0], [P.arms[1][1][0] + shakeX * 0.9, P.arms[1][1][1]]]], legs: P.legs};
+  doug3(DX, FY, {arms: PP.arms, legs: PP.legs, face, tilt: tiltNow, sq});
+  phone(ph[0], ph[1], pa, st);
+  hold(ph[0], ph[1], pa);
+  if (t >= 3.5 && t < 5.2){ ctx.save(); ctx.globalAlpha = 0.6; for (const sd of [-1, 1]) for (let k = 0; k < 2; k++) sk(quad([ph[0] + sd * (52 + k * 14), ph[1] - 30], [ph[0] + sd * (62 + k * 14), ph[1]], [ph[0] + sd * (52 + k * 14), ph[1] + 30], 6), 2, false, 0.4); ctx.restore(); }
+  // night: cobweb from the raised elbow to his head + a spider dangling from the ceiling-high phone hand
+  if (night){ cobweb(L2W([70, -420], o), L2W([150, -560], o), L2W([20, -585], o), 1); spider(ph[0] - 18, ph[1] + 60, ph[1] + 170, t);
+    ctx.save(); ctx.globalAlpha = 0.7; for (const sd of [-1, 1]) sk(seg([DX + 40 + sd * 26, FY - 30], [DX + 40 + sd * 34, FY - 10], 2), 1.8, false, 0.3); ctx.restore(); }   // trembling-leg lines
+  if (night){ ctx.save(); ctx.fillStyle = 'rgba(30,38,80,.26)'; ctx.fillRect(-400, -400, W + 800, H + 800); const g = ctx.createRadialGradient(ph[0], ph[1], 10, ph[0], ph[1], 260); g.addColorStop(0, 'rgba(210,235,255,.35)'); g.addColorStop(1, 'rgba(210,235,255,0)'); ctx.fillStyle = g; ctx.fillRect(ph[0] - 260, ph[1] - 260, 520, 520); ctx.restore(); phone(ph[0], ph[1], pa, st); hold(ph[0], ph[1], pa); }
+  // "!" when it hits 100, sparkles on the cheer
+  ctx.save(); ctx.fillStyle = INK; ctx.font = '120px Hand';
+  if (t > 8.6 && t < 9.2){ ctx.globalAlpha = win(t, 8.6, 9.2, 0.05); ctx.fillText('!', ph[0] + 40, ph[1] - 50); }
+  ctx.restore();
+  if (false) for (let i = 0; i < 6; i++){ const an = i / 6 * Math.PI * 2 + t * 2, d = 230 + 20 * Math.sin(t * 8 + i); const sx = DX + Math.cos(an) * d, sy = FY - 470 + Math.sin(an) * d * 0.7; sk(seg([sx - 12, sy], [sx + 12, sy], 1), 2.4, false, 0.2); sk(seg([sx, sy - 12], [sx, sy + 12], 1), 2.4, false, 0.2); }
+
+  ctx.setTransform(2, 0, 0, 2, 0, 0);
+  ctx.save(); ctx.globalAlpha = 0.06; for (let i = 0; i < 400; i++){ ctx.fillStyle = i % 2 ? '#000' : '#fff'; ctx.fillRect(hash(i, 3) * W, hash(i, 5) * H, 2, 2); } ctx.restore();
+  // "3 hours later..." card over the night wide (lower third, clear of the caption)
+  if (t >= 14.4 && t < 16.0){ ctx.save(); ctx.globalAlpha = win(t, 14.4, 15.9, 0.1); ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.font = '64px Hand';
+    ctx.strokeStyle = '#1d1b1a'; ctx.lineWidth = 10; ctx.strokeText('3 hours later...', W / 2, 385); ctx.fillStyle = '#ffe9a8'; ctx.fillText('3 hours later...', W / 2, 385); ctx.restore(); }
+  // caption: a funny comment + emoji, two lines, visible from frame 0
+  ctx.save(); ctx.textAlign = 'center'; ctx.lineJoin = 'round';
+  const CAP = ['bro became the', 'wi-fi antenna \u{1F62D}'];
+  CAP.forEach((ln, i) => { const y = 200 + i * 86; ctx.font = "76px Hand, 'Noto Color Emoji'";
+    ctx.strokeStyle = '#1d1b1a'; ctx.lineWidth = 10; ctx.strokeText(ln, W / 2, y); ctx.fillStyle = '#fffdf4'; ctx.fillText(ln, W / 2, y); });
+  ctx.restore();
+  const f = ss((t0 - (DUR - 0.8)) / 0.8);
+  if (f > 0){ ctx.fillStyle = `rgba(0,0,0,${f})`; ctx.fillRect(0, 0, W, H); }
+}
+function lerp2(a, b, k){ return [lerp(a[0], b[0], k), lerp(a[1], b[1], k)]; }
+window.R = t => { render(t); return 1; };
+document.fonts.load('40px Hand').then(() => { window.READY = 1; R(0); });
+</script></body></html>

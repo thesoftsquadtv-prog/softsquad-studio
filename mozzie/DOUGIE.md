@@ -29,4 +29,5 @@
 ## Episode log
 - ep1 3 Hours Later (mosquito) — 4 Dec 19:00, 1,125 views by 4 Dec in Metricool.
 - ep2 The Pepper (`ep02_pepper.html`, `audio_pepper.py`) — 8 Dec 19:00, "bro pushed the milk away himself 😭🌶️" (Metricool 458548693). Solo kitchen version (friends' dare cast not rigged yet): slides the milk away, one chilli, thumbs-up, red face + ear steam, stretch-arm grab, gulp, milk moustache, fire burp, singed + sooty, smoke alarm, shaky thumbs-up. Three reviewer passes.
-- Next: ep3 99% Wi-Fi.
+- ep3 99% Wi-Fi (`ep03_wifi.html`, `audio_wifi.py`) — 9 Dec 19:00, "bro became the wi-fi antenna 😭📶": stuck at 99%, shakes the phone, finds THE pose (phone at the ceiling, one leg up) → 100%, cheers, connection lost → 0%, snaps back into the pose; 3 hours later: night, cobweb, spider, still 99%. One reviewer pass (arm out-then-up, real web, night tint).
+- Next: ep4 Flat-Pack wardrobe.

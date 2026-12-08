@@ -7,7 +7,7 @@ async def main(a,b,out):
         '-c:v','libx264','-preset','veryfast','-crf','20','-pix_fmt','yuv420p',out+'.tmp.mp4'],stdin=subprocess.PIPE)
     async with async_playwright() as p:
         br=await p.chromium.launch(); pg=await br.new_page(viewport={'width':2160,'height':3840})
-        await pg.goto('file:///home/claude/softsquad-studio/mozzie/ep02_pepper.html',timeout=180000); await pg.wait_for_function('window.READY')
+        await pg.goto('file:///home/claude/softsquad-studio/mozzie/'+os.environ.get('PAGE','ep02_pepper.html'),timeout=180000); await pg.wait_for_function('window.READY')
         c=pg.locator('canvas')
         for f in range(a,b):
             await pg.evaluate(f'R({f/FPS})')

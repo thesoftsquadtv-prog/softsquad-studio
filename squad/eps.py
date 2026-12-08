@@ -566,6 +566,23 @@ def _():
      endcard("Gifts done<br>so far? 🎁","Drop your % 👇",numbers=False),
     ])
 
+@ep(33,"ep33-what-if-screen-time","What If You Could See Everyone's Screen Time? 📱 #shorts",
+ "what if you could see everyone's screen time? 📱 which one are you? 👇\n\nbe honest: what does your screen time say today? 💬\n\n#thesoftsquad #screentime #phone #december #relatable #whatif #animation #shorts",
+ ["screen time","phone addiction","december","what if","relatable","the soft squad","animation"])
+def _():
+    L="📱 daily screen time"
+    return build([
+     wif_hook("What if you could see<br>everyone's screen time<br>today? 📱",
+        {"Milo":("11h",RED),"Kemi":("2h",GRN),"Juno":("1h",PUR),"Amara":("6h",AMB),"Toffee":("14h",TOF)},
+        prop=card("<small>screen time · today</small>📱 up 38%<br>since yesterday",40),prop_w=620),
+     reveal("Milo","Milo: 11 hours?",L,"11h 04m",RED,None,sub="*re-reading Kemi's text.<br>it just says “ok”*",moods=[[0,"scroll"]]),
+     reveal("Kemi","Kemi: totally offline?",L,"2h",GRN,None,sub="*“just checking one email”<br>at 11pm*",moods=[[0,"spark"],[2.0,"scroll"]],swap=(2.0,"7h 30m",RED,None),dur=4.8),
+     reveal("Juno","Juno: just 1 hour?",L,"1h",PUR,None,sub="*phone's in a drawer.<br>she's on chapter 30*",moods=[[0,"read"]]),
+     reveal("Amara","Amara: 6 hours?",L,"6h",AMB,None,sub="*a whole season.<br>“just one more episode”*",moods=[[0,"popcorn"]]),
+     reveal("Toffee","Toffee: 14 hours?",L,"14h",TOF,None,sub="*doesn't own a phone.<br>that's just his nap time*",moods=[[0,"coma"]]),
+     endcard("Your screen<br>time today? 📱","Drop your hours 👇",numbers=False),
+    ])
+
 if __name__=="__main__":
     n=int(sys.argv[1]); e=EPS[n]
     sys.argv=[sys.argv[0]]+sys.argv[2:]
