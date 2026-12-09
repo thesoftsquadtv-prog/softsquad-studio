@@ -415,12 +415,12 @@ def _():
      endcard("What's okay<br>for you? 🎄","Tell us below 👇",numbers=False),
     ])
 
-def noise(b):  # loud-party music notes + sound waves on the far side of the character
+def noise(b,x=90,y=1060):  # loud-party music notes + sound waves on the far side of the character (x,y = where the svg sits)
     svg=('<svg viewBox="0 0 300 260" width="300" height="260" fill="#8a7fb0">'
          '<path d="M40 60 v70" stroke="#8a7fb0" stroke-width="7"/><ellipse cx="28" cy="132" rx="16" ry="12"/><path d="M40 60 q20 6 30 24" stroke="#8a7fb0" stroke-width="7" fill="none"/>'
          '<path d="M120 20 v66 M168 8 v66 M120 20 l48 -12" stroke="#8a7fb0" stroke-width="7" fill="none"/><ellipse cx="108" cy="88" rx="15" ry="11"/><ellipse cx="156" cy="76" rx="15" ry="11"/>'
          '<path d="M220 140 q20 30 0 60 M245 125 q30 45 0 90 M270 110 q40 60 0 120" stroke="#b4a8d6" stroke-width="7" fill="none" stroke-linecap="round"/></svg>')
-    b["els"].insert(len(b["els"])-1,H(svg,90,1060,300,kf=[[0.3,{"x":90,"y":1090,"s":1,"o":0}],[0.7,{"x":90,"y":1060,"s":1,"o":1}],[2.0,{"x":90,"y":1045,"s":1.06,"o":1}],[3.4,{"x":90,"y":1060,"s":1,"o":1}]]))
+    b["els"].insert(len(b["els"])-1,H(svg,x,y,300,kf=[[0.3,{"x":x,"y":y+30,"s":1,"o":0}],[0.7,{"x":x,"y":y,"s":1,"o":1}],[2.0,{"x":x,"y":y-15,"s":1.06,"o":1}],[3.4,{"x":x,"y":y,"s":1,"o":1}]]))
     return b
 
 def advent(b):  # an emptied advent calendar standing beside Toffee: every numbered door open, every mould empty, foil wrappers on the floor
@@ -581,6 +581,23 @@ def _():
      reveal("Amara","Amara: 6 hours?",L,"6h",AMB,None,sub="*a whole season.<br>“just one more episode”*",moods=[[0,"popcorn"]]),
      reveal("Toffee","Toffee: 14 hours?",L,"14h",TOF,None,sub="*doesn't own a phone.<br>that's just his nap time*",moods=[[0,"coma"]]),
      endcard("Your screen<br>time today? 📱","Drop your hours 👇",numbers=False),
+    ])
+
+@ep(34,"ep34-what-if-christmas-music","What If You Could See Everyone's Christmas Music Tolerance? 🎶 #shorts",
+ "what if you could see everyone's christmas music tolerance? 🎶 which one are you? 👇\n\nbe honest: how many more christmas songs can you take this year? 💬\n\n#thesoftsquad #christmasmusic #christmas #december #relatable #whatif #animation #shorts",
+ ["christmas music","christmas songs","december","what if","relatable","the soft squad","animation"])
+def _():
+    L="🎶 christmas music tolerance"
+    return build([
+     wif_hook("What if you could see<br>everyone's Christmas<br>music tolerance? 🎶",
+        {"Milo":("50%",RED),"Kemi":("80%",GRN),"Juno":("100%",PUR),"Amara":("200%",AMB),"Toffee":("0%",TOF)},
+        prop=card("<small>radio · now</small>🎶 Christmas songs<br>24/7 till the 26th",40),prop_w=620),
+     reveal("Milo","Milo: a fan?",L,"50%",RED,50,sub="*only the slow sad ones.<br>by candlelight*",moods=[[0,"candle"]]),
+     reveal("Kemi","Kemi: festive enough?",L,"80%",GRN,80,sub="*the shop played the<br>same song 6 times*",moods=[[0,"spark"],[2.0,"deadpan"]],swap=(2.0,"3%",RED,3),dur=4.8),
+     reveal("Juno","Juno: too festive?",L,"100%",PUR,100,sub="*her playlist started<br>on November 1st*",moods=[[0,"vibe"]]),
+     noise(reveal("Amara","Amara: just humming?",L,"200%",AMB,100,sub="*sings every harmony.<br>knows none of the words*",moods=[[0,"happy"]]),x=150,y=880),
+     reveal("Toffee","Toffee: joining in?",L,"0%",TOF,0,sub="*heard jingle bells once.<br>never recovered*",moods=[[0,"yowl"]]),
+     endcard("Your Christmas<br>song limit? 🎶","Drop your % 👇",numbers=False),
     ])
 
 if __name__=="__main__":

@@ -151,6 +151,7 @@ function head(cx, cy, r, f){
   const m = f.mouth || 'flat', my = r * 0.64;
   const teeth = () => { for (const x of [-7, 7]){ const tq = [[x - 6, my + 1], [x + 6, my + 1], [x + 6, my + 13], [x - 6, my + 13]]; fillPts(tq, '#fffdf4', 1); sk(polyl(...tq, tq[0]), 2, false, 0.6); } };
   if (m === 'snore'){ sk(circ(0, my, 9, 7 + Math.sin((f.t || 0) * 5) * 3), 2.6); }
+  else if (m === 'pucker'){ fillPts(circ(10, my - 2, 7, 8), '#3a2a26', 1); sk(circ(10, my - 2, 9, 10), 2.4); }   // whistling (ep4)
   else if (m === 'o'){ fillPts(circ(0, my, 12, 15), '#3a2a26', 1); sk(circ(0, my, 12, 15), 2.6); }
   else if (m === 'grit'){ fillPts([[-24, my - 8], [24, my - 8], [24, my + 8], [-24, my + 8]], '#fbfaf3', 1); sk(polyl([-24, my - 8], [24, my - 8], [24, my + 8], [-24, my + 8], [-24, my - 8]), 2.6); for (const x of [-12, 0, 12]) sk(seg([x, my - 8], [x, my + 8], 2), 1.6); sk(seg([-24, my], [24, my], 3), 1.6); }
   else if (m === 'wobble'){ sk([[-28, my], [-14, my - 6], [0, my + 2], [14, my - 6], [28, my + 1]], 2.8); teeth(); }

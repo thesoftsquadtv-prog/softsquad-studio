@@ -208,11 +208,14 @@ def arms(m,col,skin,cuff=None):
         s+=f'<path d="M171 50 q15 -4 16 16 q1 18 -14 22 q6 -10 5 -20 q-1 -11 -7 -18z" fill="{skin}" stroke="rgba(0,0,0,.22)" stroke-width="1.2"/>'
         s+=f'<path d="M176 56 q5 2 6 8 M177 66 q4 1 5 6" stroke="rgba(0,0,0,.18)" stroke-width="1.2" fill="none" stroke-linecap="round"/>'
     return s
-def vibe_hand(skin):  # palm laid flat on the outer side of the right headphone cup, fingers up along it, thumb curled forward under the cup
-    hx,d=181,-1
-    s=f'<path d="M{hx-7*d} 86 q{-5*d} -16 {-1*d} -30 q{3*d} -6 {9*d} -3 q{6*d} 3 {7*d} 14 q{1*d} 12 {-3*d} 19 q{-6*d} 4 {-12*d} 0z" fill="{skin}" stroke="rgba(0,0,0,.20)" stroke-width="1.2"/>'
-    s+=f'<path d="M{hx-1*d} 60 v11 M{hx+3*d} 60 v12" stroke="rgba(0,0,0,.16)" stroke-width="1.1" stroke-linecap="round"/>'
-    s+=f'<path d="M{hx+5*d} 78 q{4*d} -2 {6*d} -7" stroke="{skin}" stroke-width="5" fill="none" stroke-linecap="round"/>'
+def vibe_hand(skin):  # hand cupped OVER the right headphone cup (x167-180, y54-78): palm on the outer side, three fingertips curling over its top edge, thumb under it
+    st='stroke="rgba(0,0,0,.20)" stroke-width="1.1"'
+    s=f'<ellipse cx="182.5" cy="69" rx="7.5" ry="14" fill="{skin}" {st}/>'
+    s+=f'<path d="M184 57 q-3 -6 -10 -4 q-5 2 -4.5 6 q2.5 -2 6 -1 q4 1 6.5 4z" fill="{skin}" {st}/>'
+    for cx,cy,rx,ry,a in ((175.5,54.6,3.6,2.9,-18),(172.4,57.6,3.3,2.7,-30)):
+        s+=f'<ellipse cx="{cx}" cy="{cy}" rx="{rx}" ry="{ry}" transform="rotate({a} {cx} {cy})" fill="{skin}" {st}/>'
+    s+=f'<ellipse cx="176.5" cy="80.5" rx="3.6" ry="5" transform="rotate(25 176.5 80.5)" fill="{skin}" {st}/>'
+    s+='<path d="M179 60 q3 1 5 4 M178.5 64 q3 1 5 4" stroke="rgba(0,0,0,.13)" stroke-width="1" fill="none" stroke-linecap="round"/>'
     return s
 def phone_front(skin):  # the phone held in both hands for the 'scroll' mood, drawn over hoodie strings / necklaces
     s=''

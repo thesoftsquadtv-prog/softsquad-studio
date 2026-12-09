@@ -1,0 +1,230 @@
+<!doctype html><html><head><style>@font-face{font-family:Hand;src:url(PatrickHand.ttf)}body{margin:0;background:#000}</style></head>
+<body><canvas id=c width=2160 height=3840></canvas>
+<script>const W = 1080, H = 1920, FPS = 24, DUR = 18.0;</script>
+<script src="helpers2.js"></script><script>
+// I Am Dougie ep4 "Flat-Pack": the box says 2 people. He throws the instructions over his shoulder, disappears into a
+// cartoon build cloud, and steps out next to a (slightly wonky) wardrobe: thumbs-up. Then he spots the pile of leftover
+// screws, sweeps it under the rug with his foot, whistling... the wardrobe creaks, leans and falls sideways onto him.
+// Only his feet stick out from under it — and one mitten rises from under the edge: a shaky thumbs-up.
+const FY = 1560, DX = 640;             // where he stands (feet on the floor)
+const FLOOR = 1330;                    // where the back wall meets the floor
+const PV = [400, FY];                  // wardrobe pivot: its bottom-right corner (it falls clockwise onto him)
+const WW = 280, WH = 520;              // wardrobe size
+const PILE0 = 905, PILE1 = 790;        // leftover screws: by his foot, then swept under the rug
+
+// ---------- living room ----------
+function room(t){
+  ctx.fillStyle = '#ece6cf'; ctx.fillRect(-400, -400, W + 800, H + 800);
+  ctx.save(); ctx.globalAlpha = 0.14; for (let i = 0; i < 70; i++){ const x = hash(i, 41) * 1400 - 150, y = hash(i, 43) * 1300 - 150; ctx.strokeStyle = '#8a8068'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 26, y - 30); ctx.stroke(); } ctx.restore();
+  fillPts([[-400, FLOOR], [1480, FLOOR], [1480, 2400], [-400, 2400]], '#c9b48c', 1);
+  for (let i = -8; i <= 8; i++) sk(seg([540 + i * 90, FLOOR], [540 + i * 260, 2300], 6), 1.5, false, 1.1);
+  sk(seg([-400, FLOOR], [1480, FLOOR], 14), 3);
+  fillPts([[-400, FLOOR - 26], [1480, FLOOR - 26], [1480, FLOOR], [-400, FLOOR]], '#ddd2b3', 1); sk(seg([-400, FLOOR - 26], [1480, FLOOR - 26], 14), 2.2);
+  // window (centre-right, above his head): daytime sky with clouds
+  const wn = [[560, 720], [880, 720], [880, 975], [560, 975]];
+  fillPts(wn, '#bcd6d6', 1); fillPts(circ(800, 780, 26, 26), '#f4efc8', 0.9); for (const [cx, cy] of [[620, 850], [680, 832], [740, 862]]) fillPts(circ(cx, cy, 40, 17), '#e6efe9', 0.9);
+  sk(polyl(...wn, wn[0]), 3.4); sk(seg([720, 720], [720, 975], 5), 2.4); sk(seg([560, 848], [880, 848], 5), 2.4);
+  fillPts([[546, 975], [894, 975], [902, 998], [538, 998]], '#e0d8be', 1); sk(polyl([546, 975], [894, 975], [902, 998], [538, 998], [546, 975]), 2.6);
+  // wall clock above where the wardrobe stands (≈ 3:10)
+  const [cx, cy] = [260, 820]; fillPts(circ(cx, cy, 50, 50), '#f7f3e3', 1); sk(circ(cx, cy, 50, 50), 3.2);
+  for (let k = 0; k < 12; k++){ const a = k / 12 * Math.PI * 2; sk(seg([cx + Math.cos(a) * 40, cy + Math.sin(a) * 40], [cx + Math.cos(a) * 46, cy + Math.sin(a) * 46], 1), 1.6, false, 0.3); }
+  const ah = 3.17 / 12 * Math.PI * 2 - Math.PI / 2, am = 10 / 60 * Math.PI * 2 - Math.PI / 2;
+  sk(seg([cx, cy], [cx + Math.cos(ah) * 23, cy + Math.sin(ah) * 23], 2), 3.4, false, 0.3); sk(seg([cx, cy], [cx + Math.cos(am) * 36, cy + Math.sin(am) * 36], 2), 2.4, false, 0.3);
+  fillPts(circ(cx, cy, 4, 4), INK, 1);
+  // small shelf on the right wall: two books + a mug
+  const sh = [[850, 1010], [955, 1010], [955, 1030], [850, 1030]]; fillPts(sh, '#b98f62', 1); sk(polyl(...sh, sh[0]), 2.6);
+  for (const [x, w, h, c] of [[860, 22, 70, '#c4704f'], [884, 18, 60, '#7c9a5e']]){ const b = [[x, 1010], [x + w, 1010], [x + w, 1010 - h], [x, 1010 - h]]; fillPts(b, c, 1); sk(polyl(...b, b[0]), 2.2); }
+  const mg = [[913, 1010], [941, 1010], [939, 976], [915, 976]]; fillPts(mg, '#f3efe2', 1); sk(polyl(...mg, mg[0]), 2.2); sk(quad([940, 984], [953, 992], [940, 1002]), 2);
+}
+function rug(lump){
+  const r = circ(DX, FY + 10, 260, 60); fillPts(r, '#b9876a', 1); sk(r, 3); sk(circ(DX, FY + 10, 214, 46), 1.8);
+  if (lump){ const l = quad([PILE1 - 46, FY + 30], [PILE1, FY - 8], [PILE1 + 46, FY + 30], 10); fillPts(l.concat([[PILE1 + 40, FY + 34], [PILE1 - 40, FY + 34]]), '#b9876a', 1); sk(l, 2.6); fillPts(circ(PILE1 - 4, FY + 8, 22, 7), '#d4a38a', 0.8); for (const dx of [-14, 12]) sk(seg([PILE1 + dx, FY + 2], [PILE1 + dx + 2, FY - 14], 1), 1.6, false, 0.2); }
+}
+
+// ---------- props ----------
+// the flat-pack box leaning on the wall: wardrobe pictogram + TWO little people (he is one person)
+function box(){
+  const b = [[110, FY], [400, FY], [418, FY - 640], [130, FY - 648]]; fillPts(b, '#c8a06a', 1); sk(polyl(...b, b[0]), 3.2);
+  fillPts([[400, FY], [430, FY - 10], [446, FY - 632], [418, FY - 640]], '#ad8452', 1); sk(polyl([400, FY], [430, FY - 10], [446, FY - 632], [418, FY - 640]), 2.6);
+  sk(seg([126, FY - 560], [416, FY - 556], 6), 2, false, 0.6); sk(seg([116, FY - 80], [404, FY - 78], 6), 2, false, 0.6);   // tape bands
+  // pictogram: a wardrobe outline + two stick figures carrying
+  const p = [[180, FY - 470], [270, FY - 470], [270, FY - 300], [180, FY - 300]]; fillPts(p, '#f1e6cf', 1); sk(polyl(...p, p[0]), 2.4); sk(seg([225, FY - 462], [225, FY - 308], 3), 1.6); for (const x of [215, 235]) fillPts(circ(x, FY - 385, 3, 3), INK, 1);
+  for (const x of [310, 360]){ fillPts(circ(x, FY - 400, 11, 11), INK, 1); sk(seg([x, FY - 388], [x, FY - 340], 3), 3.2); sk(polyl([x - 14, FY - 300], [x, FY - 340], [x + 14, FY - 300]), 3); sk(polyl([x - 18, FY - 420], [x, FY - 372], [x + 18, FY - 420]), 3); }
+  fillPts([[296, FY - 448], [374, FY - 448], [374, FY - 430], [296, FY - 430]], '#f1e6cf', 1); sk(polyl([296, FY - 448], [374, FY - 448], [374, FY - 430], [296, FY - 430], [296, FY - 448]), 2.2);   // the two of them lift the box
+  { const x = 220, y = FY - 180; fillPts(circ(x, y - 50, 10, 10), INK, 1); sk(seg([x, y - 38], [x, y - 2], 3), 3); sk(polyl([x - 12, y + 26], [x, y - 2], [x + 12, y + 26]), 3); sk(polyl([x - 16, y - 26], [x, y - 20], [x + 16, y - 26]), 3);
+    ctx.save(); ctx.strokeStyle = '#c9473b'; ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x - 30, y - 66); ctx.lineTo(x + 30, y + 30); ctx.moveTo(x + 30, y - 66); ctx.lineTo(x - 30, y + 30); ctx.stroke(); ctx.restore();
+    ctx.save(); ctx.strokeStyle = '#3c8a3c'; ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(300, y - 20); ctx.lineTo(318, y); ctx.lineTo(356, y - 46); ctx.stroke(); ctx.restore(); }
+}
+function booklet(x, y, a, s = 1, flat = 0){ ctx.save(); ctx.translate(x, y); if (flat) ctx.scale(1.1, 0.38); ctx.rotate(a); ctx.scale(s, s);
+  const b = [[-30, -40], [30, -40], [30, 40], [-30, 40]]; fillPts(b, '#fbf8ee', 1); sk(polyl(...b, b[0]), 2.6, false, 0.6);
+  const p = [[-14, -26], [10, -26], [10, 6], [-14, 6]]; sk(polyl(...p, p[0]), 1.8, false, 0.3); sk(seg([-2, -24], [-2, 4], 2), 1.2, false, 0.2);
+  for (const yy of [18, 28]) sk(seg([-18, yy], [18, yy], 3), 1.4, false, 0.3);
+  ctx.restore(); }
+// wardrobe in pivot space: origin = its bottom-right corner, body x -WW..0, y -WH..0; th = clockwise rotation
+function wardrobe(th, doorOpen = 0){ ctx.save(); ctx.translate(PV[0], PV[1] - 6 * ss((th - 1.2) / 0.37)); ctx.rotate(th);
+  fillPts(circ(-WW / 2, 4, WW * 0.55, 10), '#6e5a3c', th < 0.3 ? 0.25 : 0);
+  const body = [[-WW, -WH], [0, -WH], [0, 0], [-WW, 0]]; fillPts(body, '#c99b66', 1);
+  fillPts([[-WW, -30], [0, -30], [0, 0], [-WW, 0]], '#a87a4c', 1); sk(seg([-WW, -30], [0, -30], 6), 2.2);                     // plinth
+  const cor = [[-WW - 6, -WH - 22], [6, -WH - 22], [3, -WH + 6], [-WW - 3, -WH + 6]]; fillPts(cor, '#b8895a', 1); sk(polyl(...cor, cor[0]), 2.8);   // cornice
+  // two doors with an uneven gap (he hung the right one upside down: its knob sits low)
+  const d1 = [[-WW + 12, -WH + 18], [-WW / 2 - 4, -WH + 18], [-WW / 2 - 4, -42], [-WW + 12, -42]];
+  const d2 = [[-WW / 2 + 6, -WH + 26], [-12, -WH + 22], [-12, -40], [-WW / 2 + 6, -36]];
+  for (const d of [d1, d2]){ fillPts(d, '#d4a974', 1); sk(polyl(...d, d[0]), 2.8); }
+  ctx.save(); ctx.globalAlpha = 0.35; for (const [x0, x1] of [[-WW + 30, -WW / 2 - 20], [-WW / 2 + 22, -28]]) for (let k = 0; k < 3; k++){ const xx = lerp(x0, x1, (k + 0.5) / 3); sk(quad([xx, -WH + 60], [xx + 6, -WH / 2], [xx - 2, -70], 8), 1.3, false, 0.6); } ctx.restore();
+  for (const [x, y] of [[-WW / 2 - 22, -WH / 2], [-WW / 2 + 24, -WH / 2]]){ fillPts(circ(x, y, 8, 8), '#8a6a3e', 1); sk(circ(x, y, 8, 8), 2); }
+  sk(polyl(...body, body[0]), 3.4);
+  ctx.restore(); }
+// leftover screws, dowels, an allen key and a whole spare shelf
+function pile(x, y, s = 1){ ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  const pl = [[-74, -6], [36, -12], [40, 2], [-70, 8]]; fillPts(pl, '#d4a974', 1); sk(polyl(...pl, pl[0]), 2.4);      // spare shelf
+  for (let i = 0; i < 6; i++){ const dx = -46 + i * 17 + hash(i, 9) * 8, dy = 12 + (i % 3) * 5; const d = [[dx - 4, dy - 12], [dx + 4, dy - 12], [dx + 4, dy + 12], [dx - 4, dy + 12]]; ctx.save(); ctx.translate(dx, dy); ctx.rotate(Math.PI / 2 + (hash(i, 4) - 0.5) * 1.6); ctx.translate(-dx, -dy); fillPts(d, '#e8d6ae', 1); sk(polyl(...d, d[0]), 1.6, false, 0.3); ctx.restore(); }   // dowels
+  for (let i = 0; i < 9; i++){ const sx = -60 + hash(i, 13) * 120, sy = 14 + hash(i, 15) * 14; ctx.save(); ctx.translate(sx, sy); ctx.rotate(Math.PI / 2 + (hash(i, 17) - 0.5) * 2.0);
+    fillPts([[-2, 0], [2, 0], [1.5, 16], [0, 19], [-1.5, 16]], '#8d9399', 1); sk(polyl([-2, 0], [0, 19], [2, 0]), 1.2, false, 0.2); fillPts(circ(0, 0, 5, 2.4), '#9ca3a8', 1); sk(circ(0, 0, 5, 2.4), 1.3, false, 0.2); ctx.restore(); }   // screws
+  ctx.save(); ctx.strokeStyle = '#55595e'; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(46, 24); ctx.lineTo(74, 18); ctx.lineTo(76, 6); ctx.stroke(); ctx.restore();   // allen key
+  ctx.restore(); }
+// the build cloud: lumpy dust with bits poking out (changes every drawing)
+function cloud(t){ const f = Math.floor(t * 12), cx = 500, cy = FY - 320;
+  const pts = []; for (let i = 0; i <= 44; i++){ const a = i / 44 * Math.PI * 2; const r = 0.9 + 0.14 * Math.abs(Math.sin(a * 6 + f * 0.7)) + 0.03 * Math.sin(a * 13 - f); pts.push([cx + Math.cos(a) * 390 * r, cy + Math.sin(a) * 320 * r]); }
+  // things poking out of it: a panel corner, a mitten, a floppy foot, the allen key, flying screws
+  const bits = f % 3;
+  const panel = [[cx - 410, cy - 170 + bits * 20], [cx - 330, cy - 230 + bits * 20], [cx - 260, cy - 150], [cx - 360, cy - 90]]; fillPts(panel, '#d4a974', 1); sk(polyl(...panel, panel[0]), 2.8);
+  tube(quad([cx + 280, cy - 120], [cx + 380, cy - 200 - bits * 18], [cx + 430, cy - 260 - bits * 10], 6), 20, SKIN); mitt([cx + 430, cy - 260 - bits * 10], [cx + 380, cy - 200], f % 2);
+  const dr = [[cx + 300, cy + 40 + bits * 14], [cx + 440, cy + 10], [cx + 450, cy + 60], [cx + 310, cy + 92 + bits * 14]]; fillPts(dr, '#d4a974', 1); sk(polyl(...dr, dr[0]), 2.8); fillPts(circ(cx + 420, cy + 40, 7, 7), '#8a6a3e', 1);
+  const ft = circ(cx - 400 - bits * 10, cy + 160, 46, 18); fillPts(ft, SKIN, 1); sk(ft, 3);
+  tube(seg([cx - 150, cy + 220], [cx - 150 - 30 * Math.cos(f), cy + 300], 3), 18, SKIN);
+  fillPts(pts, '#efe7d2', 1);
+  ctx.save(); ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.clip(); fillPts(circ(cx + 30, cy + 260, 420, 200), '#d9ccae', 1); ctx.restore();
+  sk(pts, 3.6, true);
+  for (let k = 0; k < 7; k++){ const a = hash(k, f) * 6.28, r = 60 + hash(k + 5, f) * 200; const px = cx + Math.cos(a) * r, py = cy + Math.sin(a) * r * 0.75; sk(circ(px, py, 46, 40, Math.PI * 1.05, Math.PI * 1.95, 10), 2.2, false, 0.6); }
+  for (let k = 0; k < 6; k++){ const a = k / 6 * 6.28 + f * 0.4, x0 = cx + Math.cos(a) * 420, y0 = cy + Math.sin(a) * 345; sk(seg([x0, y0], [x0 + Math.cos(a) * 60, y0 + Math.sin(a) * 50], 2), 2.2, false, 0.3); }   // speed lines
+  { ctx.save(); ctx.translate(cx - 180 - bits * 20, cy - 330 - bits * 14); ctx.rotate(-0.5 + f * 0.6); const d = [[-40, -70], [40, -70], [40, 70], [-40, 70]]; fillPts(d, '#d4a974', 1); sk(polyl(...d, d[0]), 2.8); fillPts(circ(28, 0, 6, 6), '#8a6a3e', 1); ctx.restore(); }   // a flying door
+  for (let k = 0; k < 5; k++){ const a = -0.4 - hash(k, f + 3) * 2.4, d = 340 + hash(k, f + 7) * 140; const sx = cx + Math.cos(a) * d, sy = cy + Math.sin(a) * d * 0.9;
+    ctx.save(); ctx.translate(sx, sy); ctx.rotate(a + 1.57); fillPts([[-3, 0], [3, 0], [2, 22], [0, 26], [-2, 22]], '#8d9399', 1); fillPts(circ(0, 0, 7, 3.4), '#9ca3a8', 1); sk(circ(0, 0, 7, 3.4), 1.4, false, 0.2); ctx.restore();
+    sk(seg([sx - Math.cos(a) * 60, sy - Math.sin(a) * 54], [sx - Math.cos(a) * 18, sy - Math.sin(a) * 16], 2), 1.8, false, 0.3); }
+  ctx.save(); ctx.translate(cx + 150, cy - 360 - bits * 12); ctx.rotate(f * 0.9); ctx.strokeStyle = INK; ctx.lineWidth = 14; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(-30, 0); ctx.lineTo(30, 0); ctx.lineTo(30, 26); ctx.stroke(); ctx.strokeStyle = '#7d838a'; ctx.lineWidth = 7; ctx.stroke(); ctx.restore();   // hex key flying
+}
+function fist(h, a = 0){ const [x, y] = h; ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.translate(-x, -y);
+  const f = circ(x + 2, y + 4, 25, 28); fillPts(f, SKIN, 1); sk(f, 3, true);
+  for (let i = 0; i < 3; i++){ const yy = y - 6 + i * 12; sk(quad([x + 4, yy], [x + 22, yy + 3], [x + 26, yy + 8], 4), 1.8, false, 0.4); }
+  tube(quad([x - 14, y - 14], [x - 20, y - 40], [x - 10, y - 56], 6), 17, SKIN); ctx.restore(); }
+function puff(x, y, a, sz = 1){ if (a <= 0 || a >= 1) return; ctx.save(); ctx.globalAlpha = 1 - a;
+  for (let i = 0; i < 8; i++){ const an = i / 8 * Math.PI * 2, r0 = (30 + a * 40) * sz, r1 = (48 + a * 70) * sz; sk(seg([x + Math.cos(an) * r0, y + Math.sin(an) * r0 * 0.6], [x + Math.cos(an) * r1, y + Math.sin(an) * r1 * 0.6], 1), 3); } ctx.restore(); }
+function dust(x, y, a, sz = 1, dir = 1){ if (a <= 0 || a >= 1) return; const k = 1 - ss((a - 0.6) / 0.4);
+  for (const [ox, oy, r0] of [[0, -6, 34], [34, -30, 26], [52, 2, 22], [14, -44, 18]]){ const r = (r0 + 24 * a) * sz * k; if (r < 2) continue; const c = circ(x + dir * (ox + a * 50) * sz, y + oy * sz - a * 30, r, r * 0.82); fillPts(c, '#efe7d2', 1); sk(c, 2.6, true, 0.6); } }
+function note(x, y, s = 1){ fillPts(circ(x, y, 9 * s, 7 * s), INK, 1); sk(seg([x + 8 * s, y - 2], [x + 8 * s, y - 40 * s], 2), 2.4, false, 0.2); sk(quad([x + 8 * s, y - 40 * s], [x + 22 * s, y - 30 * s], [x + 20 * s, y - 16 * s]), 2.2, false, 0.2); }
+
+// ---------- Dougie ----------
+const ARMS0 = [[[-96, -280], [-90, -200]], [[100, -280], [96, -196]]];
+const LEGS0 = [[[-40, -80], [-54, 0]], [[50, -80], [50, 0]]];
+function doug(x, fy, o){
+  ctx.save(); ctx.translate(x, fy); ctx.rotate(o.tilt || 0); ctx.scale(o.sx || (1 - (o.sq || 0) * 0.45), 1 + (o.sq || 0));
+  stick({neck: [0, -390], hip: [6, -150], legs: o.legs || LEGS0, arms: o.arms || ARMS0, open: o.open});
+  head(0, -470, 84, o.face);
+  ctx.restore();
+}
+const L2W = (p, o) => { const c = Math.cos(o.tilt || 0), s = Math.sin(o.tilt || 0), sx = o.sx || (1 - (o.sq || 0) * 0.45), sy = 1 + (o.sq || 0); const x = p[0] * sx, y = p[1] * sy; return [DX + x * c - y * s, FY + x * s + y * c]; };
+function lerp2(a, b, k){ return [lerp(a[0], b[0], k), lerp(a[1], b[1], k)]; }
+const lerpPose = (A, B, k) => A.map((pr, i) => [lerp2(pr[0], B[i][0], k), lerp2(pr[1], B[i][1], k)]);
+
+// ---------- the film ----------
+const bounce = (t, t0, amp, k = 7) => t > t0 ? amp * Math.exp(-(t - t0) * k) * Math.cos((t - t0) * 22) : 0;
+const WIDE = [566, 1150, 1.2];
+const SHOTS = [
+  [0.0, ...WIDE], [2.4, 0, 0, 2.3, 'face'], [3.3, ...WIDE], [5.8, ...WIDE], [8.0, PILE0 - 10, FY - 10, 3.4], [9.1, 0, 0, 2.3, 'face'],
+  [10.1, ...WIDE], [15.2, 735, FY - 120, 2.7]];
+const HOLD = [[[-96, -280], [-90, -200]], [[110, -270], [126, -330]]];      // booklet held up in front
+const TOSS = [[[-96, -280], [-90, -200]], [[150, -390], [70, -560]]];       // flung back over his shoulder
+const PROUD = [[[-150, -250], [-104, -196]], [[160, -310], [190, -400]]];   // hand on hip + thumbs-up
+const DUCK = [[[-110, -410], [-50, -540]], [[110, -410], [50, -540]]];      // arms up over his head
+function render(t0){
+  const frame = Math.round(t0 * FPS); const t = Math.floor(t0 * 12) / 12;   // on twos
+  BOIL = Math.floor(t * 6) % 3; SALT = 0;
+  let cam = SHOTS[0]; for (const s of SHOTS) if (t >= s[0]) cam = s;
+
+  // ---- state ----
+  let arms = HOLD, legs = LEGS0, face = {eyes: 'closed', mouth: 'smile', brow: -0.4, t}, tilt = 0, sq = 0, sx = 0;
+  let showBox = t < 3.3, showWard = t >= 5.8, thumbs = false, bk = null, th = 0, lying = false, pileX = PILE0, pileHidden = false, pileOn = t >= 5.8;
+  // A: booklet held up, then flung over his shoulder (1.0–1.15), flies in an arc and lands in front of the box (1.65)
+  if (t < 3.3){ face = {eyes: 'tired', mouth: 'smile', brow: -0.6, t, look: [-0.8, -0.2]};
+    if (t < 1.0){ const h = L2W(HOLD[1][1], {}); bk = [h[0] + 6, h[1] - 36, -0.15]; }
+    else { const k = ss((t - 1.0) / 0.15); arms = lerpPose(HOLD, TOSS, k); face = {eyes: 'closed', mouth: 'smile', brow: -0.6, t}; tilt = -0.04 * k; sq = bounce(t, 1.0, 0.06);
+      if (t < 1.15){ const h = L2W(arms[1][1], {tilt}); bk = [h[0], h[1] - 30, -0.4]; }
+      else { const u = Math.min(1, (t - 1.15) / 0.5), p0 = L2W(TOSS[1][1], {}), p1 = [470, FLOOR + 60];
+        bk = [lerp(p0[0], p1[0], u), lerp(p0[1], p1[1], u) - Math.sin(u * Math.PI) * 260, u < 1 ? -0.4 - u * 7 : 0.25, u]; }
+      if (t >= 1.8) arms = lerpPose(TOSS, PROUD.map((pr, i) => i ? [[100, -280], [96, -196]] : pr), ss((t - 1.8) / 0.25)); } }
+  // C: build cloud (no Dougie, no box)
+  const inCloud = t >= 3.3 && t < 5.8;
+  // D: the wardrobe stands (a touch wonky); proud thumbs-up
+  if (t >= 5.8 && t < 8.0){ arms = PROUD; thumbs = true; face = {eyes: 'tired', mouth: 'smile', brow: -0.5, t, look: [-0.6, -0.4], sweat: 0.8}; sq = bounce(t, 5.8, 0.1); th = 0.03; }
+  // E/F: the leftover pile; his face drops
+  if (t >= 8.0 && t < 10.1){ arms = PROUD; thumbs = true; th = 0.03; face = {eyes: 'wide', mouth: 'flat', brow: 1, t, look: [0.6, 1], sweat: 1}; if (t >= 9.1){ sq = bounce(t, 9.1, 0.08); thumbs = false; arms = lerpPose(PROUD, ARMS0, ss((t - 9.1) / 0.25)); face.mouth = 'wobble'; } }
+  // G: sweeps it under the rug with his foot, whistling, eyes closed... the wardrobe creaks and starts to lean
+  if (t >= 10.1 && t < 11.6){ arms = [[[-140, -260], [-110, -330]], [[140, -260], [110, -330]]];   // hands behind his back-ish: innocent
+    arms = [[[-104, -270], [-60, -220]], [[104, -270], [60, -220]]];
+    const k = ss((t - 10.15) / 0.5); legs = [LEGS0[0], [lerp2(LEGS0[1][0], [130, -60], k), lerp2(LEGS0[1][1], [PILE0 - DX - 30 - (PILE0 - PILE1) * ss((t - 10.5) / 0.4), -6], k)]];
+    pileX = lerp(PILE0, PILE1, ss((t - 10.5) / 0.4)); pileHidden = t >= 10.85;
+    if (t >= 10.95) legs = [LEGS0[0], [lerp2([130, -60], LEGS0[1][0], ss((t - 10.95) / 0.2)), lerp2([PILE1 - DX - 30, -6], LEGS0[1][1], ss((t - 10.95) / 0.2))]];
+    face = {eyes: 'closed', mouth: 'pucker', brow: -0.2, t};
+    th = 0.03 + 0.09 * ss((t - 10.7) / 0.9) + 0.012 * Math.sin(t * 30) * ss((t - 10.7) / 0.3);
+    if (t >= 11.1){ face = {eyes: 'wide', mouth: 'o', brow: 1, t, look: [-1, -0.8], sweat: 1}; sq = bounce(t, 11.1, 0.1); } }
+  // H: it falls clockwise onto him; he squashes under its edge
+  if (t >= 11.6 && t < 12.1){ const u = (t - 11.6) / 0.5; th = 0.12 + (Math.PI / 2 - 0.12) * u * u; arms = DUCK; face = {eyes: 'wide', mouth: 'o', brow: 1, t, look: [-1, -1], sweat: 1};
+    pileHidden = true; pileX = PILE1;
+    const h = (DX - 75 - PV[0]) / Math.tan(th) + 4; const sy = Math.max(0.05, Math.min(1, h / 600)); sq = sy - 1; sx = 1 + (1 - sy) * 0.4; if (sy < 0.8) face = {eyes: 'spiral', mouth: 'o', brow: 1, t}; }
+  if (t >= 12.1){ lying = true; th = Math.PI / 2 - bounce(t, 12.1, 0.05, 9); pileHidden = true; pileX = PILE1; }
+
+  // ---- camera ----
+  const o = {tilt, sq, sx: sx || undefined};
+  let cx = cam[1], cy = cam[2]; if (cam[4] === 'face'){ const hd = L2W([0, -470], o); cx = hd[0]; cy = hd[1] + 10; }
+  const shake = Math.max(win(t, 3.3, 5.8, 0.05) * 0.35, win(t, 12.1, 12.5, 0.03));
+  ctx.setTransform(2, 0, 0, 2, 0, 0);
+  ctx.translate(W / 2 + (hash(frame, 1) - 0.5) * 30 * shake, H / 2 + (hash(frame, 2) - 0.5) * 30 * shake);
+  ctx.scale(cam[3], cam[3]); ctx.translate(-cx, -cy);
+
+  room(t);
+  if (pileOn && pileHidden) pile(pileX, FY + 22);
+  rug(pileHidden);
+  if (pileOn && !pileHidden) pile(pileX, FY + 22, 1.3);
+  if (showBox) box();
+  if (bk && bk[3] === 1){ fillPts(circ(bk[0] + 4, bk[1] + 14, 40, 8), '#8a7a5c', 0.35); booklet(bk[0], bk[1], 1.3, 1, 1); }
+  if (bk && bk[3] === 1 && t < 2.0) puff(bk[0], bk[1] + 10, (t - 1.65) / 0.35, 0.7);
+  if (inCloud) cloud(t);
+  else if (!lying){
+    doug(DX, FY, {arms, legs, face, tilt, sq, sx: sx || undefined});
+    if (thumbs) fist(L2W(PROUD[1][1], o));
+    if (showWard) wardrobe(th);
+  } else {
+    // his floppy feet stick out of the far end, soles to us, twitching (drawn first: the wardrobe's end covers the ankles)
+    for (const [y, s] of [[FY - 70, -1], [FY - 24, 1]]){ ctx.save(); ctx.translate(PV[0] + WH + 8, y); ctx.rotate(s * 0.12 + 0.06 * Math.sin(t * 9 + s)); const f = circ(26, 0, 30, 19); fillPts(f, SKIN, 1); sk(f, 3); fillPts(circ(30, 2, 14, 9), SKIN_D, 0.5); ctx.restore(); }
+    wardrobe(th);
+    // ...and one arm from under the front edge: forearm flat on the floor, then up at the elbow into a shaky thumbs-up
+    const up = ss((t - 13.5) / 0.6);
+    if (up > 0){ const ex = DX + 70 + 40 * up, ey = FY + 26, hx = ex + 14, hy = lerp(FY + 30, FY - 96, up) + Math.sin(t * 26) * 3 * up;
+      fillPts(circ(DX + 40, FY + 6, 50, 7), '#6e4a36', 0.35);
+      tube([[DX + 30, FY + 2], [ex - 20, ey - 4], [ex, ey]], 24, SKIN); tube(quad([ex, ey], [ex + 10, lerp(ey, ey - 40, up)], [hx, hy + 24], 6), 24, SKIN); fist([hx, hy], Math.sin(t * 26) * 0.05);
+      sk(seg([DX - 10, FY], [DX + 70, FY], 4), 3.4); }
+    dust(PV[0] - 30, FY + 4, (t - 12.1) / 0.9, 1.1, -1); dust(PV[0] + WH + 30, FY + 4, (t - 12.15) / 0.9, 1.1, 1); puff(DX + 40, FY - 140, (t - 12.1) / 0.5, 2.2);
+  }
+  if (bk && bk[3] !== 1) booklet(bk[0], bk[1], bk[2], 1);
+  if (bk && bk[3] !== undefined && bk[3] < 1){ ctx.save(); ctx.globalAlpha = 0.5; for (const k of [0.08, 0.16]){ const u = Math.max(0, bk[3] - k), p0 = L2W(TOSS[1][1], {}), p1 = [470, FLOOR + 60]; const x = lerp(p0[0], p1[0], u), y = lerp(p0[1], p1[1], u) - Math.sin(u * Math.PI) * 260; sk(seg([x + 18, y - 10], [x - 18, y + 10], 2), 2, false, 0.3); } ctx.restore(); }
+  // whistle notes while he sweeps; creak lines at the wardrobe's top corner as it leans
+  if (t >= 10.2 && t < 11.1){ const hd = L2W([30, -420], o); note(hd[0] + 70 + (t - 10.2) * 40, hd[1] - 20 - (t - 10.2) * 60, 1); if (t > 10.6) note(hd[0] + 120, hd[1] - 70 - (t - 10.6) * 60, 0.8); }
+  if (t >= 10.9 && t < 11.6){ ctx.save(); ctx.translate(PV[0], PV[1]); ctx.rotate(th); for (const k of [0, 1, 2]) sk(seg([-WW - 30 - k * 10, -WH - 10 + k * 22], [-WW - 52 - k * 14, -WH - 20 + k * 26], 2), 2.4, false, 0.3); ctx.restore(); }
+  // CRASH! (inside the frame, above the wreck)
+  if (t >= 12.1 && t < 13.2){ ctx.save(); ctx.globalAlpha = win(t, 12.1, 13.1, 0.05); ctx.translate(700, FY - 430); ctx.rotate(-0.08); const s = 1 + 0.25 * Math.exp(-(t - 12.1) * 10);
+    ctx.scale(s, s); ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.font = '130px Hand'; ctx.strokeStyle = INK; ctx.lineWidth = 14; ctx.strokeText('CRASH!', 0, 0); ctx.fillStyle = '#ffd36b'; ctx.fillText('CRASH!', 0, 0); ctx.restore(); }
+
+  ctx.setTransform(2, 0, 0, 2, 0, 0);
+  ctx.save(); ctx.globalAlpha = 0.06; for (let i = 0; i < 400; i++){ ctx.fillStyle = i % 2 ? '#000' : '#fff'; ctx.fillRect(hash(i, 3) * W, hash(i, 5) * H, 2, 2); } ctx.restore();
+  // caption: a funny comment + emoji, two lines, visible from frame 0
+  ctx.save(); ctx.textAlign = 'center'; ctx.lineJoin = 'round';
+  const CAP = ['bro threw the', 'instructions away \u{1F62D}'];
+  CAP.forEach((ln, i) => { const y = 200 + i * 86; ctx.font = "76px Hand, 'Noto Color Emoji'";
+    ctx.strokeStyle = '#1d1b1a'; ctx.lineWidth = 10; ctx.strokeText(ln, W / 2, y); ctx.fillStyle = '#fffdf4'; ctx.fillText(ln, W / 2, y); });
+  ctx.restore();
+  const f = ss((t0 - (DUR - 0.8)) / 0.8);
+  if (f > 0){ ctx.fillStyle = `rgba(0,0,0,${f})`; ctx.fillRect(0, 0, W, H); }
+}
+window.R = t => { render(t); return 1; };
+document.fonts.load('40px Hand').then(() => { window.READY = 1; R(0); });
+</script></body></html>
