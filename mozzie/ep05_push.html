@@ -1,0 +1,276 @@
+<!doctype html><html><head><style>@font-face{font-family:Hand;src:url(PatrickHand.ttf)}body{margin:0;background:#000}</style></head>
+<body><canvas id=c width=2160 height=3840></canvas>
+<script>const W = 1080, H = 1920, FPS = 24, DUR = 17.0;</script>
+<script src="helpers2.js"></script><script>
+// I Am Dougie ep5 "PUSH": the café door has a big PUSH sign (and, unhelpfully, a pull handle). Dougie pulls. And pulls.
+// Foot on the frame, both hands, red in the face. Close-up of the sign: PUSH. Realisation. He backs up for a run-up,
+// charges shoulder-first — the door was never locked: it swings open like paper, he flies straight through, CRASH (the cake
+// stand). The door swings shut behind him. Inside, cake on his head, he wants out... and pushes the door that says PULL.
+const FY = 1560;                              // pavement/floor line where he stands
+const DOOR = {x0: 370, x1: 690, y0: 820, y1: 1500};   // door opening (exterior view, hinge on the left)
+const HANDLE = [654, 1240];                   // centre of the vertical pull bar on the free edge
+const IDOOR = {x0: 400, x1: 720, y0: 820, y1: 1500};  // interior view: hinge on the right, bar on the left edge
+const IHANDLE = [436, 1240];
+
+// ---------- exterior: the café front ----------
+function street(t){
+  ctx.fillStyle = '#ece6cf'; ctx.fillRect(-400, -400, W + 800, H + 800);
+  // brick wall
+  fillPts([[-400, -400], [1480, -400], [1480, 1500], [-400, 1500]], '#c08466', 1);
+  ctx.save(); ctx.globalAlpha = 0.28; for (let r = 0; r < 34; r++){ const y = 200 + r * 38; sk(seg([-400, y], [1480, y], 10), 1.3, false, 0.6); for (let k = 0; k < 18; k++){ const x = -380 + k * 110 + (r % 2) * 55; sk(seg([x, y - 38], [x, y], 1), 1.2, false, 0.3); } } ctx.restore();
+  // fascia board with the café's name
+  const fa = [[-400, 700], [1480, 700], [1480, 782], [-400, 782]]; fillPts(fa, '#3f6b55', 1); sk(seg([-400, 700], [1480, 700], 12), 3); sk(seg([-400, 782], [1480, 782], 12), 3);
+  ctx.save(); ctx.textAlign = 'center'; ctx.font = '70px Hand'; ctx.fillStyle = '#f3e6c4'; ctx.fillText('CAKE & CO.', 530, 764); ctx.restore();
+  // pavement + kerb
+  fillPts([[-400, 1500], [1480, 1500], [1480, 2400], [-400, 2400]], '#cfc6b0', 1);
+  sk(seg([-400, 1500], [1480, 1500], 14), 3.2);
+  for (let i = -6; i <= 8; i++) sk(seg([540 + i * 150, 1500], [540 + i * 300, 2300], 4), 1.4, false, 0.8);
+  sk(seg([-400, 1800], [1480, 1800], 14), 2.4); fillPts([[-400, 1800], [1480, 1800], [1480, 2400], [-400, 2400]], '#8f8b84', 1);
+  // shop window (left) with an OPEN sign and the cake stand inside
+  const wn = [[176, 880], [330, 880], [330, 1330], [176, 1330]];
+  cafeInside(176, 880, 154, 450, 0.85);
+  fillPts(wn, '#cfe3e6', 0.28); sk(polyl(...wn, wn[0]), 3.6);
+  fillPts([[166, 1330], [340, 1330], [346, 1356], [160, 1356]], '#3f6b55', 1); sk(polyl([166, 1330], [340, 1330], [346, 1356], [160, 1356], [166, 1330]), 2.6);
+  ctx.save(); ctx.translate(253, 960); ctx.rotate(-0.04); fillPts([[-56, -26], [56, -26], [56, 26], [-56, 26]], '#fbf3dc', 1); sk(polyl([-56, -26], [56, -26], [56, 26], [-56, 26], [-56, -26]), 2.4, false, 0.5);
+  ctx.textAlign = 'center'; ctx.font = '44px Hand'; ctx.fillStyle = '#c9473b'; ctx.fillText('OPEN', 0, 15); ctx.restore();
+  sk(seg([223, 934], [253, 900], 2), 1.6, false, 0.2); sk(seg([283, 934], [253, 900], 2), 1.6, false, 0.2);
+  // a flower tub by the window
+  const tb = [[40, 1500], [150, 1500], [160, 1410], [30, 1410]]; fillPts(tb, '#8a5a3c', 1); sk(polyl(...tb, tb[0]), 3);
+  for (let i = 0; i < 7; i++){ const x = 48 + i * 15; sk(quad([x, 1410], [x - 8 + hash(i, 2) * 16, 1370], [x - 4 + hash(i, 5) * 8, 1340]), 2.4, false, 0.4); fillPts(circ(x - 4 + hash(i, 5) * 8, 1338, 9, 9), i % 2 ? '#e8a23c' : '#d9604f', 1); }
+}
+// what you see of the café through glass: warm back wall, counter, pendant lamp, a cake stand with a big cake
+function cafeInside(x, y, w, h, a){ ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); ctx.globalAlpha = a;
+  fillPts([[x, y], [x + w, y], [x + w, y + h], [x, y + h]], '#f2d9a8', 1);
+  fillPts([[x, y + h * 0.72], [x + w, y + h * 0.72], [x + w, y + h], [x, y + h]], '#a8714b', 1);
+  fillPts(circ(x + w * 0.5, y + 40, 60, 40), '#fff1c4', 0.5);
+  sk(seg([x + w * 0.5, y], [x + w * 0.5, y + 30], 2), 2); fillPts(circ(x + w * 0.5, y + 40, 22, 12, Math.PI, Math.PI * 2.04), '#3f6b55', 1);
+  ctx.restore(); }
+function cakeStand(cx, base, s = 1, tilt = 0){ ctx.save(); ctx.translate(cx, base); ctx.rotate(tilt); ctx.scale(s, s);
+  sk(seg([0, 0], [0, -60], 2), 4); fillPts(circ(0, 0, 34, 7), '#e6e1d6', 1); sk(circ(0, 0, 34, 7), 2.4);
+  fillPts(circ(0, -60, 60, 11), '#e6e1d6', 1); sk(circ(0, -60, 60, 11), 2.4);
+  const ck = [[-44, -64], [44, -64], [44, -124], [-44, -124]]; fillPts(ck, '#c07a52', 1); fillPts([[-44, -112], [44, -112], [44, -124], [-44, -124]], '#fff4e4', 1);
+  for (const dx of [-30, -6, 20]) fillPts(circ(dx, -110, 6, 10), '#fff4e4', 1); sk(polyl(...ck, ck[0]), 2.6); fillPts(circ(4, -134, 9, 9), '#d23a3a', 1); sk(circ(4, -134, 9, 9), 2);
+  ctx.restore(); }
+// the door (exterior): open angle th (0 = shut) swings INTO the café about the left hinge; jig = rattle offset
+function doorOut(th, jig, sign = 'PUSH'){
+  const {x0, x1, y0, y1} = DOOR;
+  fillPts([[x0 - 22, y0 - 22], [x1 + 22, y0 - 22], [x1 + 22, y1], [x0 - 22, y1]], '#3f6b55', 1);     // frame
+  // the doorway itself: café interior, a cake stand on the far counter
+  cafeInside(x0, y0, x1 - x0, y1 - y0, 1); cakeStandLive();
+  // the door leaf: hinge on the left, free edge travels left + shrinks into the room as it opens
+  const c = Math.cos(th), sn = Math.sin(th), xf = x0 + (x1 - x0) * c + jig, d = 46 * sn;
+  const leaf = [[x0, y0], [xf, y0 + d], [xf, y1 - d * 0.6], [x0, y1]];
+  if (c > 0.03){
+    fillPts(leaf, '#3f6b55', 1);
+    const g = (u, v) => [lerp(x0 + 16, xf - 16 * c, u), lerp(lerp(y0 + 16, y0 + d + 16, u), lerp(y1 - 70, y1 - d * 0.6 - 70, u), v)];
+    const gl = [g(0, 0), g(1, 0), g(1, 1), g(0, 1)];
+    ctx.save(); ctx.beginPath(); gl.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.clip();
+    fillPts(gl, '#f2d9a8', 0.7); cafeInside(x0, y0, x1 - x0, y1 - y0, 0.55); fillPts(gl, '#d8eaee', 0.32);
+    glint(g(0.22, 0.05), g(0.08, 0.3)); glint(g(0.42, 0.05), g(0.3, 0.26));     // soft white glass glints
+    ctx.restore(); sk(polyl(...gl, gl[0]), 2.4);
+    // the sign stuck on the glass + the pull bar on the free edge (squashed with the leaf as it turns)
+    ctx.save(); const sc = [g(0.5, 0.48), g(0.5, 0.48)][0]; ctx.translate(sc[0], sc[1]); ctx.scale(Math.max(0.05, c), 1);
+    fillPts([[-84, -36], [84, -36], [84, 36], [-84, 36]], '#fbf8ee', 1); sk(polyl([-84, -36], [84, -36], [84, 36], [-84, 36], [-84, -36]), 2.8, false, 0.5);
+    ctx.textAlign = 'center'; ctx.font = '64px Hand'; ctx.fillStyle = INK; ctx.fillText(sign, 0, 22); ctx.restore();
+    const hx = lerp(x0, HANDLE[0], c) + jig, hy0 = lerp(1150, 1150 + d, (HANDLE[0] - x0) / (x1 - x0)), hy1 = hy0 + 180 - d * 0.2;
+    ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = INK; ctx.lineWidth = 22; ctx.beginPath(); ctx.moveTo(hx, hy0); ctx.lineTo(hx, hy1); ctx.stroke(); ctx.strokeStyle = '#d6a945'; ctx.lineWidth = 12; ctx.stroke(); ctx.restore();
+    for (const y of [hy0 + 8, hy1 - 8]) sk(seg([hx - 18 * c, y], [hx + 2, y], 1), 4, false, 0.2);
+    sk(polyl(...leaf, leaf[0]), 3.4);
+  }
+  sk(polyl([x0 - 22, y1], [x0 - 22, y0 - 22], [x1 + 22, y0 - 22], [x1 + 22, y1]), 3.6); sk(polyl([x0, y1], [x0, y0], [x1, y0], [x1, y1]), 2.4);
+  fillPts([[x0 - 30, y1], [x1 + 30, y1], [x1 + 38, y1 + 20], [x0 - 38, y1 + 20]], '#9a958c', 1); sk(polyl([x0 - 30, y1], [x1 + 30, y1], [x1 + 38, y1 + 20], [x0 - 38, y1 + 20]), 2.4);   // step
+}
+function glint(a, b){ ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineCap = 'round'; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); ctx.restore(); }
+let STAND = {tilt: 0, x: 600, gone: false};
+function cakeStandLive(){ if (!STAND.gone) cakeStand(STAND.x, 1312, 0.7, STAND.tilt); }
+
+// ---------- interior: same door from inside (sign reads PULL, bar on the left edge, hinge on the right) ----------
+function inside(t){
+  ctx.fillStyle = '#f2dcae'; ctx.fillRect(-400, -400, W + 800, H + 800);
+  ctx.save(); ctx.globalAlpha = 0.18; for (let i = 0; i < 26; i++){ const x = -300 + i * 64; sk(seg([x, 500], [x, 1500], 8), 1.4, false, 0.8); } ctx.restore();   // wallpaper stripes
+  // checker floor
+  fillPts([[-400, 1500], [1480, 1500], [1480, 2400], [-400, 2400]], '#e9e0cc', 1);
+  for (let r = 0; r < 8; r++) for (let k = -10; k < 14; k++){ if ((r + k) % 2) continue; const y0 = 1500 + r * r * 14 + r * 40, y1 = 1500 + (r + 1) * (r + 1) * 14 + (r + 1) * 40, s0 = 1 + r * 0.35, s1 = 1 + (r + 1) * 0.35;
+    fillPts([[540 + (k * 90 - 540) * s0 / 1, y0], [540 + ((k + 1) * 90 - 540) * s0, y0], [540 + ((k + 1) * 90 - 540) * s1, y1], [540 + (k * 90 - 540) * s1, y1]], '#7a8a7e', 0.55); }
+  sk(seg([-400, 1500], [1480, 1500], 14), 3);
+  // skirting
+  fillPts([[-400, 1474], [1480, 1474], [1480, 1500], [-400, 1500]], '#c99f6e', 1); sk(seg([-400, 1474], [1480, 1474], 14), 2.2);
+  // a framed cupcake picture + a menu board
+  const pf = [[110, 860], [290, 860], [290, 1040], [110, 1040]]; fillPts(pf, '#fbf3dc', 1); sk(polyl(...pf, pf[0]), 3.4);
+  fillPts([[160, 990], [240, 990], [228, 940], [172, 940]], '#c07a52', 1); fillPts(circ(200, 930, 40, 26), '#f4c6d0', 1); fillPts(circ(200, 900, 9, 9), '#d23a3a', 1); sk(circ(200, 930, 40, 26), 2.2);
+  const mb = [[768, 840], [900, 840], [900, 1060], [768, 1060]]; fillPts(mb, '#2c3330', 1); sk(polyl(...mb, mb[0]), 3.4);
+  ctx.save(); ctx.font = '36px Hand'; ctx.fillStyle = '#efe8d8'; ctx.textAlign = 'left'; ['MENU', 'tea 2', 'cake 4', 'sorry 0'].forEach((s, i) => ctx.fillText(s, 786, 886 + i * 50)); ctx.restore();
+}
+function doorIn(jig){
+  const {x0, x1, y0, y1} = IDOOR;
+  fillPts([[x0 - 22, y0 - 22], [x1 + 22, y0 - 22], [x1 + 22, y1], [x0 - 22, y1]], '#f7f1e2', 1);
+  const leaf = [[x0 + jig, y0], [x1, y0], [x1, y1], [x0 + jig, y1]]; fillPts(leaf, '#3f6b55', 1);
+  // the street outside through the glass: pale daylight, the kerb, a lamp post
+  const gl = [[x0 + 16 + jig, y0 + 16], [x1 - 16, y0 + 16], [x1 - 16, y1 - 70], [x0 + 16 + jig, y1 - 70]];
+  ctx.save(); ctx.beginPath(); gl.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.clip();
+  fillPts(gl, '#cfe3e6', 1); fillPts([[x0, 960], [x1, 960], [x1, 1200], [x0, 1200]], '#b98a70', 1);
+  for (const wx of [x0 + 40, x0 + 190]){ const w = [[wx, 1010], [wx + 90, 1010], [wx + 90, 1130], [wx, 1130]]; fillPts(w, '#e9e2c8', 1); sk(polyl(...w, w[0]), 2, false, 0.4); }
+  fillPts([[x0, 1200], [x1, 1200], [x1, 1260], [x0, 1260]], '#8f8b84', 1); fillPts([[x0, 1260], [x1, 1260], [x1, y1], [x0, y1]], '#cfc6b0', 1); sk(seg([x0, 1260], [x1, 1260], 6), 2, false, 0.5); sk(seg([x0, 1200], [x1, 1200], 6), 1.6, false, 0.5);
+  glint([x0 + 80, y0 + 40], [x0 + 40, y0 + 220]); glint([x0 + 170, y0 + 40], [x0 + 140, y0 + 170]);
+  ctx.restore(); sk(polyl(...gl, gl[0]), 2.4);
+  ctx.save(); ctx.translate(560 + jig * 0.6, 1166); fillPts([[-84, -36], [84, -36], [84, 36], [-84, 36]], '#fbf8ee', 1); sk(polyl([-84, -36], [84, -36], [84, 36], [-84, 36], [-84, -36]), 2.8, false, 0.5);
+  ctx.textAlign = 'center'; ctx.font = '64px Hand'; ctx.fillStyle = INK; ctx.fillText('PULL', 0, 22); ctx.restore();
+  const hx = IHANDLE[0] + jig; ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = INK; ctx.lineWidth = 22; ctx.beginPath(); ctx.moveTo(hx, 1150); ctx.lineTo(hx, 1330); ctx.stroke(); ctx.strokeStyle = '#d6a945'; ctx.lineWidth = 12; ctx.stroke(); ctx.restore();
+  for (const y of [1158, 1322]) sk(seg([hx, y], [hx + 18, y], 1), 4, false, 0.2);
+  sk(polyl(...leaf, leaf[0]), 3.4);
+  sk(polyl([x0 - 22, y1], [x0 - 22, y0 - 22], [x1 + 22, y0 - 22], [x1 + 22, y1]), 3.6);
+}
+// the wreck on the café floor: the toppled cake stand, a broken plate, a tipped chair, crumbs
+function wreck(){
+  ctx.save(); ctx.translate(960, 1530); ctx.rotate(1.45); cakeStand(0, 0, 0.9, 0); ctx.restore();
+  for (const [x, y, a] of [[860, 1560, 0.3], [905, 1585, -0.6]]){ ctx.save(); ctx.translate(x, y); ctx.rotate(a); const p = [[-30, 0], [0, -10], [26, 4], [-4, 10]]; fillPts(p, '#e6e1d6', 1); sk(polyl(...p, p[0]), 2.2); ctx.restore(); }
+  for (let i = 0; i < 10; i++) fillPts(circ(820 + hash(i, 31) * 200, 1575 + hash(i, 33) * 40, 5, 4), '#c07a52', 1);
+}
+
+// ---------- Dougie (positioned anywhere, with a depth scale) ----------
+const ARMS0 = [[[-96, -280], [-90, -200]], [[100, -280], [96, -196]]];
+const LEGS0 = [[[-40, -80], [-54, 0]], [[50, -80], [50, 0]]];
+function doug(x, fy, o){
+  ctx.save(); ctx.translate(x, fy); ctx.scale(o.s || 1, o.s || 1); ctx.rotate(o.tilt || 0); ctx.scale(o.sx || (1 - (o.sq || 0) * 0.45), 1 + (o.sq || 0));
+  stick({neck: [0, -390], hip: [6, -150], legs: o.legs || LEGS0, arms: o.arms || ARMS0, open: o.open});
+  head(0, -470, 84, o.face); if (o.cake) cakeHat(o.t);
+  ctx.restore();
+}
+// local (rig) → world and back, for a figure at (x, fy) with tilt/squash
+function L2W(p, x, fy, o){ const c = Math.cos(o.tilt || 0), s = Math.sin(o.tilt || 0), sx = o.sx || (1 - (o.sq || 0) * 0.45), sy = 1 + (o.sq || 0); const a = p[0] * sx, b = p[1] * sy; return [x + (a * c - b * s) * (o.s || 1), fy + (a * s + b * c) * (o.s || 1)]; }
+function W2L(q, x, fy, o){ const c = Math.cos(o.tilt || 0), s = Math.sin(o.tilt || 0), sx = o.sx || (1 - (o.sq || 0) * 0.45), sy = 1 + (o.sq || 0); const a = (q[0] - x) / (o.s || 1), b = (q[1] - fy) / (o.s || 1); return [(a * c + b * s) / sx, (-a * s + b * c) / sy]; }
+function lerp2(a, b, k){ return [lerp(a[0], b[0], k), lerp(a[1], b[1], k)]; }
+// an arm whose mitt sits ON a world point (shoulder at local (side*44, -350)): elbow bends down + outward
+function armTo(side, wp, x, fy, o, drop = 30){ const h = W2L(wp, x, fy, o), s = [side * 44, -350]; const m = lerp2(s, h, 0.5); return [[m[0] + side * 12, m[1] + drop], h]; }
+// a slab of cake sitting on his head: sponge + cream on top, cream dripping down over the forehead, a cherry
+function cakeHat(t){ const y = -470 - 84 * 0.9;
+  // a wedge of sponge sitting crooked on his head, a cream layer in the middle, cream on top, a cherry; two short cream drips
+  ctx.save(); ctx.translate(0, y); ctx.rotate(-0.12);
+  const sp = [[-54, 8], [50, 2], [48, -50], [-50, -42]]; fillPts(sp, '#c07a52', 1);
+  fillPts([[-52, -14], [49, -20], [49, -28], [-52, -22]], '#fff6ea', 1);
+  const cr = quad([-58, -40], [0, -60], [56, -48], 10).concat(quad([56, -48], [10, -82], [-58, -40], 10)); fillPts(cr, '#fff6ea', 1); sk(cr, 2.4, true, 0.5);
+  sk(polyl(...sp, sp[0]), 2.8);
+  fillPts(circ(8, -78, 13, 13), '#d23a3a', 1); sk(circ(8, -78, 13, 13), 2.4); fillPts(circ(4, -82, 4, 3), '#ffffff', 0.7); sk(quad([10, -90], [18, -108], [30, -112]), 2.2, false, 0.3);
+  ctx.restore();
+  fillPts(circ(-50, -470 + 30, 14, 9), '#fff6ea', 0.95); }   // a smear of cream on his cheek
+function rattle(x0, y0, y1, side, a){ if (a <= 0) return; for (let k = 0; k < 3; k++){ const y = lerp(y0, y1, 0.25 + k * 0.25), x = x0 + side * (18 + 8 * hash(k, 7)); sk(quad([x, y - 26], [x + side * 14, y], [x, y + 26], 6), 2.6 * a, false, 0.6); } }
+function speed(x, y, n, len, a = 1){ ctx.save(); ctx.globalAlpha = a; for (let k = 0; k < n; k++){ const yy = y + (k - n / 2) * 46 + hash(k, 3) * 14; sk(seg([x + 20 + hash(k, 9) * 40, yy], [x + 20 + len, yy], 3), 2.6, false, 0.4); } ctx.restore(); }
+function word(txt, x, y, s, a, rot = -0.08, col = '#ffd36b'){ if (a <= 0) return; ctx.save(); ctx.globalAlpha = a; ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s); ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.font = '120px Hand'; ctx.strokeStyle = INK; ctx.lineWidth = 14; ctx.strokeText(txt, 0, 0); ctx.fillStyle = col; ctx.fillText(txt, 0, 0); ctx.restore(); }
+
+// ---------- the film ----------
+const bounce = (t, t0, amp, k = 7) => t > t0 ? amp * Math.exp(-(t - t0) * k) * Math.cos((t - t0) * 22) : 0;
+const WIDE = [600, 1180, 1.35];
+const SHOTS = [[0.0, ...WIDE], [2.4, 0, 0, 2.3, 'face'], [3.3, ...WIDE], [5.4, 548, 1200, 3.2], [6.3, 0, 0, 2.3, 'face'], [7.3, ...WIDE],
+  [10.8, 520, 1180, 1.35, 'in'], [12.6, 560, 1200, 3.2, 'in'], [13.6, 0, 0, 2.3, 'face', 'in'], [15.0, 520, 1180, 1.35, 'in']];
+function render(t0){
+  const frame = Math.round(t0 * FPS); const t = Math.floor(t0 * 12) / 12;   // on twos
+  BOIL = Math.floor(t * 6) % 3; SALT = 0;
+  let cam = SHOTS[0]; for (const s of SHOTS) if (t >= s[0]) cam = s;
+  const IN = cam.includes('in');
+
+  // ---- state ----
+  let x = 790, fy = FY, o = {tilt: 0, sq: 0, s: 1}, arms = ARMS0, legs = LEGS0, th = 0, jig = 0, rat = 0, clipDoor = false, hide = false, crash = 0;
+  let face = {eyes: 'tired', mouth: 'flat', brow: 0.4, t, look: [-1, 0.2]};
+  STAND = {tilt: 0, x: 600, gone: false};
+  if (!IN){
+    if (t < 3.3){   // A/B: reaches for the bar, then pulls (leaning back), the door only rattles
+      const k = 1; const yank = t > 0.5 ? Math.sin(t * 18) : 0;
+      o.tilt = (0.1 + 0.035 * yank) * ss((t - 0.4) / 0.3); jig = t > 0.5 ? 3 * yank : 0; rat = t > 0.5 ? 1 : 0;
+      const [e, h] = armTo(-1, [HANDLE[0] + 10, HANDLE[1] + 10], x, fy, o, 26); arms = [[lerp2(ARMS0[0][0], e, k), lerp2(ARMS0[0][1], h, k)], [[110, -300], [150, -250]]];
+      face = t < 0.5 ? {eyes: 'tired', mouth: 'smile', brow: -0.4, t, look: [-1, 0.3]} : {eyes: 'squint', mouth: 'grit', brow: 0.8, t, look: [-1, 0], sweat: 0.6, red: 0.25 * ss((t - 0.6) / 1.5), redA: 0.5};
+      if (t >= 2.4){ face = {eyes: 'closed', mouth: 'grit', brow: 1, t, sweat: 1, red: 0.6, redA: 0.8}; }
+    } else if (t < 5.4){   // C: foot up on the door frame, both hands on the bar, leaning right back — it still only rattles
+      const yank = Math.sin(t * 22); o.tilt = 0.24 + 0.04 * yank; o.sq = 0.04; jig = 5 * yank; rat = 1.4;
+      arms = [armTo(-1, [HANDLE[0] + 10, HANDLE[1] - 40], x, fy, o, 20), armTo(1, [HANDLE[0] + 14, HANDLE[1] + 50], x, fy, o, 60)];
+            const foot = W2L([DOOR.x1 + 46, 1390], x, fy, o); legs = [[lerp2([-20, -150], foot, 0.45).map((v, i) => v - (i ? 30 : 0)), [foot[0] - 20, foot[1]]], LEGS0[1]];
+      face = {eyes: 'closed', mouth: 'grit', brow: 1, t, sweat: 1, red: 0.95, redA: 0.9};
+    } else if (t < 6.3){   // D: close on the sign (his mitt still on the bar)
+      const [e, h] = armTo(-1, [HANDLE[0] + 10, HANDLE[1] + 10], x, fy, o, 26); arms = [[e, h], ARMS0[1]];
+      face = {eyes: 'wide', mouth: 'o', brow: 1, t, look: [-1, -0.4], sweat: 1, red: 0.4, redA: 0.6};
+    } else if (t < 7.3){   // E: realisation
+      const [e, h] = armTo(-1, [HANDLE[0] + 10, HANDLE[1] + 10], x, fy, o, 26); arms = [[e, h], ARMS0[1]];
+      face = {eyes: 'wide', mouth: 'o', brow: 1, t, look: [-1, -0.6], sweat: 1}; o.sq = bounce(t, 6.3, 0.08);
+      if (t >= 7.1) face = {eyes: 'squint', mouth: 'smile', brow: -1, t, look: [-0.8, 0]};   // "...oh. I got this."
+    } else {
+      // F: backs up (7.3–8.0), crouches (8.0–8.4), charges shoulder-first (8.4–8.75): the door flies open, he goes straight through
+      const back = ss((t - 7.3) / 0.6); x = lerp(790, 960, back);
+      face = {eyes: 'squint', mouth: 'smile', brow: -1, t, look: [-1, 0]};
+      arms = [[[-110, -250], [-70, -300]], [[110, -250], [70, -300]]];   // fists up, ready
+      if (t >= 8.0 && t < 8.4){ o.sq = -0.1 * ss((t - 8.0) / 0.2); o.tilt = -0.12; }
+      if (t >= 8.4){ const u = Math.min(1, (t - 8.4) / 0.35); x = lerp(960, 760, u); o.tilt = -0.38; o.sq = 0.05;
+        arms = [[[-60, -330], [-20, -260]], [[120, -250], [190, -180]]]; legs = [[[-90, -90], [-150, -10]], [[70, -60], [150, -20]]];
+        face = {eyes: 'squint', mouth: 'grit', brow: -1, t, look: [-1, 0]}; }
+      if (t >= 8.75){ const v = Math.min(1, (t - 8.75) / 0.4); th = Math.min(1.35, (t - 8.75) / 0.12 * 1.35);
+        x = lerp(760, 500, v); fy = lerp(FY, 1460, v); o.s = lerp(1, 0.72, v); clipDoor = true; face = {eyes: 'wide', mouth: 'o', brow: 1, t, look: [-1, 0]};
+        arms = [[[-110, -410], [-150, -520]], [[110, -410], [150, -520]]]; o.tilt = -0.38 - 0.35 * v;   // tripping over the threshold, flailing
+        if (t >= 9.15) hide = true; }
+      if (t >= 9.15){ STAND.tilt = Math.min(1.5, (t - 9.15) / 0.2 * 1.5); STAND.x = 600 + 30 * ss((t - 9.15) / 0.2); if (t >= 9.4) STAND.gone = true; crash = t; }
+      if (t >= 9.2){ th = 1.35 * Math.max(0, 1 - ss((t - 9.4) / 0.5)) + Math.abs(bounce(t, 9.9, 0.12, 6)); }   // the door closer swings it shut again
+    }
+  } else {
+    // G: inside, cake on his head, he PUSHES the door that says PULL
+    x = 320; o.tilt = 0.2; o.cake = 1; o.t = t;
+    const yank = Math.sin(t * 20); o.tilt += 0.03 * yank; jig = 3 * yank; rat = 1;
+    arms = [armTo(-1, [IHANDLE[0] + 40, 1150], x, fy, o, 30), armTo(1, [IHANDLE[0] + 70, 1250], x, fy, o, 40)];
+    legs = [[[-60, -80], [-90, 0]], [[50, -80], [40, 0]]];
+    face = {eyes: 'closed', mouth: 'grit', brow: 0.8, t, sweat: 0.7, red: 0.4, redA: 0.6, noHair: 1};
+    if (t >= 13.6 && t < 15.0){ face = {eyes: 'tired', mouth: 'flat', brow: 0, t, look: [0, 0], noHair: 1}; jig = 0; rat = 0; o.tilt = 0.2; }   // CU: dead eyes at the camera
+    if (t >= 15.0){ face = {eyes: 'closed', mouth: 'grit', brow: 1, t, sweat: 1, red: 0.6, redA: 0.8, noHair: 1}; jig = 6 * yank; o.tilt = 0.24 + 0.05 * yank; rat = 1.5;
+      arms = [armTo(-1, [IHANDLE[0] + 40, 1150], x, fy, o, 30), armTo(1, [IHANDLE[0] + 70, 1250], x, fy, o, 40)]; }
+  }
+  o.arms = arms; o.legs = legs; o.face = face;
+
+  // ---- camera ----
+  let cx = cam[1], cy = cam[2]; if (cam[4] === 'face'){ const hd = L2W([0, -470], x, fy, o); cx = hd[0]; cy = hd[1] + 10; }
+  const shake = Math.max(t >= 3.3 && t < 5.4 ? 0.12 : 0, win(t, 9.15, 9.7, 0.03) * 1.2);
+  ctx.setTransform(2, 0, 0, 2, 0, 0);
+  ctx.translate(W / 2 + (hash(frame, 1) - 0.5) * 30 * shake, H / 2 + (hash(frame, 2) - 0.5) * 30 * shake);
+  ctx.scale(cam[3], cam[3]); ctx.translate(-cx, -cy);
+
+  if (!IN){
+    street(t);
+    if (!clipDoor){ doorOut(th, jig); rattle(DOOR.x1 + 22, DOOR.y0 + 60, DOOR.y1 - 60, 1, rat); }
+    else {
+      // through the doorway: interior, him (clipped to the opening), then the swung leaf over him
+      doorOut(th, 0);
+      ctx.save(); ctx.beginPath(); ctx.rect(DOOR.x0, DOOR.y0 - 400, DOOR.x1 - DOOR.x0 + 600, DOOR.y1 - DOOR.y0 + 700); ctx.clip();
+      if (!hide) doug(x, fy, o);
+      else if (t < 10.6){ // tumbled over behind the counter line: his legs kick in the air in the doorway
+        ctx.restore(); ctx.save(); ctx.beginPath(); ctx.rect(DOOR.x0, DOOR.y0, DOOR.x1 - DOOR.x0, DOOR.y1 - DOOR.y0 - 140); ctx.clip();
+        for (const [bx, s2] of [[500, -1], [560, 1]]){ const kk = Math.sin(t * 24 + s2) * 14; const f = [bx + s2 * 30 + kk, 1250]; tube(quad([bx, 1420], [bx + s2 * 10, 1330], f, 6), 22, SKIN); ctx.save(); ctx.translate(f[0], f[1] - 10); ctx.rotate(-1.57 + s2 * 0.35 + Math.sin(t * 24 + s2) * 0.12); const ft = circ(26, 0, 32, 20); fillPts(ft, SKIN, 1); sk(ft, 3); fillPts(circ(30, 2, 14, 9), SKIN_D, 0.5); ctx.restore(); } }
+      ctx.restore();
+      sk(polyl([DOOR.x0 - 22, DOOR.y1], [DOOR.x0 - 22, DOOR.y0 - 22], [DOOR.x1 + 22, DOOR.y0 - 22], [DOOR.x1 + 22, DOOR.y1]), 3.6);
+    }
+    if (!clipDoor) doug(x, fy, o);
+    if (t >= 6.35 && t < 7.1){ const hd = L2W([0, -470], x, fy, o); word('!', hd[0] + 70, hd[1] - 120, 1.1, 1, 0.15); }
+    if (t >= 8.4 && t < 8.85) speed(x + 60, fy - 300, 5, 180);
+    // CRASH from inside: the cake stand goes over, bits fly up behind the glass
+    if (t >= 9.15 && t < 10.6){ const u = (t - 9.15);
+      ctx.save(); ctx.beginPath(); ctx.rect(DOOR.x0, DOOR.y0, DOOR.x1 - DOOR.x0, DOOR.y1 - DOOR.y0); ctx.clip();
+      for (let k = 0; k < 6; k++){ const px = 450 + k * 36 + u * (k - 2.5) * 50, py = 1300 - 560 * u + 900 * u * u - k * 16; ctx.save(); ctx.translate(px, py); ctx.rotate(u * 8 + k);
+        if (k % 3 == 0){ const p = [[-30, 0], [30, 0], [26, 8], [-26, 8]]; fillPts(p, '#e6e1d6', 1); sk(polyl(...p, p[0]), 2.2); }
+        else if (k % 3 == 1){ const p = [[-16, -12], [16, -12], [16, 12], [-16, 12]]; fillPts(p, '#c07a52', 1); fillPts([[-16, -12], [16, -12], [16, -5], [-16, -5]], '#fff4e4', 1); sk(polyl(...p, p[0]), 2.2); }
+        else { sk(seg([-22, 0], [22, 0], 2), 4); fillPts(circ(24, 0, 8, 5), '#9ca3a8', 1); }
+        ctx.restore(); }
+      ctx.restore();
+      word('CRASH!', 540, 1000, 1 + 0.25 * Math.exp(-u * 10), win(t, 9.15, 10.0, 0.05)); }
+  } else {
+    inside(t); wreck(); doorIn(jig); rattle(IDOOR.x0 - 22, IDOOR.y0 + 60, IDOOR.y1 - 60, -1, rat);
+    doug(x, fy, o);
+    if (t >= 15.4) word('PUSH!!', 600, 1660, 0.8, win(t, 15.5, 16.4, 0.06), 0.1);
+  }
+
+  ctx.setTransform(2, 0, 0, 2, 0, 0);
+  ctx.save(); ctx.globalAlpha = 0.06; for (let i = 0; i < 400; i++){ ctx.fillStyle = i % 2 ? '#000' : '#fff'; ctx.fillRect(hash(i, 3) * W, hash(i, 5) * H, 2, 2); } ctx.restore();
+  // caption: a funny comment + emoji, two lines, visible from frame 0
+  ctx.save(); ctx.textAlign = 'center'; ctx.lineJoin = 'round';
+  const CAP = ['the sign literally', 'said PUSH \u{1F62D}'];
+  CAP.forEach((ln, i) => { const y = 200 + i * 86; ctx.font = "76px Hand, 'Noto Color Emoji'";
+    ctx.strokeStyle = '#1d1b1a'; ctx.lineWidth = 10; ctx.strokeText(ln, W / 2, y); ctx.fillStyle = '#fffdf4'; ctx.fillText(ln, W / 2, y); });
+  ctx.restore();
+  const f = ss((t0 - (DUR - 0.8)) / 0.8);
+  if (f > 0){ ctx.fillStyle = `rgba(0,0,0,${f})`; ctx.fillRect(0, 0, W, H); }
+}
+window.R = t => { render(t); return 1; };
+document.fonts.load('40px Hand').then(() => { window.READY = 1; R(0); });
+</script></body></html>

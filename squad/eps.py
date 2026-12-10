@@ -600,6 +600,23 @@ def _():
      endcard("Your Christmas<br>song limit? 🎶","Drop your % 👇",numbers=False),
     ])
 
+@ep(35,"ep35-what-if-holiday-mode","What If You Could See How Close Everyone Is to Holiday Mode? 🎄 #shorts",
+ "what if you could see how close everyone is to holiday mode? 🎄 which one are you? 👇\n\nbe honest: what % holiday mode are you at today? 💬\n\n#thesoftsquad #holidaymode #christmas #december #friday #relatable #whatif #animation #shorts",
+ ["holiday mode","christmas","december","out of office","what if","relatable","the soft squad","animation"])
+def _():
+    L="🎄 holiday mode"
+    return build([
+     wif_hook("What if you could see<br>how close everyone is<br>to holiday mode? 🎄",
+        {"Milo":("95%",RED),"Kemi":("10%",GRN),"Juno":("100%",PUR),"Amara":("200%",AMB),"Toffee":("24/7",TOF)},
+        prop=card("<small>calendar · today</small>🎄 Friday. 14 days<br>to Christmas",40),prop_w=620),
+     reveal("Milo","Milo: still working?",L,"95%",RED,95,sub="*signed an email<br>“kind reindeers”. sent it*",moods=[[0,"forced"]]),
+     reveal("Kemi","Kemi: fully focused?",L,"10%",GRN,10,sub="*someone just said<br>“we can leave early”*",moods=[[0,"scroll"],[2.0,"gasp"]],swap=(2.0,"110%",GRN,100),dur=4.8),
+     reveal("Juno","Juno: out of office?",L,"100%",PUR,100,sub="*auto-reply on since Tuesday.<br>cocoa in hand*",moods=[[0,"mug"]]),
+     reveal("Amara","Amara: too early?",L,"200%",AMB,100,sub="*four Christmas films<br>before lunch*",moods=[[0,"popcorn"]]),
+     reveal("Toffee","Toffee: on holiday?",L,"24/7",TOF,100,sub="*has been on holiday<br>since the day he was born*",moods=[[0,"coma"]]),
+     endcard("How close<br>are you? 🎄","Drop your % 👇",numbers=False),
+    ])
+
 if __name__=="__main__":
     n=int(sys.argv[1]); e=EPS[n]
     sys.argv=[sys.argv[0]]+sys.argv[2:]
