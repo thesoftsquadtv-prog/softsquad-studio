@@ -643,7 +643,7 @@ def _():
      reveal("Milo","Milo: how's it going?",L,"12%",RED,12,sub="*one gift. 40 minutes.<br>he is SO proud of it*",moods=[[0,"onegift"]]),
      reveal("Kemi","Kemi: all done?",L,"100%",GRN,100,sub="*every gift wrapped.<br>a week ago*",moods=[[0,"gifts"]]),
      reveal("Juno","Juno: wrapping yet?",L,"30%",PUR,30,sub="*bought a book to give.<br>reading it first*",moods=[[0,"read"]]),
-     reveal("Amara","Amara: going all out?",L,"200%",AMB,100,sub="*wrapped everyone else's too.<br>this is the paper bill*",moods=[[0,"receipt"]]),
+     reveal("Amara","Amara: going all out?",L,"200%",AMB,100,sub="*did everyone's wrapping.<br>this is the paper bill*",moods=[[0,"receipt"]]),
      wrapped_box(reveal("Toffee","Toffee: helping?",L,"1 cat",TOF,None,sub="*got wrapped<br>along with the gift*",moods=[[0,"box"]])),
      endcard("Started<br>wrapping? 🎁","Drop your % 👇",numbers=False),
     ])
