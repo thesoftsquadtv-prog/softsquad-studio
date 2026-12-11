@@ -1,0 +1,266 @@
+<!doctype html><html><head><style>@font-face{font-family:Hand;src:url(PatrickHand.ttf)}body{margin:0;background:#000}</style></head>
+<body><canvas id=c width=2160 height=3840></canvas>
+<script>const W = 1080, H = 1920, FPS = 24, DUR = 17.0;</script>
+<script src="helpers2.js"></script><script>
+// I Am Dougie ep6 "Gym Day 1": first day at the gym. He steps on the treadmill and jabs "+" until the display says 20 MAX.
+// The belt kicks in, his legs become a blur, he drifts back... and gets shot off the end into the exercise-ball rack.
+// Balls everywhere. The display: 0.3 kcal. He sits up dazed, shaky thumbs-up — and the last ball on the top shelf rolls off onto his head.
+const FY = 1560, FLOOR = 1300;
+const DECK = FY - 64;                  // belt top (where his feet stand on the treadmill)
+const TX0 = 420, TX1 = 920;            // treadmill deck ends
+const DX0 = 730;                       // where he stands at the start
+const SITX = 290, SITFY = FY + 160;    // sitting against the ball rack after the crash
+const BAND = '#d9503f';
+const BR = 55;                         // exercise-ball radius
+
+// ---------- gym ----------
+function room(t){
+  ctx.fillStyle = '#e4e6d4'; ctx.fillRect(-400, -400, W + 800, H + 800);
+  ctx.save(); ctx.globalAlpha = 0.13; for (let i = 0; i < 70; i++){ const x = hash(i, 41) * 1400 - 150, y = hash(i, 43) * 1300 - 150; ctx.strokeStyle = '#7f8670'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 26, y - 30); ctx.stroke(); } ctx.restore();
+  // a painted stripe along the wall
+  fillPts([[-400, 1010], [1480, 1010], [1480, 1060], [-400, 1060]], '#9fc2b8', 1); sk(seg([-400, 1010], [1480, 1010], 14), 2); sk(seg([-400, 1060], [1480, 1060], 14), 2);
+  // rubber floor with tile seams converging
+  fillPts([[-400, FLOOR], [1480, FLOOR], [1480, 2400], [-400, 2400]], '#8f978a', 1);
+  for (let i = -8; i <= 8; i++) sk(seg([540 + i * 110, FLOOR], [540 + i * 300, 2300], 6), 1.4, false, 1.1);
+  for (const y of [1420, 1600, 1840]) sk(seg([-400, y], [1480, y], 12), 1.3, false, 1.1);
+  sk(seg([-400, FLOOR], [1480, FLOOR], 14), 3);
+  fillPts([[-400, FLOOR - 24], [1480, FLOOR - 24], [1480, FLOOR], [-400, FLOOR]], '#c9cdbb', 1); sk(seg([-400, FLOOR - 24], [1480, FLOOR - 24], 14), 2.2);
+  // window high on the wall (daylight)
+  ctx.save(); ctx.translate(30, 150); const wn = [[470, 560], [780, 560], [780, 790], [470, 790]];
+  fillPts(wn, '#bcd6d6', 1); fillPts(circ(720, 615, 24, 24), '#f4efc8', 0.9); for (const [cx, cy] of [[530, 680], [585, 664], [640, 690]]) fillPts(circ(cx, cy, 38, 15), '#e6efe9', 0.9);
+  sk(polyl(...wn, wn[0]), 3.4); sk(seg([625, 560], [625, 790], 5), 2.4); sk(seg([470, 675], [780, 675], 5), 2.4);
+  fillPts([[458, 790], [792, 790], [800, 812], [450, 812]], '#d8d9c6', 1); sk(polyl([458, 790], [792, 790], [800, 812], [450, 812], [458, 790]), 2.6); ctx.restore();
+  // wall clock (≈ 7:05 in the morning)
+  const [cx, cy] = [440, 790]; fillPts(circ(cx, cy, 48, 48), '#f7f3e3', 1); sk(circ(cx, cy, 48, 48), 3.2);
+  for (let k = 0; k < 12; k++){ const a = k / 12 * Math.PI * 2; sk(seg([cx + Math.cos(a) * 38, cy + Math.sin(a) * 38], [cx + Math.cos(a) * 44, cy + Math.sin(a) * 44], 1), 1.6, false, 0.3); }
+  const ah = 7.08 / 12 * Math.PI * 2 - Math.PI / 2, am = 5 / 60 * Math.PI * 2 - Math.PI / 2;
+  sk(seg([cx, cy], [cx + Math.cos(ah) * 22, cy + Math.sin(ah) * 22], 2), 3.4, false, 0.3); sk(seg([cx, cy], [cx + Math.cos(am) * 34, cy + Math.sin(am) * 34], 2), 2.4, false, 0.3); fillPts(circ(cx, cy, 4, 4), INK, 1);
+  // poster: a flexed arm pictogram
+  ctx.save(); ctx.translate(10, 150); const ps = [[835, 580], [985, 590], [982, 790], [832, 782]]; fillPts(ps, '#f2ead2', 1); sk(polyl(...ps, ps[0]), 2.8);
+  ctx.save(); ctx.translate(670, 0); sk(seg([190, 660], [300, 660], 4), 4); for (const [xx, hh] of [[190, 70], [208, 50], [300, 70], [282, 50]]){ const pl = [[xx - 7, 660 - hh / 2], [xx + 7, 660 - hh / 2], [xx + 7, 660 + hh / 2], [xx - 7, 660 + hh / 2]]; fillPts(pl, '#d9503f', 1); sk(polyl(...pl, pl[0]), 2); } ctx.restore(); ctx.restore();
+  // small dumbbell rack behind the treadmill (right)
+  const dr = [[960, FLOOR + 10], [1060, FLOOR + 10], [1060, FLOOR - 140], [960, FLOOR - 140]]; sk(seg([965, FLOOR + 10], [965, FLOOR - 140], 4), 3); sk(seg([1055, FLOOR + 10], [1055, FLOOR - 140], 4), 3);
+  for (const [y, c] of [[FLOOR - 120, '#e79aa8'], [FLOOR - 60, '#8fb6d9']]){ sk(seg([960, y + 14], [1060, y + 14], 4), 2.6); for (const x of [985, 1030]){ sk(seg([x - 14, y], [x + 14, y], 2), 3); for (const s of [-1, 1]){ const b = [[x + s * 14 - 5, y - 9], [x + s * 14 + 5, y - 9], [x + s * 14 + 5, y + 9], [x + s * 14 - 5, y + 9]]; fillPts(b, c, 1); sk(polyl(...b, b[0]), 1.8, false, 0.4); } } }
+}
+
+// ---------- exercise balls ----------
+const BCOL = ['#e79aa8', '#8fb6d9', '#a9c98f', '#efd27a', '#b9a3d6'];
+// [x, y (centre on the rack), depth of its floor line, colour]
+const BALLS = [[205, FY - BR - 2, 30, 0], [340, FY - BR - 2, 70, 1], [205, FY - 260 - BR, 10, 2], [340, FY - 260 - BR, 110, 3], [275, FY - 500 - BR, 50, 4]];
+const LAST = [295, FY - 720 - BR];   // the one left on the top shelf
+const TIMPACT = 9.4;
+// a tiny deterministic sim of the balls after he crashes into the rack
+function ballSim(i, t){
+  const b = BALLS[i]; if (t < TIMPACT) return [b[0], b[1], 0];
+  let x = b[0], y = b[1], vx = 160 + 300 * hash(i, 77), vy = -350 - 450 * hash(i, 79), rot = 0;
+  const fl = FY + b[2] - BR, dt = 1 / 240; let tt = TIMPACT;
+  while (tt < t){ vy += 3000 * dt; x += vx * dt; y += vy * dt; rot += vx * dt / BR;
+    if (y > fl){ y = fl; vy = -vy * 0.5; vx *= 0.8; if (Math.abs(vy) < 120) vy = 0; } if (y >= fl) vx *= 0.995;
+    const xm = b[2] < 60 ? TX0 - 10 - BR : 760 - BR; if (x > xm){ x = xm; vx = -vx * 0.6; } if (x < 70 + BR){ x = 70 + BR; vx = -vx * 0.6; }
+    vx *= 0.9995; tt += dt; }
+  return [x, y, rot];
+}
+function ball(x, y, c, rot = 0, sq = 0, shadowY = null){
+  if (shadowY !== null){ const k = Math.max(0.25, 1 - (shadowY - y - BR) / 500); fillPts(circ(x, shadowY + 2, BR * 0.9 * k, 10 * k), '#4d5249', 0.35 * k); }
+  ctx.save(); ctx.translate(x, y); ctx.scale(1 + sq * 0.5, 1 - sq);
+  const b = circ(0, 0, BR, BR); fillPts(b, c, 1);
+  ctx.save(); ctx.beginPath(); b.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.clip();
+  fillPts(circ(BR * 0.25, BR * 0.35, BR, BR), '#000', 0.12); fillPts(circ(-BR * 0.35, -BR * 0.4, BR * 0.32, BR * 0.2), '#fff', 0.45); ctx.restore();
+  ctx.rotate(rot); sk(quad([-BR * 0.95, -10], [0, 22], [BR * 0.95, -10], 10), 1.8, false, 0.5); sk(circ(0, -BR * 0.62, 6, 4), 1.6, false, 0.3);
+  ctx.rotate(-rot); sk(b, 3, true);
+  ctx.restore();
+}
+function rack(){
+  // two posts + three shelves with lips (balls sit in the dip)
+  for (const x of [135, 415]){ const p = [[x - 9, FY + 4], [x + 9, FY + 4], [x + 9, FY - 740], [x - 9, FY - 740]]; fillPts(p, '#9aa3a6', 1); sk(polyl(...p, p[0]), 2.8); }
+  for (const y of [FY - 260, FY - 500, FY - 720]){ const s = [[126, y], [424, y], [424, y + 16], [126, y + 16]]; fillPts(s, '#b9c0c2', 1); sk(polyl(...s, s[0]), 2.6); sk(seg([126, y - 10], [126, y], 1), 2.4); sk(seg([424, y - 10], [424, y], 1), 2.4); }
+  fillPts(circ(275, FY + 6, 170, 12), '#4d5249', 0.25);
+}
+
+// ---------- treadmill (side view, console on the right) ----------
+let BELT = 0;
+function treadmillBack(t, disp){
+  // upright + console behind him
+  const up = [[880, DECK + 4], [904, DECK + 4], [972, FY - 430], [950, FY - 434]]; fillPts(up, '#bfc5c7', 1); sk(polyl(...up, up[0]), 2.8);
+  // far handrail
+  sk(seg([952, FY - 330], [760, FY - 330], 5), 0.1); tube([[950, FY - 336], [770, FY - 336], [770, DECK]], 12, '#c9cfd1');
+  console_(disp, t);
+}
+function console_(disp, t){
+  ctx.save(); ctx.translate(965, FY - 462); ctx.rotate(-0.28);
+  const c = [[-92, -40], [92, -40], [100, 34], [-100, 34]]; fillPts(c, '#d4d9da', 1); sk(polyl(...c, c[0]), 3);
+  const s = [[-40, -26], [62, -26], [64, 20], [-42, 20]]; fillPts(s, '#2f3b34', 1); sk(polyl(...s, s[0]), 2.2);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  if (disp){ const blink = disp.blink ? (Math.floor(t * 4) % 2 ? 0.35 : 1) : 1; ctx.globalAlpha = blink; ctx.fillStyle = disp.col || '#ff6a4d'; ctx.font = (disp.size || 34) + 'px Hand'; ctx.fillText(disp.txt, 11, -2); ctx.globalAlpha = 1;
+    if (disp.sub){ ctx.fillStyle = '#9fe0a8'; ctx.font = '12px Hand'; ctx.fillText(disp.sub, 11, 14); } }
+  // "+" and "-" buttons
+  for (const [x, lab, col] of [[70, '+', '#6fbf73'], [70, '-', '#e3c36b']].slice(0, 1).concat([[70, '-', '#e3c36b']])){ }
+  const pr = disp && disp.press ? 3 : 0;
+  fillPts(circ(-72, -10 + pr, 14, 12), '#6fbf73', 1); sk(circ(-72, -10 + pr, 14, 12), 2.2); sk(seg([-80, -10 + pr], [-64, -10 + pr], 1), 2.2, false, 0.2); sk(seg([-72, -18 + pr], [-72, -2 + pr], 1), 2.2, false, 0.2);
+  fillPts(circ(-72, 20, 10, 8), '#e3c36b', 1); sk(circ(-72, 20, 10, 8), 2); sk(seg([-78, 20], [-66, 20], 1), 2, false, 0.2);
+  ctx.restore();
+}
+function treadmillDeck(t){
+  // feet + side frame + belt over end rollers; belt stripes slide left at BELT px
+  for (const x of [440, 890]){ const f = [[x - 18, FY - 10], [x + 18, FY - 10], [x + 22, FY + 4], [x - 22, FY + 4]]; fillPts(f, '#505457', 1); sk(polyl(...f, f[0]), 2.2); }
+  fillPts(circ(640, FY + 6, 300, 12), '#4d5249', 0.3);
+  const side = [[TX0 - 6, DECK + 10], [TX1 + 10, DECK + 10], [TX1, FY - 10], [TX0 + 4, FY - 10]]; fillPts(side, '#cdd3d4', 1); sk(polyl(...side, side[0]), 3);
+  fillPts([[TX0 + 20, DECK + 22], [TX1 - 20, DECK + 22], [TX1 - 24, DECK + 30], [TX0 + 24, DECK + 30]], '#fff', 0.35);
+  const belt = [[TX0, DECK - 4], [TX1, DECK - 4], [TX1, DECK + 10], [TX0, DECK + 10]]; fillPts(belt, '#3d4240', 1);
+  for (const x of [TX0, TX1]){ fillPts(circ(x, DECK + 3, 11, 11), '#3d4240', 1); sk(circ(x, DECK + 3, 11, 11), 2.4); }
+  ctx.save(); ctx.beginPath(); ctx.rect(TX0, DECK - 6, TX1 - TX0, 18); ctx.clip();
+  for (let k = -1; k < 12; k++){ const x = TX0 + ((k * 60 - BELT) % 660 + 660) % 660; fillPts([[x, DECK - 3], [x + 26, DECK - 3], [x + 26, DECK + 4], [x, DECK + 4]], '#c9cfcc', 0.95); }
+  ctx.restore();
+  sk(polyl([TX0, DECK - 4], [TX1, DECK - 4]), 2.6); sk(polyl([TX0, DECK + 10], [TX1, DECK + 10]), 2.2);
+  // brand plate
+  fillPts([[600, DECK + 30], [700, DECK + 30], [700, DECK + 44], [600, DECK + 44]], '#9aa3a6', 1);
+}
+function stopLines(t, sp){ if (sp <= 0) return; ctx.save(); ctx.globalAlpha = 0.6 * sp; for (let k = 0; k < 4; k++){ const x = TX0 + 60 + ((k * 150 + t * 900) % 560); sk(seg([x, DECK - 14], [x - 46, DECK - 14], 2), 1.6, false, 0.3); } ctx.restore(); }
+
+function crashCloud(t){ const f = Math.floor(t * 12), cx = SITX + 90, cy = FY - 300, k = 1 - ss((t - TIMPACT - 0.32) / 0.18);
+  const pts = []; for (let i = 0; i <= 44; i++){ const a = i / 44 * Math.PI * 2; const r = (0.9 + 0.16 * Math.abs(Math.sin(a * 6 + f * 0.7)) + 0.03 * Math.sin(a * 13 - f)) * k; pts.push([cx + Math.cos(a) * 250 * r, cy + Math.sin(a) * 280 * r]); }
+  // things poking out: a floppy foot, a mitten, the sweatband
+  const ft = circ(cx + 200 * k, cy - 210 * k, 46, 18); fillPts(ft, SKIN, 1); sk(ft, 3);
+  tube(quad([cx - 160 * k, cy - 80], [cx - 230 * k, cy - 150], [cx - 260 * k, cy - 220 + (f % 2) * 14], 6), 20, SKIN); mitt([cx - 260 * k, cy - 220 + (f % 2) * 14], [cx - 230 * k, cy - 150], 1);
+  fillPts(pts, '#efe7d2', 1);
+  ctx.save(); ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.clip(); fillPts(circ(cx + 20, cy + 230, 300, 150), '#d9ccae', 1); ctx.restore();
+  sk(pts, 3.6, true);
+  for (let q = 0; q < 6; q++){ const a = hash(q, f) * 6.28, r = 40 + hash(q + 5, f) * 140; sk(circ(cx + Math.cos(a) * r, cy + Math.sin(a) * r * 0.8, 40, 34, Math.PI * 1.05, Math.PI * 1.95, 10), 2.2, false, 0.6); }
+  for (let q = 0; q < 6; q++){ const a = q / 6 * 6.28 + f * 0.4, x0 = cx + Math.cos(a) * 270 * k, y0 = cy + Math.sin(a) * 300 * k; sk(seg([x0, y0], [x0 + Math.cos(a) * 60, y0 + Math.sin(a) * 50], 2), 2.2, false, 0.3); }
+  ctx.save(); ctx.translate(cx + 120, cy - 260 * k); ctx.rotate(f * 0.8); const bt = quad([-40, -8], [0, -16], [40, -8], 6).concat(quad([40, 8], [0, 0], [-40, 8], 6)); fillPts(bt, BAND, 1); sk(bt, 2.2, true); ctx.restore(); }
+
+// ---------- Dougie ----------
+const ARMS0 = [[[-96, -280], [-90, -200]], [[100, -280], [96, -196]]];
+const LEGS0 = [[[-40, -80], [-54, 0]], [[50, -80], [50, 0]]];
+function doug(x, fy, o){
+  ctx.save(); ctx.translate(x, fy); ctx.rotate(o.tilt || 0); ctx.scale(o.sx || (1 - (o.sq || 0) * 0.45), 1 + (o.sq || 0));
+  stick({neck: [0, -390], hip: [6, -150], legs: o.legs || LEGS0, arms: o.arms || ARMS0, open: o.open, bend: o.bend});
+  head(0, -470, 84, Object.assign({band: BAND}, o.face));
+  ctx.restore();
+}
+const L2W = (p, o, x0, y0) => { const c = Math.cos(o.tilt || 0), s = Math.sin(o.tilt || 0), sx = o.sx || (1 - (o.sq || 0) * 0.45), sy = 1 + (o.sq || 0); const x = p[0] * sx, y = p[1] * sy; return [x0 + x * c - y * s, y0 + x * s + y * c]; };
+function lerp2(a, b, k){ return [lerp(a[0], b[0], k), lerp(a[1], b[1], k)]; }
+const lerpPose = (A, B, k) => A.map((pr, i) => [lerp2(pr[0], B[i][0], k), lerp2(pr[1], B[i][1], k)]);
+function fist(h, a = 0, wilt = 0){ const [x, y] = h; ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.translate(-x, -y);
+  const f = circ(x + 2, y + 4, 25, 28); fillPts(f, SKIN, 1); sk(f, 3, true);
+  for (let i = 0; i < 3; i++){ const yy = y - 6 + i * 12; sk(quad([x + 4, yy], [x + 22, yy + 3], [x + 26, yy + 8], 4), 1.8, false, 0.4); }
+  tube(quad([x - 14, y - 14], [x - 20 - wilt * 30, y - 40 + wilt * 30], [x - 10 - wilt * 46, y - 56 + wilt * 52], 6), 17, SKIN); ctx.restore(); }
+function dust(x, y, a, sz = 1, dir = 1){ if (a <= 0 || a >= 1) return; const k = 1 - ss((a - 0.6) / 0.4);
+  for (const [ox, oy, r0] of [[0, -6, 34], [34, -30, 26], [52, 2, 22], [14, -44, 18]]){ const r = (r0 + 24 * a) * sz * k; if (r < 2) continue; const c = circ(x + dir * (ox + a * 50) * sz, y + oy * sz - a * 30, r, r * 0.82); fillPts(c, '#efe7d2', 1); sk(c, 2.6, true, 0.6); } }
+function star(x, y, r, a){ const p = []; for (let i = 0; i <= 10; i++){ const an = a + i / 10 * Math.PI * 2 - Math.PI / 2, rr = i % 2 ? r * 0.45 : r; p.push([x + Math.cos(an) * rr, y + Math.sin(an) * rr]); } fillPts(p, '#ffd36b', 1); sk(p, 2, true, 0.3); }
+function word(txt, x, y, a, sz, t, t0){ ctx.save(); ctx.translate(x, y); ctx.rotate(a); const s = 1 + 0.25 * Math.exp(-(t - t0) * 10); ctx.scale(s, s); ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.font = sz + 'px Hand'; ctx.strokeStyle = INK; ctx.lineWidth = sz * 0.11; ctx.strokeText(txt, 0, 0); ctx.fillStyle = '#ffd36b'; ctx.fillText(txt, 0, 0); ctx.restore(); }
+
+// run cycle (local coords, feet on the belt at y 0): high knees, one drawing per pose on twos
+const RUN = [
+  {legs: [[[90, -190], [130, -100]], [[-50, -80], [-150, -30]]], arms: [[[-110, -300], [-160, -380]], [[130, -250], [70, -190]]], bob: -26},
+  {legs: [[[20, -90], [0, 0]], [[-20, -150], [-90, -120]]], arms: [[[-110, -270], [-80, -210]], [[120, -290], [150, -340]]], bob: 0},
+  {legs: [[[-50, -80], [-150, -30]], [[90, -190], [130, -100]]], arms: [[[-120, -250], [-70, -190]], [[110, -300], [160, -380]]], bob: -26},
+  {legs: [[[-20, -150], [-90, -120]], [[20, -90], [0, 0]]], arms: [[[-110, -290], [-150, -340]], [[110, -270], [80, -210]]], bob: 0}];
+const PRESS = [[[-96, -280], [-90, -200]], [[110, -330], [128, -444]]];
+const PRESS2 = [[[-96, -280], [-90, -200]], [[116, -300], [160, -384]]];
+const SIT_LEGS = [[[-80, -200], [-170, -130]], [[90, -200], [180, -130]]];
+const SIT_ARMS = [[[-130, -250], [-185, -165]], [[130, -270], [170, -190]]];
+const THUMB = [[[-130, -250], [-185, -165]], [[160, -300], [200, -390]]];
+
+// ---------- the film ----------
+const bounce = (t, t0, amp, k = 7) => t > t0 ? amp * Math.exp(-(t - t0) * k) * Math.cos((t - t0) * 22) : 0;
+const WIDE = [560, 1240, 1.2];
+const SHOTS = [[0.0, ...WIDE], [2.6, 960, FY - 470, 3.6], [3.5, 0, 0, 2.3, 'face'], [4.3, ...WIDE], [8.0, 0, 0, 2.2, 'face'], [8.7, ...WIDE], [10.6, 960, FY - 470, 3.6], [11.8, 340, 1170, 1.4]];
+const TFLING = 8.75, TBELT = 3.95, TDROP = 14.3, TBOINK = 15.0;
+function render(t0){
+  const frame = Math.round(t0 * FPS); const t = Math.floor(t0 * 12) / 12;   // on twos
+  BOIL = Math.floor(t * 6) % 3; SALT = 0;
+  let cam = SHOTS[0]; for (const s of SHOTS) if (t >= s[0]) cam = s;
+  // belt speed: 0 → max at TBELT (fast ramp), stays on (nobody stops it)
+  const speed = ss((t - TBELT) / 0.25); BELT = t > TBELT ? (t - TBELT - 0.12) * 1100 : 0;
+
+  // ---- state ----
+  let x = DX0, fy = DECK, arms = PRESS, legs = LEGS0, face = {eyes: 'tired', mouth: 'smile', brow: -0.6, t, look: [1, -0.3]}, tilt = 0, sq = 0, sx = 0, bend = 0;
+  let disp = {txt: '1', sub: 'SPEED'}, mode = 'stand', thumbs = false, wilt = 0;
+  // A: jabbing "+" (one jab every 0.25 s) — the number climbs to 20 MAX
+  if (t < TBELT){ const n = Math.min(20, 1 + Math.floor(Math.max(0, t - 0.3) / 0.16)); const jab = Math.floor(t * 8) % 2;
+    arms = t < 0.3 ? ARMS0 : (jab ? PRESS2 : PRESS); disp = {txt: n >= 20 ? '20' : String(n), sub: n >= 20 ? 'MAX!' : 'SPEED', press: !jab && t >= 0.3, col: n >= 20 ? '#ff6a4d' : '#9fe0a8', blink: n >= 20};
+    if (t < 0.3) face = {eyes: 'tired', mouth: 'smile', brow: -0.6, t, look: [-0.2, 0.2]};
+    if (n >= 20){ arms = PRESS2; } }
+  if (t >= 3.5 && t < TBELT){ face = {eyes: 'tired', mouth: 'smile', brow: -0.8, t, look: [-0.3, 0.3]}; arms = ARMS0; }
+  // B: the belt kicks in → he runs at max, legs a blur, drifting back toward the end of the deck
+  if (t >= TBELT && t < TFLING){ mode = 'run'; disp = {txt: '20', sub: 'MAX!', col: '#ff6a4d', blink: true};
+    const p = RUN[Math.floor(t * 12) % 4]; legs = p.legs; arms = p.arms; fy = DECK + p.bob;
+    x = lerp(DX0, TX0 + 50, ss((t - TBELT - 0.3) / (TFLING - TBELT - 0.3)) * 0.85 + 0.15 * ss((t - 7.6) / 1.1));
+    tilt = 0.12 + 0.04 * Math.sin(t * 40); bend = -10;
+    face = {eyes: 'wide', mouth: 'o', brow: 1, t, look: [0.6, 0], sweat: 1, bandFlap: Math.floor(t * 12) % 2};
+    if (t < TBELT + 0.35){ face = {eyes: 'wide', mouth: 'o', brow: 1, t, sweat: 0.5}; sq = bounce(t, TBELT, 0.12); }
+    if (t >= 6.2) face = {eyes: 'wide', mouth: 'grit', brow: 1, t, look: [0.8, 0], sweat: 1, bandFlap: Math.floor(t * 12) % 2};
+    if (t >= 8.0) face = {eyes: 'wide', mouth: 'grit', brow: 1, t, look: [-1, -0.2], sweat: 1, bandFlap: Math.floor(t * 12) % 2}; }
+  // C: shot off the end of the belt in an arc, tumbling backwards into the ball rack
+  if (t >= TFLING && t < TIMPACT){ mode = 'fly'; disp = {txt: '20', sub: 'MAX!', col: '#ff6a4d', blink: true};
+    const u = (t - TFLING) / (TIMPACT - TFLING); x = lerp(TX0 + 40, SITX + 60, u); fy = lerp(DECK, FY - 140, u) - Math.sin(u * Math.PI) * 120; tilt = -0.15 - 0.55 * u;
+    arms = [[[-120, -330], [-60, -440]], [[130, -330], [230, -400]]]; legs = [[[60, -120], [150, -90]], [[-10, -110], [90, -170]]];
+    face = {eyes: 'wide', mouth: 'o', brow: 1, t, look: [-1, -1], sweat: 1}; }
+  // D: crash — a dust burst hides the landing; he ends up sitting against the rack, dazed
+  if (t >= TIMPACT){ mode = 'sit'; x = SITX; fy = SITFY; legs = SIT_LEGS; arms = SIT_ARMS; disp = {txt: '20', sub: 'MAX!', col: '#ff6a4d', blink: true};
+    face = {eyes: 'spiral', mouth: 'wobble', brow: 0.6, t, tilt: 0.06 * Math.sin(t * 3)};
+    if (t >= 10.6) disp = {txt: '0.3', sub: 'kcal burned', col: '#9fe0a8', size: 34};
+    if (t >= 11.8){ face = {eyes: 'cross', mouth: 'wobble', brow: 1, t, tilt: 0.05 * Math.sin(t * 3)}; }
+    if (t >= 12.4 && t < TBOINK + 0.2){ arms = lerpPose(SIT_ARMS, THUMB, ss((t - 12.4) / 0.3)); thumbs = ss((t - 12.55) / 0.1) > 0.5; face = {eyes: 'cross', mouth: 'smile', brow: 1, t, sweat: 0.8}; }
+    if (t >= TBOINK){ sq = -0.16 * Math.exp(-(t - TBOINK) * 5) * Math.cos((t - TBOINK) * 18); face = {eyes: 'spiral', mouth: 'o', brow: 1, t}; const dk = ss((t - TBOINK - 0.25) / 0.4); arms = lerpPose(THUMB, SIT_ARMS, dk); thumbs = dk < 0.5; if (t > 15.6){ face = {eyes: 'closed', mouth: 'wobble', brow: 0.6, t}; } } }
+
+  // ---- camera ----
+  const o = {tilt, sq, sx: sx || undefined};
+  let cx = cam[1], cy = cam[2]; if (cam[4] === 'face'){ const hd = L2W([0, -470], o, x, fy); cx = hd[0]; cy = hd[1] + 10; }
+  const shake = Math.max(win(t, TBELT, TFLING, 0.05) * 0.12, win(t, TIMPACT, TIMPACT + 0.4, 0.03), win(t, TBOINK, TBOINK + 0.2, 0.03) * 0.5);
+  ctx.setTransform(2, 0, 0, 2, 0, 0);
+  ctx.translate(W / 2 + (hash(frame, 1) - 0.5) * 30 * shake, H / 2 + (hash(frame, 2) - 0.5) * 30 * shake);
+  ctx.scale(cam[3], cam[3]); ctx.translate(-cx, -cy);
+
+  room(t);
+  rack();
+  // the last ball on the top shelf: still at first, wobbles at 13.6, rolls off and drops onto his head
+  let lb = [LAST[0], LAST[1]], lsq = 0, lrot = 0;
+  if (t >= 13.5 && t < TDROP){ lrot = 0.25 * Math.sin((t - 13.5) * 14); lb[0] += 4 * Math.sin((t - 13.5) * 14); }
+  if (t >= TDROP){ const u = t - TDROP; lb[0] = LAST[0] + Math.min(u, 0.18) * 200 + (u > 0.18 ? 0 : 0); lb[1] = LAST[1] + (u < 0.18 ? -10 * Math.sin(u / 0.18 * Math.PI) : 0.5 * 3000 * (u - 0.18) ** 2); lrot = u * 4;
+    const head = SITFY - 470 - 84 * 0.92 - BR;
+    if (t >= TBOINK){ const v = t - TBOINK; lb = [LAST[0] + 36 + v * 280, head - 760 * v + 0.5 * 3000 * v * v]; lsq = 0.12 * Math.exp(-v * 18); if (lb[1] > FY + 80 - BR){ const w = v - 0.6; lb[1] = FY + 80 - BR - Math.max(0, 420 * w - 1500 * w * w); } }
+    else lb[1] = Math.min(lb[1], head); }
+  const lastBehind = t < TDROP + 0.12;
+  if (lastBehind) ball(lb[0], lb[1], '#eba36a', lrot, lsq);
+  treadmillBack(t, disp);
+  // balls on the rack / flying (the ones with a shallow floor line go behind him)
+  const bs = BALLS.map((b, i) => { const p = ballSim(i, t); return {x: p[0], y: p[1], r: p[2], d: b[2], c: BCOL[b[3]], i}; }).sort((a, b) => a.d - b.d);
+  const drawBalls = (front) => bs.forEach(b => { if ((b.d >= 60) !== front) return; ball(b.x, b.y, b.c, b.r, 0, t >= TIMPACT ? FY + b.d : null); });
+  drawBalls(false);
+  treadmillDeck(t);
+  if (mode === 'run') stopLines(t, speed);
+  // Dougie
+  if (mode !== 'sit' || t >= TIMPACT + 0.25){
+    if (mode === 'run'){ ctx.save(); ctx.globalAlpha = 0.7; for (const [dy, l] of [[-40, 90], [-90, 70], [-140, 60]]) sk(seg([x - 170, DECK + dy], [x - 170 - l, DECK + dy], 2), 2.2, false, 0.3); ctx.restore(); }
+    doug(x, fy, {arms, legs, face, tilt, sq, sx: sx || undefined, bend});
+    if (thumbs) fist(L2W(arms[1][1], o, x, fy), Math.sin(t * 26) * 0.05);
+  }
+  // sweat drops flung back while he runs
+  if (mode === 'run' && t > TBELT + 0.3){ for (let k = 0; k < 4; k++){ const ph = (t * 2.2 + k * 0.25) % 1, hd = L2W([-60, -520], o, x, fy); const px = hd[0] - 20 - ph * 130, py = hd[1] + 10 + ph * 60 - Math.sin(ph * Math.PI) * 40; ctx.save(); ctx.globalAlpha = 1 - ph; const s = quad([px, py - 10], [px - 10, py + 4], [px, py + 8]).concat(quad([px, py + 8], [px + 10, py + 4], [px, py - 10])); fillPts(s, '#bfe0f2', 1); sk(s, 1.8, true, 0.3); ctx.restore(); } }
+  if (t >= TIMPACT && t < TIMPACT + 0.5) crashCloud(t);
+  drawBalls(true);
+  if (!lastBehind) ball(lb[0], lb[1], '#eba36a', lrot, lsq, t >= TBOINK ? FY + 80 : null);
+  // the impact: an opaque dust burst covers the landing
+  if (t >= TIMPACT && t < TIMPACT + 1.1){ ctx.save(); ctx.globalAlpha = win(t, TIMPACT, TIMPACT + 1.0, 0.05); word('BOING!', 640, FY - 520, -0.08, 120, t, TIMPACT); ctx.restore(); }
+  if (t >= TBOINK && t < TBOINK + 0.9){ ctx.save(); ctx.globalAlpha = Math.min(1, 1.2 - (t - TBOINK) / 0.8 * 1.2 + 0.2); word('BONK!', 440, SITFY - 650, 0.1, 90, t, TBOINK); ctx.restore(); }
+  // dizzy stars circling his head after the bonk
+  if (t >= TBOINK + 0.1){ const hd = [SITX, SITFY - 600]; for (let k = 0; k < 3; k++){ const a = t * 3 + k * 2.09; star(hd[0] + Math.cos(a) * 90, hd[1] + Math.sin(a) * 22, 16, a); } }
+  // speed beeps on the console (wide only): little "beep" ticks over the console while he jabs
+  if (t >= 0.3 && t < 2.6){ const hb = [890, FY - 520]; ctx.save(); ctx.globalAlpha = Math.floor(t * 8) % 2 ? 0 : 0.8; for (const a of [-0.9, -0.3, 0.3]) sk(seg([hb[0] + Math.cos(a - 1.57) * 26, hb[1] + Math.sin(a - 1.57) * 26], [hb[0] + Math.cos(a - 1.57) * 44, hb[1] + Math.sin(a - 1.57) * 44], 1), 2.4, false, 0.2); ctx.restore(); }
+
+  ctx.setTransform(2, 0, 0, 2, 0, 0);
+  ctx.save(); ctx.globalAlpha = 0.06; for (let i = 0; i < 400; i++){ ctx.fillStyle = i % 2 ? '#000' : '#fff'; ctx.fillRect(hash(i, 3) * W, hash(i, 5) * H, 2, 2); } ctx.restore();
+  // caption: a funny comment + emoji, two lines, visible from frame 0
+  ctx.save(); ctx.textAlign = 'center'; ctx.lineJoin = 'round';
+  const CAP = ['day 1 at the gym and bro', 'pressed + twenty times \u{1F62D}'];
+  CAP.forEach((ln, i) => { const y = 200 + i * 86; ctx.font = "72px Hand, 'Noto Color Emoji'";
+    ctx.strokeStyle = '#1d1b1a'; ctx.lineWidth = 10; ctx.strokeText(ln, W / 2, y); ctx.fillStyle = '#fffdf4'; ctx.fillText(ln, W / 2, y); });
+  ctx.restore();
+  const f = ss((t0 - (DUR - 0.8)) / 0.8);
+  if (f > 0){ ctx.fillStyle = `rgba(0,0,0,${f})`; ctx.fillRect(0, 0, W, H); }
+}
+window.R = t => { render(t); return 1; };
+document.fonts.load('40px Hand').then(() => { window.READY = 1; R(0); });
+</script></body></html>

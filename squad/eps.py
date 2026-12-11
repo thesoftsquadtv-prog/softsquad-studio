@@ -142,11 +142,11 @@ def meter(label,val,color,pct=None,size=84):
             f'<div style="font-size:{size}px;font-weight:700;color:{color};line-height:1.1">{val}</div>{bar}</div>')
 def chip(val,color):
     return f'<div style="background:#fff;border-radius:24px;padding:6px 0;box-shadow:0 6px 16px rgba(0,0,0,.12);font:700 34px Poppins,sans-serif;color:{color};text-align:center">{val}</div>'
-def wif_hook(title,chips,prop=None,prop_w=520):
+def wif_hook(title,chips,prop=None,prop_w=520,tchip=(0,0)):  # tchip: nudge Toffee's chip (dx,dy) off a raised hand
     b=hook(title,prop,mood="spark",dur=3.2,size=74,prop_x=(1080-prop_w)//2,prop_w=prop_w)
     for i,(n,x,y,w) in enumerate(SQ):
         v,c=chips[n]; cw=150; cx=x+w//2-cw//2
-        b["els"].append(H(chip(v,c),cx,y-80 if n!="Toffee" else y-70,cw,t0=0.35+0.12*i))
+        b["els"].append(H(chip(v,c),cx+(tchip[0] if n=="Toffee" else 0),y-80 if n!="Toffee" else y-70+tchip[1],cw,t0=0.35+0.12*i))
     b["sfx"]+= [(0.35+0.12*i,"pop") for i in range(5)]
     return b
 def reveal(name,line,label,val,color,pct=None,sub=None,moods=None,dur=4.2,size=76,swap=None,msize=84):
@@ -615,6 +615,37 @@ def _():
      reveal("Amara","Amara: too early?",L,"200%",AMB,100,sub="*four Christmas films<br>before lunch*",moods=[[0,"popcorn"]]),
      reveal("Toffee","Toffee: on holiday?",L,"24/7",TOF,100,sub="*has been on holiday<br>since the day he was born*",moods=[[0,"coma"]]),
      endcard("How close<br>are you? 🎄","Drop your % 👇",numbers=False),
+    ])
+
+def wrapped_box(b,x=440,y=1300):  # Toffee's box turned into a present: ribbon over the tape + round the front, a bow under his paws, a gift tag "to: Kemi"
+    svg=('<svg viewBox="0 0 360 200" width="360" height="200">'
+         '<rect x="36" y="124" width="294" height="22" fill="#d23a48"/><rect x="36" y="124" width="294" height="6" fill="#f06a76"/>'
+         '<rect x="172" y="24" width="26" height="136" fill="#d23a48"/><rect x="172" y="24" width="7" height="136" fill="#f06a76"/>'
+         '<path d="M185 40 C 140 6, 108 30, 140 56 C 156 66, 176 54, 185 40z" fill="#d23a48" stroke="#a52633" stroke-width="3"/>'
+         '<path d="M185 40 C 230 6, 262 30, 230 56 C 214 66, 194 54, 185 40z" fill="#d23a48" stroke="#a52633" stroke-width="3"/>'
+         '<path d="M180 46 l-24 40 l13 -3 l6 12 l13 -46z M190 46 l24 40 l-13 -3 l-6 12 l-13 -46z" fill="#c02f3d"/>'
+         '<ellipse cx="185" cy="42" rx="14" ry="12" fill="#e8505d" stroke="#a52633" stroke-width="3"/>'
+         '<path d="M166 60 q-50 4 -80 20" stroke="#a52633" stroke-width="2" fill="none"/>'
+         '<g transform="translate(26 70) rotate(-6)"><path d="M0 0 h70 v38 h-70z" fill="#fbf3df" stroke="#c9b48a" stroke-width="2.5"/><circle cx="62" cy="8" r="3.5" fill="#c9b48a"/>'
+         '<text x="33" y="25" font-family="Poppins,sans-serif" font-size="15" font-weight="700" fill="#c8323c" text-anchor="middle">to: Kemi</text></g></svg>')
+    b["els"].append(H(svg,x,y,360,kf=[[0.0,{"x":x,"y":y,"s":1,"o":1}]]))
+    return b
+
+@ep(36,"ep36-what-if-gift-wrapping","What If You Could See How Many Gifts Everyone's Wrapped? 🎁 #shorts",
+ "what if you could see how many gifts everyone's wrapped? 🎁 which one are you? 👇\n\nbe honest: what % of your gifts are wrapped so far? 💬\n\n#thesoftsquad #giftwrapping #christmas #december #saturday #relatable #whatif #animation #shorts",
+ ["gift wrapping","christmas","december","christmas gifts","what if","relatable","the soft squad","animation"])
+def _():
+    L="🎁 gifts wrapped"
+    return build([
+     wif_hook("What if you could see<br>how many gifts everyone<br>has wrapped? 🎁",
+        {"Milo":("12%",RED),"Kemi":("100%",GRN),"Juno":("30%",PUR),"Amara":("200%",AMB),"Toffee":("1 cat",TOF)},
+        prop=card("<small>calendar · Saturday</small>🎁 wrapping day.<br>13 days to go",40),prop_w=620,tchip=(50,30)),
+     reveal("Milo","Milo: how's it going?",L,"12%",RED,12,sub="*one gift. 40 minutes.<br>he is SO proud of it*",moods=[[0,"onegift"]]),
+     reveal("Kemi","Kemi: all done?",L,"100%",GRN,100,sub="*every gift wrapped.<br>a week ago*",moods=[[0,"gifts"]]),
+     reveal("Juno","Juno: wrapping yet?",L,"30%",PUR,30,sub="*bought a book to give.<br>reading it first*",moods=[[0,"read"]]),
+     reveal("Amara","Amara: going all out?",L,"200%",AMB,100,sub="*wrapped everyone else's too.<br>this is the paper bill*",moods=[[0,"receipt"]]),
+     wrapped_box(reveal("Toffee","Toffee: helping?",L,"1 cat",TOF,None,sub="*got wrapped<br>along with the gift*",moods=[[0,"box"]])),
+     endcard("Started<br>wrapping? 🎁","Drop your % 👇",numbers=False),
     ])
 
 if __name__=="__main__":

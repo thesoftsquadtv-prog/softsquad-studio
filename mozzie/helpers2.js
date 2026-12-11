@@ -119,6 +119,14 @@ function head(cx, cy, r, f){
   // messy tufts + one stray hair
   if (!f.noHair) for (const [x0, c, x1] of [[-30, [-48, -r * 1.5], -6], [-8, [0, -r * 1.65], 14], [10, [40, -r * 1.45], 30]]) sk(quad([x0, -r * 0.92], c, [x1, -r * 1.25]), 3);
   if (!f.noHair) sk(quad([22, -r * 0.95], [60, -r * 1.35], [44, -r * 1.55]), 1.8);
+  // ep6: sweatband round the forehead (clipped to the head) with two knot tails at his left temple
+  if (f.band){ ctx.save(); ctx.beginPath(); hp.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.clip();
+    const bt = quad([-r * 1.3, -r * 0.66], [0, -r * 0.8], [r * 1.3, -r * 0.66], 12).concat(quad([r * 1.3, -r * 0.42], [0, -r * 0.56], [-r * 1.3, -r * 0.42], 12));
+    fillPts(bt, f.band, 1); fillPts(quad([-r * 1.3, -r * 0.5], [0, -r * 0.64], [r * 1.3, -r * 0.5], 12).concat(quad([r * 1.3, -r * 0.42], [0, -r * 0.56], [-r * 1.3, -r * 0.42], 12)), '#000', 0.14);
+    for (const x of [-0.5, -0.15, 0.2, 0.55]) sk(seg([x * r, -r * 0.73 + Math.abs(x) * 10], [x * r + 2, -r * 0.51 + Math.abs(x) * 10], 2), 1.2, false, 0.3);
+    ctx.restore(); sk(quad([-r * 1.02, -r * 0.62], [0, -r * 0.8], [r * 1.02, -r * 0.62], 12), 2.4); sk(quad([-r * 1.04, -r * 0.4], [0, -r * 0.56], [r * 1.04, -r * 0.4], 12), 2.4);
+    const fl = f.bandFlap || 0;
+    for (const [dy, len] of [[-6, 1], [8, 0.8]]){ const tail = [[-r * 1.0, -r * 0.55 + dy * 0.4], [-r * 1.0 - 46 * len, -r * 0.55 + dy + 10 + fl * 12], [-r * 1.0 - 56 * len, -r * 0.55 + dy + 26 - fl * 10], [-r * 1.0 - 4, -r * 0.48 + dy * 0.5]]; fillPts(tail, f.band, 1); sk(polyl(...tail), 2.2); } }
   const lx = (f.look ? f.look[0] : 0) * 9, ly = (f.look ? f.look[1] : 0) * 8;
   const E = [[-r * 0.3, -r * 0.2], [r * 0.3, -r * 0.2]];
   for (let k = 0; k < 2; k++){
