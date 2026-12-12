@@ -415,12 +415,13 @@ def _():
      endcard("What's okay<br>for you? 🎄","Tell us below 👇",numbers=False),
     ])
 
-def noise(b,x=90,y=1060):  # loud-party music notes + sound waves on the far side of the character (x,y = where the svg sits)
+def noise(b,x=90,y=1060,t0=0.0):  # t0: delay the notes (e.g. to a meter swap)
+    T=lambda t:t+t0  # loud-party music notes + sound waves on the far side of the character (x,y = where the svg sits)
     svg=('<svg viewBox="0 0 300 260" width="300" height="260" fill="#8a7fb0">'
          '<path d="M40 60 v70" stroke="#8a7fb0" stroke-width="7"/><ellipse cx="28" cy="132" rx="16" ry="12"/><path d="M40 60 q20 6 30 24" stroke="#8a7fb0" stroke-width="7" fill="none"/>'
          '<path d="M120 20 v66 M168 8 v66 M120 20 l48 -12" stroke="#8a7fb0" stroke-width="7" fill="none"/><ellipse cx="108" cy="88" rx="15" ry="11"/><ellipse cx="156" cy="76" rx="15" ry="11"/>'
          '<path d="M220 140 q20 30 0 60 M245 125 q30 45 0 90 M270 110 q40 60 0 120" stroke="#b4a8d6" stroke-width="7" fill="none" stroke-linecap="round"/></svg>')
-    b["els"].insert(len(b["els"])-1,H(svg,x,y,300,kf=[[0.3,{"x":x,"y":y+30,"s":1,"o":0}],[0.7,{"x":x,"y":y,"s":1,"o":1}],[2.0,{"x":x,"y":y-15,"s":1.06,"o":1}],[3.4,{"x":x,"y":y,"s":1,"o":1}]]))
+    b["els"].insert(len(b["els"])-1,H(svg,x,y,300,kf=[[T(0.3),{"x":x,"y":y+30,"s":1,"o":0}],[T(0.7),{"x":x,"y":y,"s":1,"o":1}],[T(1.6),{"x":x,"y":y-15,"s":1.06,"o":1}],[T(2.6),{"x":x,"y":y,"s":1,"o":1}]]))
     return b
 
 def advent(b):  # an emptied advent calendar standing beside Toffee: every numbered door open, every mould empty, foil wrappers on the floor
@@ -646,6 +647,23 @@ def _():
      reveal("Amara","Amara: going all out?",L,"200%",AMB,100,sub="*did everyone's wrapping.<br>this is the paper bill*",moods=[[0,"receipt"]]),
      wrapped_box(reveal("Toffee","Toffee: helping?",L,"1 cat",TOF,None,sub="*got wrapped<br>along with the gift*",moods=[[0,"box"]])),
      endcard("Started<br>wrapping? 🎁","Drop your % 👇",numbers=False),
+    ])
+
+@ep(37,"ep37-what-if-sleep-debt","What If You Could See Everyone's Sleep Debt? 😴 #shorts",
+ "what if you could see everyone's sleep debt this week? 😴 which one are you? 👇\n\nbe honest: how many hours of sleep do you owe this week? 💬\n\n#thesoftsquad #sleep #sleepdebt #tired #december #sunday #relatable #whatif #animation #shorts",
+ ["sleep debt","sleep","tired","december","what if","relatable","the soft squad","animation"])
+def _():
+    L="😴 sleep debt this week"
+    return build([
+     wif_hook("What if you could see<br>everyone's sleep debt<br>this week? 😴",
+        {"Milo":("-14h",RED),"Kemi":("0h",GRN),"Juno":("-6h",PUR),"Amara":("-9h",AMB),"Toffee":("0h",TOF)},
+        prop=card("<small>sleep tracker · Sunday</small>😴 sleep debt:<br>who's winning?",40),prop_w=620,tchip=(10,70)),
+     reveal("Milo","Milo: sleeping okay?",L,"-14h",RED,None,sub="*3am. re-reading Kemi's<br>“night 🙂” text*",moods=[[0,"scroll"]]),
+     noise(reveal("Kemi","Kemi: early to bed?",L,"0h",GRN,None,sub="*in bed by 9pm.<br>the party next door wasn't*",moods=[[0,"calm"],[2.0,"deadpan"]],swap=(2.0,"-3h",GRN,None),dur=4.8),x=150,y=880,t0=1.6),
+     reveal("Juno","Juno: an early night?",L,"-6h",PUR,None,sub="*“one more chapter.”<br>it's chapter 31*",moods=[[0,"read"]]),
+     reveal("Amara","Amara: up late again?",L,"-9h",AMB,None,sub="*wrapped everyone's gifts.<br>finished at 2am*",moods=[[0,"gifts"]]),
+     reveal("Toffee","Toffee: in debt too?",L,"0h",TOF,None,sub="*naps 20 hours a day.<br>owes nobody anything*",moods=[[0,"coma"]]),
+     endcard("How tired<br>are you? 😴","Drop your hours 👇",numbers=False),
     ])
 
 if __name__=="__main__":

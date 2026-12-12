@@ -1,0 +1,261 @@
+<!doctype html><html><head><style>@font-face{font-family:Hand;src:url(PatrickHand.ttf)}body{margin:0;background:#000}</style></head>
+<body><canvas id=c width=2160 height=3840></canvas>
+<script>const W = 1080, H = 1920, FPS = 24, DUR = 15.5;</script>
+<script src="helpers2.js"></script><script>
+// I Am Dougie ep7 "Microwave Egg": the box says boil 10 minutes. Dougie puts the egg in the microwave instead, cranks the dial
+// to MAX and watches with his face at the glass. DING — nothing happened. Smug, he holds the egg up by his face... POP.
+// Egg all over his face. Cut to the carton: "do not microwave eggs in the shell". "!" — shaky thumbs-up, a drip falls on the thumb.
+const CT = 1250, FL = 1440, FY = 1492;     // worktop front edge, floor line at the counter base, his feet (in front of the counter)
+const MW = {x0: 560, x1: 880, top: 952, bot: CT - 18, wx0: 580, wx1: 768, wy0: 982, wy1: 1196};   // microwave body + door window
+const DIAL = [824, 1088], DISP = [824, 1004];
+const BOWL = [630, 1176];                   // bowl on the turntable (inside)
+const YOLK = '#f4b42e', YOLK_D = '#d98a17', WHITE = '#fbf7e6', SHELL = '#f6efd9';
+
+// ---------- kitchen ----------
+function kitchen(t){
+  ctx.fillStyle = '#ece6cf'; ctx.fillRect(-300, -300, W + 600, H + 600);
+  ctx.save(); ctx.globalAlpha = 0.16; for (let i = 0; i < 60; i++){ const x = hash(i, 41) * 1300 - 100, y = hash(i, 43) * 900 - 100; ctx.strokeStyle = '#8a8068'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 26, y - 30); ctx.stroke(); } ctx.restore();
+  fillPts([[-300, -300], [1400, -300], [1400, 400], [-300, 400]], '#cdcbbd', 1); sk(seg([-300, 400], [1400, 400], 12), 3);
+  // window (morning) left
+  const wn = [[90, 500], [400, 500], [400, 850], [90, 850]];
+  fillPts(wn, '#cfe0dc', 1); fillPts(circ(320, 590, 32, 32), '#f8f0c6', 0.9);
+  for (const [cx, cy] of [[170, 630], [228, 612], [290, 640]]) fillPts(circ(cx, cy, 40, 17), '#eef3ef', 0.9);
+  sk(polyl(...wn, wn[0]), 3.4); sk(seg([245, 500], [245, 850], 5), 2.4); sk(seg([90, 675], [400, 675], 5), 2.4);
+  fillPts([[76, 850], [414, 850], [422, 874], [68, 874]], '#e0d8be', 1); sk(polyl([76, 850], [414, 850], [422, 874], [68, 874], [76, 850]), 2.6);
+  // upper cabinets right, kept ≥ 40 px inside the frame
+  for (const x0 of [620, 800]){ const c = [[x0, 420], [x0 + 160, 420], [x0 + 160, 760], [x0, 760]]; fillPts(c, '#d9cba4', 1); sk(polyl(...c, c[0]), 3); sk(polyl([x0 + 18, 440], [x0 + 142, 440], [x0 + 142, 740], [x0 + 18, 740], [x0 + 18, 440]), 1.6); sk(seg([x0 + (x0 === 620 ? 140 : 22), 690], [x0 + (x0 === 620 ? 140 : 22), 730], 2), 3.4); }
+  // tiled backsplash
+  fillPts([[-300, 1000], [1400, 1000], [1400, CT - 40], [-300, CT - 40]], '#e4e2d6', 1);
+  ctx.save(); ctx.globalAlpha = 0.6; for (let r = 0; r < 5; r++){ const y = 1000 + r * 42; sk(seg([-300, y], [1400, y], 14), 1.3, false, 1); for (let c = 0; c < 26; c++){ const x = -300 + c * 70 + (r % 2) * 35; sk(seg([x, y], [x, Math.min(y + 42, CT - 40)], 1), 1.2, false, 0.8); } } ctx.restore();
+  sk(seg([-300, 1000], [1400, 1000], 12), 2.6);
+}
+function counter(){
+  const top = [[-300, CT - 40], [1400, CT - 40], [1400, CT], [-300, CT]]; fillPts(top, '#d8c7a0', 1); sk(seg([-300, CT - 40], [1400, CT - 40], 14), 3); sk(seg([-300, CT], [1400, CT], 14), 3.2);
+  fillPts([[-300, CT], [1400, CT], [1400, CT + 22], [-300, CT + 22]], '#b9a57c', 1); sk(seg([-300, CT + 22], [1400, CT + 22], 14), 2.4);
+  fillPts([[-300, CT + 22], [1400, CT + 22], [1400, FL], [-300, FL]], '#c7b088', 1);
+  for (const x of [40, 330, 620, 910]){ sk(polyl([x, CT + 40], [x + 260, CT + 40], [x + 260, FL - 30], [x, FL - 30], [x, CT + 40]), 2.6); sk(seg([x + 100, CT + 70], [x + 160, CT + 70], 2), 4.4, false, 0.3); }
+  fillPts([[-300, FL - 22], [1400, FL - 22], [1400, FL], [-300, FL]], '#8f7d5e', 1); sk(seg([-300, FL - 22], [1400, FL - 22], 14), 2);
+  hatch(-300, CT + 22, 1400, CT + 50, 22, 0.18);
+  // floor tiles converging toward the counter
+  fillPts([[-300, FL], [1400, FL], [1400, 2400], [-300, 2400]], '#d6cdb2', 1); sk(seg([-300, FL], [1400, FL], 14), 3);
+  for (let i = -7; i <= 8; i++) sk(seg([540 + i * 120, FL], [540 + i * 260, 2300], 6), 1.3, false, 1);
+  for (const y of [1520, 1640, 1820]) sk(seg([-300, y], [1400, y], 12), 1.3, false, 1);
+}
+// egg carton on the worktop (left): a closed pulp carton with a printed label; the small print is the punchline
+function carton(){
+  const c = [[146, CT - 96], [342, CT - 96], [350, CT - 26], [138, CT - 26]]; fillPts(circ(244, CT - 24, 116, 9), '#6b5f4a', 0.25);
+  fillPts(c, '#d8cdb0', 1);
+  for (let i = 0; i < 4; i++){ const x = 154 + i * 48; sk(quad([x, CT - 96], [x + 24, CT - 116], [x + 48, CT - 96], 6), 2.2); fillPts(quad([x, CT - 96], [x + 24, CT - 116], [x + 48, CT - 96], 6), '#d8cdb0', 1); }
+  sk(polyl(...c, c[0]), 3);
+  const lb = [[168, CT - 88], [320, CT - 88], [324, CT - 36], [164, CT - 36]]; fillPts(lb, '#f5efda', 1); sk(polyl(...lb, lb[0]), 2);
+  ctx.save(); ctx.textAlign = 'center'; ctx.fillStyle = '#c0492f'; ctx.font = '22px Hand'; ctx.fillText('FARM EGGS', 244, CT - 64);
+  ctx.fillStyle = '#b8321f'; ctx.font = '10px Hand'; ctx.fillText('DO NOT MICROWAVE', 244, CT - 50); ctx.fillStyle = '#5a4f3f'; ctx.font = '9px Hand'; ctx.fillText('eggs in shell · boil 10 min', 244, CT - 40); ctx.restore();
+}
+
+// ---------- microwave ----------
+function eggShape(x, y, s = 1, a = 0){ const p = []; for (let i = 0; i <= 30; i++){ const u = i / 30 * Math.PI * 2; const k = 1 + 0.1 * Math.sin(u); p.push([x + (Math.cos(u) * 21 * s) * Math.cos(a) - (Math.sin(u) * 27 * s * k) * Math.sin(a), y + (Math.cos(u) * 21 * s) * Math.sin(a) + (Math.sin(u) * 27 * s * k) * Math.cos(a) - 4 * s]); } return p; }
+function egg(x, y, s = 1, a = 0){ const p = eggShape(x, y, s, a); fillPts(p, '#efdcb4', 1);
+  ctx.save(); ctx.beginPath(); p.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath(); ctx.clip(); fillPts(circ(x + 10 * s, y + 8 * s, 22 * s, 26 * s), '#c9a878', 0.5); for (let k = 0; k < 7; k++) fillPts(circ(x + (hash(k, 3) - 0.5) * 28 * s, y + (hash(k, 4) - 0.5) * 40 * s, 1.6, 1.6), '#b58f5e', 0.6); fillPts(circ(x - 7 * s, y - 13 * s, 4 * s, 6 * s), '#fbf3e0', 0.7); ctx.restore();
+  sk(p, 2.8 * Math.min(1.3, s), true, 0.5); }
+function bowl(x, y, eggIn, ex, shake){
+  if (eggIn) egg(x + ex + shake, y - 26, 1, shake * 0.04);
+  const b = quad([x - 44, y - 16], [x, y + 26], [x + 44, y - 16], 12).concat([[x - 44, y - 16]]); fillPts(b, '#7aa0b8', 1); sk(b, 2.8);
+  sk(circ(x, y - 16, 44, 7, 0, Math.PI), 2.2);
+}
+function microwave(t, s){   // s: {on, door 0..1, disp, eggIn, ex, shake}
+  const {x0, x1, top, bot, wx0, wx1, wy0, wy1} = MW;
+  fillPts(circ((x0 + x1) / 2, bot + 6, 175, 10), '#5c513f', 0.3);
+  const body = [[x0, top], [x1, top], [x1, bot], [x0, bot]]; fillPts(body, '#e9e6dc', 1);
+  fillPts([[x0, top], [x1, top], [x1, top + 14], [x0, top + 14]], '#fff', 0.5);
+  // the cavity (seen when the door is open, and dimly through the glass)
+  const cav = [[wx0, wy0], [wx1, wy0], [wx1, wy1], [wx0, wy1]];
+  const lit = s.on || s.door > 0.05;
+  fillPts(cav, lit ? '#efe2b0' : '#4a504b', 1);
+  fillPts([[wx0, wy1 - 34], [wx1, wy1 - 34], [wx1, wy1], [wx0, wy1]], lit ? '#d9c98f' : '#3d423e', 1);
+  fillPts(circ(BOWL[0] + 20, BOWL[1] + 4, 88, 12), lit ? '#c9b77c' : '#363a37', 1); sk(circ(BOWL[0] + 20, BOWL[1] + 4, 88, 12), 1.8, false, 0.4);   // glass turntable
+  bowl(BOWL[0], BOWL[1], s.eggIn, s.ex || 0, s.shake || 0);
+  if (s.on){ ctx.save(); ctx.globalCompositeOperation = 'lighter'; fillPts(circ((wx0 + wx1) / 2, (wy0 + wy1) / 2, 120, 110), '#6b4a10', 0.35); ctx.restore(); }
+  const d = s.door;
+  if (d < 0.02){   // closed door: glass with the dotted mesh + a reflection streak
+    fillPts(cav, '#20261f', s.on ? 0.12 : 0.45);
+    ctx.save(); ctx.globalAlpha = s.on ? 0.18 : 0.3; for (let y = wy0 + 8; y < wy1; y += 12) for (let x = wx0 + 8; x < wx1; x += 12) { ctx.fillStyle = '#111'; ctx.fillRect(x, y, 3, 3); } ctx.restore();
+    fillPts([[wx0 + 20, wy0 + 10], [wx0 + 60, wy0 + 10], [wx0 + 18, wy1 - 20], [wx0 + 4, wy1 - 20]], '#fff', 0.14);
+    sk(polyl(...cav, cav[0]), 3);
+    fillPts([[wx1 - 2, wy0 + 30], [wx1 + 10, wy0 + 30], [wx1 + 10, wy1 - 30], [wx1 - 2, wy1 - 30]], '#c9c5b8', 1); sk(polyl([wx1 - 2, wy0 + 30], [wx1 + 10, wy0 + 30], [wx1 + 10, wy1 - 30], [wx1 - 2, wy1 - 30]), 2.2);   // door handle
+    sk(polyl([x0 + 6, top + 18], [wx1 + 16, top + 18], [wx1 + 16, bot - 12], [x0 + 6, bot - 12], [x0 + 6, top + 18]), 2);   // door outline
+  } else { sk(polyl(...cav, cav[0]), 3); }
+  // control panel
+  fillPts([[wx1 + 22, top + 18], [x1 - 10, top + 18], [x1 - 10, bot - 12], [wx1 + 22, bot - 12]], '#dcd8cb', 1); sk(polyl([wx1 + 22, top + 18], [x1 - 10, top + 18], [x1 - 10, bot - 12], [wx1 + 22, bot - 12], [wx1 + 22, top + 18]), 2);
+  const ds = [[DISP[0] - 36, DISP[1] - 16], [DISP[0] + 36, DISP[1] - 16], [DISP[0] + 36, DISP[1] + 16], [DISP[0] - 36, DISP[1] + 16]]; fillPts(ds, '#2c3a30', 1); sk(polyl(...ds, ds[0]), 2);
+  if (s.disp){ ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = s.dispCol || '#9fe0a8'; ctx.font = (s.dispSize || 24) + 'px Hand'; ctx.globalAlpha = s.blink ? (Math.floor(t * 4) % 2 ? 0.3 : 1) : 1; ctx.fillText(s.disp, DISP[0], DISP[1] + 1); ctx.restore(); }
+  dial(s.dial || 0);
+  for (let k = 0; k < 4; k++){ const b = [[DIAL[0] - 26, 1150 + k * 0], [DIAL[0] + 26, 1150], [DIAL[0] + 26, 1170], [DIAL[0] - 26, 1170]]; if (k) break; fillPts(b, '#c9c5b8', 1); sk(polyl(...b, b[0]), 2); ctx.save(); ctx.textAlign = 'center'; ctx.fillStyle = '#5a4f3f'; ctx.font = '11px Hand'; ctx.fillText('OPEN', DIAL[0], 1164); ctx.restore(); }
+  sk(polyl(...body, body[0]), 3.4);
+  for (const x of [x0 + 24, x1 - 24]){ const f = [[x - 14, bot], [x + 14, bot], [x + 12, bot + 10], [x - 12, bot + 10]]; fillPts(f, '#6b6558', 1); }
+  // the door swung open toward us (hinged on the left): its inside face with the window, seen nearly edge-on
+  if (d >= 0.02){ const th = d * 1.35, w = wx1 + 16 - x0, fx = x0 + w * Math.cos(th) - w * Math.sin(th) * 0.5, dy = 26 * Math.sin(th);
+    const dp = [[x0, top + 16], [fx, top + 16 - dy], [fx, bot - 10 + dy], [x0, bot - 10]]; fillPts(dp, '#d9d5c8', 1);
+    const gi = [[lerp(x0, fx, 0.12), lerp(top + 16, top + 16 - dy, 0.12) + 22], [lerp(x0, fx, 0.88), lerp(top + 16, top + 16 - dy, 0.88) + 22], [lerp(x0, fx, 0.88), lerp(bot - 10, bot - 10 + dy, 0.88) - 22], [lerp(x0, fx, 0.12), lerp(bot - 10, bot - 10 + dy, 0.12) - 22]];
+    fillPts(gi, '#4a504b', 1); fillPts(gi, '#fff', 0.1); sk(polyl(...gi, gi[0]), 2); sk(polyl(...dp, dp[0]), 3); }
+}
+function dial(v){   // v 0..1: pointer from 1 min (lower left) round to MAX (lower right)
+  const [x, y] = DIAL; ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#5a4f3f'; ctx.font = '10px Hand';
+  [['1', -2.4], ['2', -1.6], ['5', -0.6], ['10', 0.5], ['MAX', 1.3]].forEach(([l, a]) => { const aa = a - Math.PI / 2; ctx.fillText(l, x + Math.cos(aa) * 42, y + Math.sin(aa) * 42); sk(seg([x + Math.cos(aa) * 30, y + Math.sin(aa) * 30], [x + Math.cos(aa) * 34, y + Math.sin(aa) * 34], 1), 1.4, false, 0.2); });
+  ctx.fillStyle = '#d9503f'; ctx.fillText('', 0, 0); ctx.restore();
+  fillPts(circ(x, y, 26, 26), '#f2efe6', 1); sk(circ(x, y, 26, 26), 2.6);
+  const a = lerp(-2.4, 1.3, v) - Math.PI / 2; ctx.save(); ctx.translate(x, y); ctx.rotate(a + Math.PI / 2);
+  const g = [[-6, -24], [6, -24], [5, 6], [-5, 6]]; fillPts(g, '#c9c5b8', 1); sk(polyl(...g, g[0]), 2); sk(seg([0, -20], [0, -8], 1), 2.6, false, 0.2); ctx.restore();
+}
+
+// ---------- egg on his face (head-local, r = 84; eyes at (±25, -17)) ----------
+function glop(x, y, rx, ry, seed, col, a = 0.96){ const p = []; for (let i = 0; i <= 26; i++){ const u = i / 26 * Math.PI * 2; const k = 0.8 + 0.22 * Math.sin(u * 3 + seed) + 0.1 * Math.sin(u * 7 + seed * 2); p.push([x + Math.cos(u) * rx * k, y + Math.sin(u) * ry * k]); } fillPts(p, col, a); return p; }
+function eggFace(k, t, drip){
+  if (k <= 0) return;
+  const goo = (x, y, rx, ry, sd) => { ctx.save(); ctx.filter = 'blur(1.2px)'; glop(x, y, rx * k, ry * k, sd, '#e6dcb8', 1); glop(x - 1, y - 2, rx * k * 0.9, ry * k * 0.84, sd, WHITE, 1); ctx.restore();
+    ctx.save(); ctx.strokeStyle = '#ffffff'; ctx.lineCap = 'round'; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.arc(x - rx * 0.25 * k, y - ry * 0.15 * k, Math.min(rx, ry) * 0.45 * k, 3.6, 4.6); ctx.stroke(); ctx.restore(); };
+  goo(-8, -58, 52, 15, 1); goo(-58, 22, 24, 30, 2); goo(-14, 66, 40, 15, 4);
+  for (const [x, y, l] of [[-36, -48, 26], [-62, 46, 30], [-22, 76, 20 + drip * 26]]){ ctx.save(); ctx.filter = 'blur(1px)'; const d = quad([x - 6, y], [x - 7, y + l * 0.6], [x, y + l], 6).concat(quad([x, y + l], [x + 7, y + l * 0.6], [x + 6, y], 6)); fillPts(d, WHITE, k); fillPts(circ(x, y + l, 6.5, 6.5), WHITE, k); ctx.restore(); }
+  const yp = circ(26, 20, 34 * k, 28 * k); fillPts(yp, YOLK, 1); sk(yp, 2.4, true, 0.3);
+  for (const [x, l] of [[18, 30 + drip * 18], [40, 18]]){ const run = quad([x - 7, 40], [x - 8, 40 + l * 0.6], [x, 40 + l], 6).concat(quad([x, 40 + l], [x + 8, 40 + l * 0.6], [x + 7, 40], 6)); fillPts(run, YOLK, 1); fillPts(circ(x, 40 + l, 7.5, 7.5), YOLK, 1); sk(circ(x, 40 + l, 7.5, 7.5, 0.2, 2.9), 1.6, false, 0.2); }
+  fillPts(circ(34, 28, 16, 10), YOLK_D, 0.3); fillPts(circ(16, 10, 8, 5), '#fff6cc', 0.9);
+  for (const [x, y, a] of [[-30, -66, 0.3], [62, 4, 1.1], [-72, 16, 2.2]]){ ctx.save(); ctx.translate(x, y); ctx.rotate(a); const sh = quad([-8, 2], [0, -6], [8, 2], 5).concat(quad([8, 2], [0, -1], [-8, 2], 5)); fillPts(sh, SHELL, 1); ctx.strokeStyle = '#9c8a68'; ctx.lineWidth = 1.2; ctx.beginPath(); sh.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath(); ctx.stroke(); ctx.restore(); }
+}
+// the pop: a splash burst (white petals + yolk core), droplets + shell shards flying, around the egg in his hand
+function splat(x, y, u, hd){ const f = Math.floor(u * 24);
+  if (hd){ const arm = []; const n = 14; for (let i = 0; i <= n; i++){ const k = i / n; const w = lerp(26, 70, k) * (0.85 + 0.15 * Math.sin(i * 2.1 + f)); const px = lerp(x, hd[0], k), py = lerp(y, hd[1], k); arm.push([px, py - w]); } for (let i = n; i >= 0; i--){ const k = i / n; const w = lerp(26, 70, k) * (0.85 + 0.15 * Math.sin(i * 1.7 - f)); arm.push([lerp(x, hd[0], k), lerp(y, hd[1], k) + w]); } fillPts(arm, WHITE, 1); sk(arm, 3, true, 0.6); fillPts(circ(lerp(x, hd[0], 0.7), lerp(y, hd[1], 0.7), 26, 20), YOLK, 1); }
+  const pts = []; for (let i = 0; i <= 40; i++){ const a = i / 40 * Math.PI * 2; const r = (36 + 44 * Math.min(1, u * 3)) * (0.75 + 0.35 * Math.abs(Math.sin(a * 5 + 0.5)) + 0.06 * Math.sin(a * 13 + f)); pts.push([x + Math.cos(a) * r, y + Math.sin(a) * r * 0.9]); }
+  fillPts(pts, WHITE, 1);
+  ctx.save(); ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.clip(); fillPts(circ(x + 20, y + 150, 220, 90), '#e8dfc2', 1); ctx.restore();
+  sk(pts, 3.4, true);
+  const yc = glop(x - 2, y + 2, 22, 18, 4 + f, YOLK, 1); fillPts(yc, YOLK, 1); fillPts(circ(x + 12, y + 10, 30, 22), YOLK_D, 0.35); sk(yc, 3, true, 0.5); fillPts(circ(x - 10, y - 12, 13, 8), '#fff6cc', 0.85);
+  for (let q = 0; q < 10; q++){ const a = -1.3 + q / 9 * 2.6, r = 90 + 80 * u + 20 * hash(q, 9); const dx = x + Math.cos(a) * r, dy = y + Math.sin(a) * r * 0.9;
+    if (q % 3 === 0){ ctx.save(); ctx.translate(dx, dy); ctx.rotate(a + f); const sh = [[-14, -8], [12, -12], [16, 6], [-2, 12], [-16, 4]]; fillPts(sh, SHELL, 1); sk(polyl(...sh, sh[0]), 2.2, false, 0.2); ctx.restore(); }
+    else { const dr = circ(dx, dy, 13, 13); fillPts(dr, q % 2 ? YOLK : WHITE, 1); sk(dr, 2.2, true, 0.3); sk(seg([x + Math.cos(a) * (r - 90), y + Math.sin(a) * (r - 90) * 0.9], [x + Math.cos(a) * (r - 30), y + Math.sin(a) * (r - 30) * 0.9], 2), 2.2, false, 0.3); } }
+}
+
+// ---------- Dougie ----------
+const ARMS0 = [[[-96, -280], [-90, -200]], [[100, -280], [96, -196]]];
+function doug(x, fy, o){
+  ctx.save(); ctx.translate(x, fy); ctx.rotate(o.tilt || 0); ctx.scale(1 - (o.sq || 0) * 0.45, 1 + (o.sq || 0));
+  stick({neck: [0, -390], hip: [6, -150], legs: o.legs || [[[-40, -80], [-54, 0]], [[50, -80], [50, 0]]], arms: o.arms || ARMS0});
+  head(0, -470, 84, o.face);
+  if (o.egg){ ctx.save(); ctx.translate(0, -470); ctx.rotate(o.face.tilt || 0); eggFace(o.egg, o.face.t, o.drip || 0); ctx.restore(); }
+  ctx.restore();
+}
+const L2W = (p, o, x0, y0) => { const c = Math.cos(o.tilt || 0), s = Math.sin(o.tilt || 0), sx = 1 - (o.sq || 0) * 0.45, sy = 1 + (o.sq || 0); const x = p[0] * sx, y = p[1] * sy; return [x0 + x * c - y * s, y0 + x * s + y * c]; };
+const lerp2 = (a, b, k) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k)];
+const lerpPose = (A, B, k) => A.map((pr, i) => [lerp2(pr[0], B[i][0], k), lerp2(pr[1], B[i][1], k)]);
+// an egg held up in the fingertips: the egg sits on the mitt, three fingers curl over its lower front, thumb up its left side
+function eggHeld(h, shake = 0){ const ex = h[0] + 4 + shake, ey = h[1] - 34;
+  egg(ex, ey, 1.25, shake * 0.03);
+  // two fingertips curling round the right side of the egg (rounded tips), thumb pressed across its front-left
+  for (const [dy, l] of [[-6, 1], [10, 0.9]]){ const f = quad([ex + 14, ey + dy + 16], [ex + 34 * l, ey + dy + 6], [ex + 24 * l, ey + dy - 8], 6); tube(f, 12, SKIN); }
+  tube(quad([ex - 30, ey + 26], [ex - 20, ey + 6], [ex - 6, ey - 2], 6), 14, SKIN);
+  sk(circ(ex - 5, ey - 2, 3, 2.4), 1.2, false, 0.2); }
+function fist(h, wilt = 0){ const [x, y] = h; const f = circ(x + 2, y + 4, 25, 28); fillPts(f, SKIN, 1); sk(f, 3, true);
+  for (let i = 0; i < 3; i++){ const yy = y - 6 + i * 12; sk(quad([x + 4, yy], [x + 22, yy + 3], [x + 26, yy + 8], 4), 1.8, false, 0.4); }
+  tube(quad([x - 12, y - 12], [x - 16 - wilt * 24, y - 30 + wilt * 22], [x - 8 - wilt * 34, y - 42 + wilt * 38], 6), 16, SKIN); }
+function word(txt, x, y, a, sz, t, t0, col = '#ffd36b'){ ctx.save(); ctx.translate(x, y); ctx.rotate(a); const s = 1 + 0.25 * Math.exp(-(t - t0) * 10); ctx.scale(s, s); ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.font = sz + 'px Hand'; ctx.strokeStyle = INK; ctx.lineWidth = sz * 0.11; ctx.strokeText(txt, 0, 0); ctx.fillStyle = col; ctx.fillText(txt, 0, 0); ctx.restore(); }
+
+// poses (local, feet at 0; counter top ≈ -280 at his position)
+const HOLD = [[[-110, -270], [-118, -205]], [[175, -300], [150, -420]]];
+const REACH = [[[-110, -270], [-118, -205]], [[175, -330], [262, -300]]];
+const LEAN = [[[-100, -250], [-60, -200]], [[120, -250], [150, -205]]];   // hands braced on his knees-ish / thighs while he stares
+const SMUG = [[[-110, -270], [-118, -205]], [[215, -282], [176, -440]]];   // egg up beside his face
+const THUMB = [[[-110, -270], [-118, -205]], [[165, -300], [200, -400]]];
+const EMPTY = [[[-110, -270], [-118, -205]], [[215, -282], [180, -432]]];
+
+// ---------- the film ----------
+const bounce = (t, t0, amp, k = 7) => t > t0 ? amp * Math.exp(-(t - t0) * k) * Math.cos((t - t0) * 22) : 0;
+const WIDE = [520, 1130, 1.4];
+const TDIAL = 2.4, TON = 3.75, TDING = 7.0, TCU = 7.6, TPOP = 9.6, TCART = 11.7, TREAL = 12.6, TEND = 13.5;
+const SHOTS = [[0.0, ...WIDE], [TDIAL, DIAL[0] - 20, DIAL[1] - 10, 3.4], [TON, ...WIDE], [5.4, 600, 1080, 2.5], [TDING, ...WIDE], [TCU, 0, 0, 2.3, 'face'], [TCART, 250, CT - 70, 4.2], [TREAL, 0, 0, 1.9, 'real'], [TEND, ...WIDE]];
+function render(t0){
+  const frame = Math.round(t0 * FPS); const t = Math.floor(t0 * 12) / 12;   // on twos
+  BOIL = Math.floor(t * 6) % 3; SALT = 0;
+  let cam = SHOTS[0]; for (const s of SHOTS) if (t >= s[0]) cam = s;
+
+  // ---- state ----
+  let x = 430, fy = FY, arms = HOLD, tilt = 0, sq = 0, eggHand = true, eggOnFace = 0, drip = 0, thumbs = false, wilt = 0;
+  let face = {eyes: 'tired', mouth: 'smile', brow: -0.6, t, look: [0.9, -0.6]};
+  const mw = {on: false, door: 1, disp: '', eggIn: false, ex: 0, shake: 0, dial: 0};
+  // A: the egg held up, smug; reaches into the open microwave and leaves it in the bowl
+  if (t >= 1.2 && t < TDIAL){ const k = ss((t - 1.2) / 0.6); arms = lerpPose(HOLD, REACH, k); face = {eyes: 'tired', mouth: 'smile', brow: -0.6, t, look: [1, 0.3]};
+    if (t >= 1.95){ eggHand = false; mw.eggIn = true; arms = lerpPose(REACH, ARMS0, ss((t - 1.95) / 0.35)); } }
+  // B: CU — his mitt cranks the dial from 1 to MAX (door now shut)
+  if (t >= TDIAL){ eggHand = false; mw.eggIn = true; mw.door = 0; x = 600; arms = ARMS0; mw.dial = ss((t - 2.75) / 0.5); mw.disp = '0:' + String(Math.round(mw.dial * 120) % 60).padStart(2, '0'); if (mw.dial > 0.5) mw.disp = Math.floor(mw.dial * 120 / 60) + ':' + String(Math.round(mw.dial * 120) % 60).padStart(2, '0'); }
+  // C: on — light, hum, turntable; he leans in with his face right at the glass
+  if (t >= TON && t < TDING){ mw.on = true; const left = Math.max(0, 120 - Math.floor((t - TON) * 37)); mw.disp = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0'); mw.dispCol = '#ffb35c';
+    mw.ex = 8 * Math.sin((t - TON) * 2 * Math.PI / 4);
+    mw.shake = t > 5.8 ? Math.sin(t * 70) * 3 * ss((t - 5.8) / 0.8) : 0;
+    tilt = 0.2 * ss((t - TON) / 0.4); x = 450; arms = LEAN; face = {eyes: 'wide', mouth: 'o', brow: 0.6, t, look: [1, 0.5]};
+    if (t > 6.2) face = {eyes: 'wide', mouth: 'grit', brow: 1, t, look: [1, 0.6], sweat: 0.7}; }
+  // D: DING — nothing happened. He straightens up, smug again
+  if (t >= TDING && t < TCU){ mw.on = false; mw.disp = '0:00'; mw.dispCol = '#9fe0a8'; mw.blink = true; x = 450; tilt = 0.2 * (1 - ss((t - TDING - 0.15) / 0.3)); arms = lerpPose(LEAN, ARMS0, ss((t - TDING - 0.15) / 0.3));
+    face = {eyes: 'wide', mouth: 'o', brow: 0.8, t, look: [1, 0.3]}; if (t > TDING + 0.3) face = {eyes: 'tired', mouth: 'smile', brow: -0.7, t, look: [0.2, 0]}; }
+  // E: CU — the egg held up by his face, door open behind him; the egg trembles... POP
+  if (t >= TCU){ x = 450; mw.door = 1; mw.eggIn = false; mw.disp = '0:00'; arms = SMUG; eggHand = true; face = {eyes: 'tired', mouth: 'smile', brow: -0.7, t, look: [1, -0.4]};
+    if (t > 8.9) face = {eyes: 'tired', mouth: 'smile', brow: -0.9, t, look: [1, -0.6]}; }
+  if (t >= TPOP){ eggHand = false; arms = EMPTY; eggOnFace = ss((t - TPOP - 0.08) / 0.12); sq = bounce(t, TPOP, -0.08);
+    face = {eyes: 'wide', mouth: 'flat', brow: 0.9, t, look: [0, 0]};
+    if ((t > 10.6 && t < 10.8) || (t > 11.1 && t < 11.3)) face = {eyes: 'closed', mouth: 'flat', brow: 0.9, t};
+    drip = ss((t - 10.2) / 1.2); }
+  if (t >= TREAL){ face = {eyes: 'wide', mouth: 'o', brow: 1, t, look: [-1, 0.7]}; sq = bounce(t, TREAL, 0.06); }
+  if (t >= TEND){ face = {eyes: 'tired', mouth: 'wobble', brow: 0.8, t, look: [0.3, 0]}; arms = lerpPose(EMPTY, THUMB, ss((t - TEND - 0.2) / 0.3)); thumbs = t > TEND + 0.4;
+    wilt = 0.6 * ss((t - 14.5) / 0.4); drip = 1; }
+
+  // ---- camera ----
+  const o = {tilt, sq};
+  let cx = cam[1], cy = cam[2]; if (cam[4] === 'face'){ const hd = L2W([0, -470], o, x, fy); cx = hd[0] + 40; cy = hd[1] + 30; } if (cam[4] === 'real'){ const hd = L2W([0, -470], o, x, fy); cx = hd[0] - 150; cy = hd[1] + 110; }
+  const shake = Math.max(win(t, TPOP, TPOP + 0.35, 0.03), win(t, TDING, TDING + 0.2, 0.03) * 0.3);
+  ctx.setTransform(2, 0, 0, 2, 0, 0);
+  ctx.translate(W / 2 + (hash(frame, 1) - 0.5) * 30 * shake, H / 2 + (hash(frame, 2) - 0.5) * 30 * shake);
+  ctx.scale(cam[3], cam[3]); ctx.translate(-cx, -cy);
+
+  kitchen(t);
+  counter();
+  carton();
+  microwave(t, mw);
+  // his mitt on the dial in the CU (the arm comes in from the left, the mitt wraps the grip)
+  if (t >= TDIAL && t < TON){ const a = lerp(-2.4, 1.3, mw.dial) - Math.PI / 2, [dx, dy] = DIAL;
+    const gx = dx + Math.cos(a) * 4, gy = dy + Math.sin(a) * 4;
+    tube(quad([dx - 260, dy + 140], [dx - 120, dy + 60], [gx - 30, gy + 8], 8), 20, SKIN); tube(quad([dx - 260, dy + 140], [dx - 200, dy + 110], [dx - 150, dy + 86], 4), 38, SHIRT);
+    const palm = circ(gx - 22, gy + 6, 22, 19); fillPts(palm, SKIN, 1); sk(palm, 3);
+    for (let i = 0; i < 3; i++){ const yy = gy - 14 + i * 11; tube(quad([gx - 12, yy + 3], [gx + 2, yy - 1], [gx + 8, yy + 4], 4), 9, SKIN); }
+     }
+  if (t < TDIAL || t >= TON){
+    doug(x, fy, {arms, face, tilt, sq, egg: eggOnFace, drip});
+    const hw = L2W(arms[1][1], o, x, fy);
+    if (eggHand) eggHeld(hw, t > 8.9 && t < TPOP ? Math.sin(t * 80) * 2.5 * ss((t - 8.9) / 0.5) : 0);
+    if (thumbs) fist(hw, wilt);
+    if (t >= TPOP && t < TEND){ for (const [dx, dy, a] of [[18, -36, 0.4], [-6, -24, 2.1]]){ ctx.save(); ctx.translate(hw[0] + dx, hw[1] + dy); ctx.rotate(a); const sh = quad([-8, 2], [0, -6], [8, 2], 5).concat(quad([8, 2], [0, -1], [-8, 2], 5)); fillPts(sh, SHELL, 1); ctx.strokeStyle = '#9c8a68'; ctx.lineWidth = 1.2; ctx.beginPath(); sh.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath(); ctx.stroke(); ctx.restore(); } }
+    // the egg trembling before it goes: little tick marks
+    if (eggHand && t > 8.9 && t < TPOP){ ctx.save(); ctx.globalAlpha = Math.floor(t * 12) % 2 ? 1 : 0.4; for (const a of [-2.4, -1.6, -0.8]) sk(seg([hw[0] + 6 + Math.cos(a) * 36, hw[1] - 34 + Math.sin(a) * 40], [hw[0] + 6 + Math.cos(a) * 52, hw[1] - 34 + Math.sin(a) * 56], 1), 2.2, false, 0.2); ctx.restore(); }
+    // the drip that falls off his chin onto the thumb at the end
+    if (t >= 14.1 && t < 14.6){ const hd = L2W([-16, -470 + 120], o, x, fy), u = (t - 14.1) / 0.4, py = lerp(hd[1], hd[1] + 110, Math.min(1, u * u));
+      const d = quad([hd[0] - 7, py - 8], [hd[0] - 8, py + 8], [hd[0], py + 14], 5).concat(quad([hd[0], py + 14], [hd[0] + 8, py + 8], [hd[0] + 7, py - 8], 5)); if (u < 1) { fillPts(d, YOLK, 1); sk(d, 1.8, true, 0.3); } }
+  }
+  // the egg trembling in the bowl: tick marks around it
+  if (mw.on && t > 5.8){ ctx.save(); ctx.globalAlpha = Math.floor(t * 12) % 2 ? 1 : 0.35; const ex = BOWL[0] + mw.ex, ey = BOWL[1] - 30; for (const a of [-2.5, -1.57, -0.6]) sk(seg([ex + Math.cos(a) * 36, ey + Math.sin(a) * 40], [ex + Math.cos(a) * 50, ey + Math.sin(a) * 54], 1), 2, false, 0.2); ctx.restore(); }
+  if (t >= TPOP && t < TPOP + 0.25){ const hw = L2W(SMUG[1][1], o, x, fy), hd = L2W([0, -470], o, x, fy); splat(hw[0] + 4, hw[1] - 34, (t - TPOP) / 0.25, hd); }
+  if (t >= TPOP && t < TPOP + 0.7){ const hd = L2W([0, -470], o, x, fy); word('POP!', hd[0] + 160, hd[1] - 120, 0.12, 64, t, TPOP); }
+  if (t >= TDING && t < TDING + 0.9){ ctx.save(); ctx.globalAlpha = 1 - ss((t - TDING - 0.6) / 0.3); word('DING!', (MW.x0 + MW.x1) / 2 + 30, MW.top - 40, -0.06, 64, t, TDING); ctx.restore(); }
+  // the realisation: a big "!" toward the carton
+  if (t >= TREAL + 0.1 && t < TEND){ const hd = L2W([0, -470], o, x, fy); ctx.save(); ctx.translate(hd[0] - 125, hd[1] - 60); ctx.rotate(-0.35); const s = 1 + 0.3 * Math.exp(-(t - TREAL - 0.1) * 12); ctx.scale(s, s); ctx.textAlign = 'center'; ctx.font = '96px Hand'; ctx.lineJoin = 'round'; ctx.strokeStyle = INK; ctx.lineWidth = 10; ctx.strokeText('!', 0, 0); ctx.fillStyle = '#ffd36b'; ctx.fillText('!', 0, 0); ctx.restore(); }
+  // microwave hum lines in the wide while it runs
+  if (mw.on && cam[3] < 2){ ctx.save(); ctx.globalAlpha = Math.floor(t * 12) % 2 ? 0.7 : 0.3; for (const a of [-0.5, 0, 0.5]) sk(seg([MW.x1 + 18, 1060 + a * 60], [MW.x1 + 38, 1060 + a * 80], 1), 2.2, false, 0.2); ctx.restore(); }
+
+  ctx.setTransform(2, 0, 0, 2, 0, 0);
+  ctx.save(); ctx.globalAlpha = 0.06; for (let i = 0; i < 400; i++){ ctx.fillStyle = i % 2 ? '#000' : '#fff'; ctx.fillRect(hash(i, 3) * W, hash(i, 5) * H, 2, 2); } ctx.restore();
+  // caption: a funny comment + emoji, two lines, visible from frame 0
+  ctx.save(); ctx.textAlign = 'center'; ctx.lineJoin = 'round';
+  const CAP = ['bro microwaved an egg', 'to save 8 minutes \u{1F62D}'];
+  CAP.forEach((ln, i) => { const y = 200 + i * 86; ctx.font = "72px Hand, 'Noto Color Emoji'";
+    ctx.strokeStyle = '#1d1b1a'; ctx.lineWidth = 10; ctx.strokeText(ln, W / 2, y); ctx.fillStyle = '#fffdf4'; ctx.fillText(ln, W / 2, y); });
+  ctx.restore();
+  const f = ss((t0 - (DUR - 0.8)) / 0.8);
+  if (f > 0){ ctx.fillStyle = `rgba(0,0,0,${f})`; ctx.fillRect(0, 0, W, H); }
+}
+window.R = t => { render(t); return 1; };
+document.fonts.load('40px Hand').then(() => { window.READY = 1; R(0); });
+</script></body></html>
