@@ -171,14 +171,15 @@ function lamp(t){const {x,top,base}=LAMP;const {f}=flashAt(t);
  const wy=top+150,r=rng(5);for(let i=0;i<40;i++){const a=r()*6.28,rr2=17+r()*6;X.fillStyle=['#1f4a2c','#2c5e38','#3a7046'][i%3];X.save();X.translate(x+Math.cos(a)*rr2,wy+Math.sin(a)*rr2);X.rotate(a+1.57);ell(X,0,0,7,3);X.fill();X.restore();}
  for(let i=0;i<6;i++){const a=i/6*6.28;X.fillStyle='#c42a30';ell(X,x+Math.cos(a)*19,wy+Math.sin(a)*19,3,3);X.fill();}X.fillStyle='#b3242b';X.beginPath();X.moveTo(x,wy+18);X.lineTo(x-10,wy+34);X.lineTo(x+10,wy+34);X.closePath();X.fill();}
 function smoke(t){for(const [cx,cy,seed] of [[264,B[0].ridge-98,1],[436,B[1].ridge-102,2],[974,B[2].ridge-94,3]]){for(let i=0;i<24;i++){const p=((t/2.5+i/24+seed*0.13)%1);const G=gust(t-p*2);
- const x=cx+p*p*300*G+Math.sin(p*7+i)*8*p,y=cy-p*120+p*p*50;const rad=8+p*44;X.save();X.filter='blur(6px)';X.fillStyle=`rgba(120,126,140,${0.16*(1-p)})`;X.beginPath();X.arc(x,y,rad,0,6.28);X.fill();X.restore();}}}
+ const x=cx+p*p*300*G+Math.sin(p*7+i)*8*p,y=cy-p*120+p*p*50;const rad=14+p*50;const g=X.createRadialGradient(x,y,0,x,y,rad);g.addColorStop(0,`rgba(120,126,140,${0.16*(1-p)})`);g.addColorStop(1,'rgba(120,126,140,0)');X.fillStyle=g;X.fillRect(x-rad,y-rad,rad*2,rad*2);}}}
 // reflections on the wet cobbles: blurred vertical streaks under the real lights only, rippling with the rain
-function reflections(t){X.save();X.globalCompositeOperation='lighter';X.filter='blur(16px)';
+let RFL=null;
+function reflections(t){if(!RFL){RFL=document.createElement('canvas');RFL.width=W/8;RFL.height=H/8;}const X0=document.getElementById('c').getContext('2d');const X=RFL.getContext('2d');X.setTransform(1,0,0,1,0,0);X.clearRect(0,0,RFL.width,RFL.height);X.setTransform(1/8,0,0,1/8,0,0);X.save();
  const R=[[134,150,0.12,'255,180,100',GND+40,1520],[300,34,0.08,'255,180,100',GND+40,1430],[900,160,0.12,'255,170,90',GND+40,1520],[LAMP.x,60,0.2,'255,200,130',LAMP.base,1920]];
  for(const [x,w,a,c,y0,y1] of R){for(let k=0;k<5;k++){const yy=y0+(y1-y0)*k/5,wob=Math.sin(WK(5)*t+k*1.9+x)*4;const g=X.createLinearGradient(0,yy,0,yy+(y1-y0)/5);g.addColorStop(0,`rgba(${c},${a*(1-k*0.15)})`);g.addColorStop(1,`rgba(${c},${a*(1-(k+1)*0.15)})`);X.fillStyle=g;X.fillRect(x-w/2*(1-k*0.08)+wob,yy,w*(1-k*0.08),(y1-y0)/5+1);}}
  // the tree's lights mirrored in the water in front of the planter: coloured soft streaks
  const r=rng(13),C=['255,214,140','255,120,110','140,220,150','130,175,255','255,214,140'];for(let i=0;i<9;i++){const x=TR.cx+(r()*2-1)*230,w=26+r()*30,y0=TR.base+50,l=90+r()*140,c=C[i%5],wob=Math.sin(WK(4)*t+i)*4;const g=X.createLinearGradient(0,y0,0,y0+l);g.addColorStop(0,`rgba(${c},${0.09+0.04*Math.sin(WK(1+(i%3))*t+i)})`);g.addColorStop(1,`rgba(${c},0)`);X.fillStyle=g;X.fillRect(x+wob-w/2,y0,w,l);}
- X.restore();}
+ X.restore();X0.save();X0.globalCompositeOperation='lighter';X0.imageSmoothingQuality='high';X0.drawImage(RFL,0,0,W,H);X0.restore();}
 function ripples(t){const r=rng(61);X.strokeStyle='rgba(200,215,240,.22)';X.lineWidth=1.2;for(let i=0;i<46;i++){const x=r()*W,y=GND+60+Math.pow(r(),0.7)*(H-GND-60),per=0.6+r()*0.6,n=Math.round(LOOP/per),ph=r();const u=((t*n/LOOP)+ph)%1;const s=0.5+(y-GND)/700;
   X.globalAlpha=(1-u)*0.9;X.beginPath();X.ellipse(x,y,(3+u*16)*s,(1+u*4)*s,0,0,6.28);X.stroke();}X.globalAlpha=1;}
 function caption(t){if(t>6.4)return;const a=Math.min(1,0.45+t/1.0)*Math.max(0,Math.min(1,(6.2-t)/1.5));

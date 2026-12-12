@@ -15,7 +15,7 @@ function skyPaint(q){const g=q.createLinearGradient(0,0,0,1300);g.addColorStop(0
  q.filter='none';}
 function shade(hex,k){const n=parseInt(hex.slice(1),16);const f=v=>clamp(Math.round(v*k),0,255);return `rgb(${f(n>>16)},${f((n>>8)&255)},${f(n&255)})`;}
 function scud(t){for(let i=0;i<6;i++){const r=rng(i+60);const y=120+r()*420,rx=180+r()*240,ry=26+r()*34,span=W+rx*2+300;const x=((r()*span-t*span/LOOP*(1+(i%2)))%span+span)%span-rx-150;
- X.save();X.filter='blur(18px)';X.fillStyle=`rgba(${56+i*4},${62+i*4},${80+i*4},.42)`;X.beginPath();X.ellipse(x,y,rx,ry,0,0,6.28);X.fill();X.restore();}}
+ X.save();X.translate(x,y);X.scale(1,ry/rx);const g=X.createRadialGradient(0,0,rx*0.4,0,0,rx*1.15);g.addColorStop(0,`rgba(${56+i*4},${62+i*4},${80+i*4},.42)`);g.addColorStop(1,`rgba(${56+i*4},${62+i*4},${80+i*4},0)`);X.fillStyle=g;X.fillRect(-rx*1.2,-rx*1.2,rx*2.4,rx*2.4);X.restore();}}
 function skyLightning(t){const {f,bolt}=flashAt(t);if(f<=0.002)return;
  X.save();X.globalCompositeOperation='lighter';const sg=X.createLinearGradient(0,0,0,700);sg.addColorStop(0,`rgba(110,125,175,${f*0.8})`);sg.addColorStop(1,`rgba(140,150,190,${f*0.5})`);X.fillStyle=sg;X.fillRect(-100,-100,W+200,850);X.restore();
  if(bolt&&!(bolt.d>0.08&&bolt.d<0.16)){const r=rng(bolt.seed|0);let x=bolt.bx,y=60;const pts=[[x,y]];while(y<560){y=Math.min(560,y+14+r()*26);x+=(r()-0.5)*44+(r()<0.15?(r()-0.5)*60:0);pts.push([x,y]);}
