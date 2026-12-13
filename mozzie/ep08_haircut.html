@@ -1,0 +1,277 @@
+<!doctype html><html><head><style>@font-face{font-family:Hand;src:url(PatrickHand.ttf)}body{margin:0;background:#000}</style></head>
+<body><canvas id=c width=2160 height=3840></canvas>
+<script>const W = 1080, H = 1920, FPS = 24, DUR = 15.5;</script>
+<script src="helpers2.js"></script><script>
+// I Am Dougie ep8 "Home Haircut": the camera is his bathroom mirror. Shaggy-mopped Dougie flicks on the clippers to save $20,
+// runs them up the middle — a clean lane right through his mop. "!" He tries to even it out (fight cloud, hair flying): bald,
+// one stray hair left. He trims that too, proud. Behind him, through the window, the barber across the street opens up:
+// "HAIRCUTS $20 → FREE TODAY". "!" — the clippers drop, shaky thumbs-up, the thumb wilts.
+const FY = 1560, DX = 610;                       // his feet, his x
+const HAIR = '#7a5a3c', HAIR_D = '#5a412c', SCALP = '#efe2bd';
+const WIN = {x0: 130, x1: 430, y0: 560, y1: 900}; // bathroom window (behind him, on the left)
+const TILE = 1010, FLOOR = 1370;
+const WS = 0.82, WOX = 190 - 130 * 0.82, WOY = 690 - 560 * 0.82;   // the window art is drawn in its own coords, scaled into place
+const wpt = (x, y) => [WOX + x * WS, WOY + y * WS];
+
+// ---------- bathroom ----------
+function bathroom(t, lit){
+  ctx.fillStyle = '#e6e1c9'; ctx.fillRect(-300, -300, W + 600, H + 600);
+  ctx.save(); ctx.globalAlpha = 0.14; for (let i = 0; i < 70; i++){ const x = hash(i, 41) * 1300 - 100, y = hash(i, 43) * 1000 - 100; ctx.strokeStyle = '#8a8068'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 26, y - 30); ctx.stroke(); } ctx.restore();
+  // tiled lower wall
+  fillPts([[-300, TILE], [1400, TILE], [1400, FLOOR], [-300, FLOOR]], '#d2dfd5', 1);
+  ctx.save(); ctx.globalAlpha = 0.55; for (let r = 0; r < 7; r++){ const y = TILE + r * 56; sk(seg([-300, y], [1400, y], 14), 1.3, false, 1); for (let c = 0; c < 24; c++){ const x = -300 + c * 74; sk(seg([x, y], [x, Math.min(y + 56, FLOOR)], 1), 1.2, false, 0.8); } } ctx.restore();
+  fillPts([[-300, TILE - 14], [1400, TILE - 14], [1400, TILE + 6], [-300, TILE + 6]], '#c1d0c5', 1); sk(seg([-300, TILE - 14], [1400, TILE - 14], 12), 2.6); sk(seg([-300, TILE + 6], [1400, TILE + 6], 12), 2.2);
+  // floor: chequered tiles in perspective + a bath mat
+  fillPts([[-300, FLOOR], [1400, FLOOR], [1400, 2400], [-300, 2400]], '#cbc2a6', 1); sk(seg([-300, FLOOR], [1400, FLOOR], 14), 3);
+  for (let i = -8; i <= 9; i++) sk(seg([540 + i * 110, FLOOR], [540 + i * 250, 2300], 6), 1.3, false, 1);
+  for (const y of [1400, 1500, 1640, 1830]) sk(seg([-300, y], [1400, y], 12), 1.3, false, 1);
+  const mat = [[330, 1500], [770, 1500], [800, 1640], [300, 1640]]; fillPts(mat, '#b9a4c2', 1); sk(polyl(...mat, mat[0]), 2.8);
+  for (let i = 0; i < 12; i++){ const x = 318 + i * 40; sk(seg([x, 1646], [x - 3, 1660], 1), 1.6, false, 0.4); }
+  // window: the street, the barber's across the road
+  ctx.save(); ctx.translate(WOX, WOY); ctx.scale(WS, WS); winView(t, lit); ctx.restore();
+  // towel rail + towel (right), shelf with cup + toothbrush: below the caption band, ≥ 60 px inside the right edge of the wide
+  sk(seg([720, 830], [860, 830], 4), 3.4); for (const x of [720, 860]){ sk(seg([x, 820], [x, 842], 1), 3.4); }
+  const tw = [[735, 830], [835, 830], [840, 990], [800, 1004], [760, 992], [730, 998]]; fillPts(tw, '#e3a38f', 1); sk(polyl(...tw, tw[0]), 3);
+  fillPts([[735, 830], [835, 830], [835, 856], [735, 856]], '#c98877', 1); sk(seg([735, 856], [835, 856], 3), 2);
+  for (const y of [940, 962]) sk(seg([734, y], [837, y + 2], 4), 1.6);
+}
+function winView(t, lit){
+  const {x0, x1, y0, y1} = WIN;
+  ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, x1 - x0, y1 - y0); ctx.clip();
+  fillPts([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], '#cfe2e6', 1);
+  fillPts(circ(190, 600, 40, 15), '#f2f6f2', 0.9);
+  // the building across the street
+  fillPts([[x0, 640], [x1, 640], [x1, y1], [x0, y1]], '#c99a7d', 1); sk(seg([x0, 640], [x1, 640], 6), 2.4);
+  ctx.save(); ctx.globalAlpha = 0.35; for (let r = 0; r < 4; r++){ const y = 652 + r * 14; sk(seg([x0, y], [x1, y], 8), 1, false, 0.6); } ctx.restore();
+  fillPts(circ(300, 660, 34, 12), '#b88a6e', 1);   // a little upstairs window hint
+  // fascia board
+  const fa = [[150, 706], [430, 706], [430, 740], [150, 740]]; fillPts(fa, '#2f4a5a', 1); sk(polyl(...fa, fa[0]), 2.4);
+  ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#f3e7c6'; ctx.font = '22px Hand'; ctx.fillText('BARBER', 330, 724); ctx.restore();
+  // shop window with the sign board inside it
+  const sw = [[250, 752], [430, 752], [430, y1], [250, y1]]; fillPts(sw, lit ? '#f1d998' : '#4c5553', 1);
+  if (lit){ fillPts(circ(330, 760, 70, 20), '#fff3c8', 0.7); }
+  sk(polyl(...sw), 2.4);
+  const sb = [[268, 768], [412, 768], [412, 870], [268, 870]]; fillPts(sb, lit ? '#fffaf0' : '#5d6563', 1); sk(polyl(...sb, sb[0]), 2.4);
+  ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.globalAlpha = lit ? 1 : 0.18;
+  ctx.fillStyle = lit ? '#2f4a5a' : '#cfd5d2'; ctx.font = '15px Hand'; ctx.fillText('HAIRCUTS', 340, 784);
+  ctx.fillStyle = lit ? '#6a6052' : '#cfd5d2'; ctx.font = '26px Hand'; ctx.fillText('$20', 340, 810);
+  ctx.restore();
+  if (lit){ sk(seg([314, 818], [366, 800], 2), 2.6, false, 0.3); ctx.save(); ctx.strokeStyle = '#d6402f'; ctx.lineWidth = 3.4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(314, 818); ctx.lineTo(366, 800); ctx.stroke(); ctx.restore();
+    ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#d6402f'; ctx.font = '22px Hand'; ctx.fillText('FREE', 340, 836); ctx.font = '15px Hand'; ctx.fillText('TODAY!', 340, 858); ctx.restore(); }
+  // door + barber pole (left of the shop window)
+  const dr = [[180, 760], [238, 760], [238, y1], [180, y1]]; fillPts(dr, lit ? '#e8cf8f' : '#3e4645', 1); sk(polyl(...dr), 2.4); fillPts(circ(228, 830, 3.5, 3.5), '#c9a64a', 1);
+  const pole = [[154, 750], [172, 750], [172, 850], [154, 850]];
+  fillPts(pole, '#fbf7ee', 1);
+  ctx.save(); ctx.beginPath(); pole.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.clip();
+  const off = lit ? (t * 40) % 28 : 0; for (let k = -2; k < 6; k++){ const y = 750 + k * 28 + off; fillPts([[150, y], [176, y - 14], [176, y - 4], [150, y + 10]], k % 2 ? '#d6402f' : '#3d6fb0', lit ? 1 : 0.55); } ctx.restore();
+  sk(polyl(...pole, pole[0]), 2.2); fillPts(circ(163, 748, 11, 6), '#c9c5b8', 1); sk(circ(163, 748, 11, 6), 2); fillPts(circ(163, 852, 11, 6), '#c9c5b8', 1); sk(circ(163, 852, 11, 6), 2);
+  // pavement
+  fillPts([[x0, 886], [x1, 886], [x1, y1], [x0, y1]], '#a9a497', 1); sk(seg([x0, 886], [x1, 886], 6), 2);
+  fillPts([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], '#ffffff', 0.12);
+  ctx.restore();
+  // frame, mullion, sash bar, sill
+  sk(polyl([x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]), 3.6);
+  fillPts([[243, y0], [251, y0], [251, y1], [243, y1]], '#efeadb', 1); sk(polyl([243, y0], [251, y0], [251, y1], [243, y1], [243, y0]), 2);
+  fillPts([[x0, 690], [x1, 690], [x1, 698], [x0, 698]], '#efeadb', 1); sk(polyl([x0, 690], [x1, 690], [x1, 698], [x0, 698], [x0, 690]), 2);
+  const sill = [[x0 - 16, y1], [x1 + 16, y1], [x1 + 22, y1 + 22], [x0 - 22, y1 + 22]]; fillPts(sill, '#efeadb', 1); sk(polyl(...sill, sill[0]), 2.6);
+}
+
+// ---------- hair ----------
+// the mop (head-local, r = 84): a lumpy shag over the top half of the head and the ears; a shaved lane |x| < 26 up the middle
+function mopOutline(){ const p = []; const N = 40;
+  for (let i = 0; i <= N; i++){ const a = Math.PI + i / N * Math.PI; const bump = 1 + 0.07 * Math.sin(i * 1.9) + 0.05 * Math.sin(i * 3.7);
+    p.push([Math.cos(a) * 118 * bump, -40 + Math.sin(a) * 150 * bump]); }
+  // right side lock down over the ear, then the fringe (pointy strand tips) back to the left lock
+  p.push([118, -30], [112, -4], [100, -22], [92, 2], [84, -30]);
+  const fr = [[84, -30], [70, -52], [58, -60], [46, -68], [34, -62], [22, -74], [8, -66], [-6, -76], [-20, -64], [-34, -74], [-46, -62], [-60, -66], [-72, -50], [-84, -30]];
+  for (let i = 0; i < fr.length; i++) p.push(fr[i]);
+  p.push([-92, 2], [-100, -22], [-112, -4], [-118, -30]);
+  return p; }
+function clipPts(p){ ctx.beginPath(); p.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath(); }
+function mop(lane){   // lane 0..1: how far up the shaved lane has gone (from the fringe to past the crown)
+  const p = mopOutline(), top = lerp(-66, -205, lane);
+  ctx.save();
+  if (lane > 0){ ctx.beginPath(); ctx.rect(-400, -400, 800, 800); ctx.rect(26, top, -52, 200 + 66 - 66); ctx.clip('evenodd'); }
+  fillPts(p, HAIR, 1);
+  ctx.save(); clipPts(p); ctx.clip(); fillPts(circ(30, 20, 150, 90), HAIR_D, 0.6); fillPts(circ(-46, -140, 50, 24), '#9a7752', 0.6); ctx.restore();
+  // strands
+  for (let i = 0; i < 22; i++){ const x = -96 + i * 9 + (hash(i, 7) - 0.5) * 6, y0 = -160 + Math.abs(x) * 0.45 + hash(i, 8) * 20; sk(quad([x, y0], [x + 10 * Math.sin(i), y0 + 40], [x - 4, y0 + 74 + hash(i, 9) * 30]), 1.6, false, 0.6); }
+  sk(p, 3.2, true);
+  ctx.restore();
+  if (lane > 0){   // the lane walls: inked hair edges with a few loose tips, scalp stubble at the bottom
+    for (const sd of [-1, 1]){ const pts = []; for (let i = 0; i <= 8; i++){ const y = lerp(-70, top, i / 8); pts.push([sd * (26 + (i % 2) * 3), y]); } sk(pts, 2.4, false, 0.6); }
+    for (let i = 0; i < 8; i++){ const x = -18 + i * 5, y = -64 - (i % 3) * 3; if (y > top) fillPts(circ(x, y, 1.3, 1.3), HAIR_D, 0.8); }
+  }
+}
+function stubble(k){ if (k <= 0) return; ctx.save(); ctx.globalAlpha = 0.5 * k; for (let i = 0; i < 40; i++){ const a = Math.PI + 0.25 + hash(i, 21) * (Math.PI - 0.5), rr = 70 + hash(i, 22) * 10; const x = Math.cos(a) * rr, y = Math.sin(a) * rr * 0.86 + 6; fillPts(circ(x, y, 1.4, 1.4), HAIR_D, 1); } ctx.restore(); }
+function strayHair(){ sk(quad([20, -74], [56, -112], [40, -136]), 1.9, false, 0.4); }
+// a clump of cut hair (lies flat on the floor or tumbles in the air)
+function clump(x, y, a, s = 1){ ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.scale(s, s);
+  // a wisp of cut hair: a thin tangle with loose strands fanning out of both ends (a filled lens read as a leaf/seed)
+  const c = quad([-16, 3], [-2, -7], [16, 1], 8).concat(quad([16, 1], [0, 5], [-16, 3], 6)); fillPts(c, HAIR, 1);
+  ctx.strokeStyle = HAIR_D; ctx.lineCap = 'round'; ctx.lineWidth = 2.2;
+  for (let i = 0; i < 7; i++){ const k = i / 6 - 0.5; ctx.beginPath(); ctx.moveTo(-26 + 3 * Math.sin(i * 2), k * 14); ctx.quadraticCurveTo(0, k * 6 - 3, 26 - 4 * Math.cos(i * 3), k * 16 + 2); ctx.stroke(); }
+  ctx.restore(); }
+function heap(x, y, w, h, seed){ const p = []; for (let i = 0; i <= 60; i++){ const u = i / 60, a = Math.PI + u * Math.PI; const spike = i % 2 ? 1.04 + 0.06 * hash(i, seed) : 0.95; p.push([x + Math.cos(a) * w, y + Math.sin(a) * h * spike * (0.85 + 0.2 * Math.sin(u * 7 + seed))]); }
+  fillPts(circ(x, y + 4, w * 1.1, 10), '#6b5f4a', 0.25); fillPts(p, HAIR, 1);
+  ctx.save(); clipPts(p); ctx.clip(); fillPts(circ(x + w * 0.3, y + 6, w, h * 0.6), HAIR_D, 0.55); ctx.restore(); sk(p, 2.2, true, 0.4);
+  ctx.save(); ctx.strokeStyle = HAIR_D; ctx.lineCap = 'round'; ctx.lineWidth = 2;
+  for (let i = 0; i < 9; i++){ const xx = x - w * 0.8 + i * w * 0.2, yy = y - h * (0.3 + 0.4 * hash(i, seed + 3)); ctx.beginPath(); ctx.moveTo(xx, yy); ctx.quadraticCurveTo(xx + 10, yy - 14, xx + 18 + 8 * hash(i, seed), yy - 6 - 16 * hash(i + 3, seed)); ctx.stroke(); }
+  ctx.restore(); }
+
+// ---------- clippers ----------
+// blade at (x, y); the body runs from the blade along angle a for 112 px; gripped at 58 px
+function clippers(x, y, a, on, t){ const v = on ? Math.sin(t * 190) * 1.6 : 0;
+  ctx.save(); ctx.translate(x + v, y - v * 0.5); ctx.rotate(a);
+  const body = [[8, -19], [100, -15], [112, -8], [112, 8], [100, 15], [8, 19]]; fillPts(body, '#3c4049', 1);
+  fillPts([[14, -15], [100, -11], [100, -6], [14, -8]], '#7a808c', 0.8); sk(polyl(...body, body[0]), 2.8);
+  const bl = [[-8, -22], [10, -22], [10, 22], [-8, 22]]; fillPts(bl, '#c9cdd3', 1); sk(polyl(...bl, bl[0]), 2.4);
+  for (let i = 0; i < 8; i++){ const yy = -18 + i * 5.2; sk(seg([-8, yy], [-16, yy], 1), 1.4, false, 0.2); }
+  const sw = [[34, -6], [50, -6], [50, 6], [34, 6]]; fillPts(sw, on ? '#7bd08a' : '#d6d2c4', 1); sk(polyl(...sw, sw[0]), 1.8);
+  ctx.restore();
+  if (on){ ctx.save(); ctx.globalAlpha = Math.floor(t * 12) % 2 ? 0.9 : 0.4; for (const s of [-1, 1]){ const nx = -Math.sin(a) * s, ny = Math.cos(a) * s; for (let k = 0; k < 2; k++){ const bx = x + Math.cos(a) * (40 + k * 34) + nx * 30, by = y + Math.sin(a) * (40 + k * 34) + ny * 30; sk([[bx, by], [bx + nx * 8 + Math.cos(a) * 5, by + ny * 8 + Math.sin(a) * 5], [bx + nx * 4 + Math.cos(a) * 10, by + ny * 4 + Math.sin(a) * 10], [bx + nx * 12 + Math.cos(a) * 15, by + ny * 12 + Math.sin(a) * 15]], 1.8, false, 0.2); } } ctx.restore(); } }
+// fingers wrapped over the front of the clipper body at the grip; thumb on the switch side
+function grip(x, y, a, thumbOn){ const c = Math.cos(a), s = Math.sin(a), P = (u, w) => [x + c * u - s * w, y + s * u + c * w];
+  for (let i = 0; i < 3; i++){ const u = 60 + i * 14; tube(quad(P(u, 24), P(u + 4, 8), P(u + 2, -14), 5), 11, SKIN); }
+  tube(quad(P(78, -26), P(62, -22), thumbOn ? P(44, -8) : P(56, -16), 5), 13, SKIN); }
+
+// ---------- Dougie ----------
+const ARMS0 = [[[-96, -280], [-90, -200]], [[100, -280], [96, -196]]];
+const LEGS0 = [[[-40, -80], [-54, 0]], [[50, -80], [50, 0]]];
+const HEAD = -470;
+function doug(x, fy, o){
+  ctx.save(); ctx.translate(x, fy); ctx.rotate(o.tilt || 0); ctx.scale(1 - (o.sq || 0) * 0.45, 1 + (o.sq || 0));
+  stick({neck: [0, -390], hip: [6, -150], legs: o.legs || LEGS0, arms: o.arms || ARMS0});
+  head(0, HEAD, 84, Object.assign({noHair: true}, o.face));
+  ctx.save(); ctx.translate(0, HEAD); ctx.rotate(o.face.tilt || 0);
+  stubble(o.stub || 0);
+  if (o.mopK > 0) mop(o.lane || 0);
+  if (o.stray) strayHair();
+  if (o.glint){ ctx.save(); ctx.globalAlpha = o.glint; ctx.strokeStyle = '#ffffff'; ctx.lineCap = 'round'; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(-14, 10, 70, 3.75, 4.35); ctx.stroke(); ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(-14, 10, 58, 3.85, 4.1); ctx.stroke(); ctx.restore(); }
+  ctx.restore();
+  ctx.restore();
+}
+const L2W = (p, o, x0, y0) => { const c = Math.cos(o.tilt || 0), s = Math.sin(o.tilt || 0), sx = 1 - (o.sq || 0) * 0.45, sy = 1 + (o.sq || 0); const x = p[0] * sx, y = p[1] * sy; return [x0 + x * c - y * s, y0 + x * s + y * c]; };
+const lerp2 = (a, b, k) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k)];
+const lerpPose = (A, B, k) => A.map((pr, i) => [lerp2(pr[0], B[i][0], k), lerp2(pr[1], B[i][1], k)]);
+function fist(h, wilt = 0){ const [x, y] = h; const f = circ(x + 2, y + 4, 25, 28); fillPts(f, SKIN, 1); sk(f, 3, true);
+  for (let i = 0; i < 3; i++){ const yy = y - 6 + i * 12; sk(quad([x + 4, yy], [x + 22, yy + 3], [x + 26, yy + 8], 4), 1.8, false, 0.4); }
+  tube(quad([x - 12, y - 12], [x - 16 - wilt * 24, y - 30 + wilt * 22], [x - 8 - wilt * 34, y - 42 + wilt * 38], 6), 16, SKIN); }
+function word(txt, x, y, a, sz, t, t0, col = '#ffd36b'){ ctx.save(); ctx.translate(x, y); ctx.rotate(a); const s = 1 + 0.25 * Math.exp(-(t - t0) * 10); ctx.scale(s, s); ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.font = sz + 'px Hand'; ctx.strokeStyle = INK; ctx.lineWidth = sz * 0.11; ctx.strokeText(txt, 0, 0); ctx.fillStyle = col; ctx.fillText(txt, 0, 0); ctx.restore(); }
+function bang(x, y, a, t, t0){ ctx.save(); ctx.translate(x, y); ctx.rotate(a); const s = 1 + 0.3 * Math.exp(-(t - t0) * 12); ctx.scale(s, s); ctx.textAlign = 'center'; ctx.font = '96px Hand'; ctx.lineJoin = 'round'; ctx.strokeStyle = INK; ctx.lineWidth = 10; ctx.strokeText('!', 0, 0); ctx.fillStyle = '#ffd36b'; ctx.fillText('!', 0, 0); ctx.restore(); }
+
+// the "even it out" fight cloud round his head + shoulders: scalloped puffs, shaded underside, clippers + hair clumps flying
+function fightCloud(cx, cy, t, k){ const f = Math.floor(t * 12);
+  // the clippers poking out on the right, a mitt on the left
+  clippers(cx + 230 * k, cy - 120 * k + (f % 2) * 10, 2.6 + (f % 2) * 0.3, true, t);
+  tube(quad([cx - 150 * k, cy - 40], [cx - 220 * k, cy - 100], [cx - 250 * k, cy - 170 + (f % 2) * 14], 6), 20, SKIN); mitt([cx - 250 * k, cy - 170 + (f % 2) * 14], [cx - 220 * k, cy - 100], 1);
+  const pts = []; for (let i = 0; i <= 44; i++){ const a = i / 44 * Math.PI * 2; const r = (0.9 + 0.16 * Math.abs(Math.sin(a * 6 + f * 0.7)) + 0.03 * Math.sin(a * 13 - f)) * k; pts.push([cx + Math.cos(a) * 230 * r, cy + Math.sin(a) * 210 * r]); }
+  fillPts(pts, '#efe7d2', 1);
+  ctx.save(); clipPts(pts); ctx.clip(); fillPts(circ(cx + 20, cy + 190, 280, 120), '#d9ccae', 1); ctx.restore();
+  sk(pts, 3.6, true);
+  for (let q = 0; q < 6; q++){ const a = hash(q, f) * 6.28, r = 30 + hash(q + 5, f) * 120; sk(circ(cx + Math.cos(a) * r, cy + Math.sin(a) * r * 0.8, 38, 32, Math.PI * 1.05, Math.PI * 1.95, 10), 2.2, false, 0.6); }
+  for (let q = 0; q < 6; q++){ const a = q / 6 * 6.28 + f * 0.4, x0 = cx + Math.cos(a) * 250 * k, y0 = cy + Math.sin(a) * 225 * k; sk(seg([x0, y0], [x0 + Math.cos(a) * 60, y0 + Math.sin(a) * 50], 2), 2.2, false, 0.3); }
+  for (let q = 0; q < 7; q++){ const a = hash(q + 40, f) * 6.28, r = 250 + hash(q + 50, f) * 110; clump(cx + Math.cos(a) * r * k, cy + Math.sin(a) * r * 0.85 * k, f * 0.9 + q, 1.2); }
+}
+
+// ---------- the film ----------
+const bounce = (t, t0, amp, k = 7) => t > t0 ? amp * Math.exp(-(t - t0) * k) * Math.cos((t - t0) * 22) : 0;
+const WIDE = [560, 1150, 1.35];
+const TON = 1.75, TSH = 2.2, TLANE0 = 2.55, TLANE1 = 3.75, TWHAT = 4.0, TCLOUD = 5.0, TBALD = 7.0, TTRIM = 8.4, TSNIP = 8.95, TLIT = 9.9, TSIGN = 10.6, TREAL = 11.8, TEND = 12.8;
+const SHOTS = [[0, ...WIDE], [1.3, 0, 0, 3.0, 'hand'], [TSH, ...WIDE], [TWHAT, 0, 0, 2.3, 'face'], [TCLOUD, ...WIDE], [TTRIM, 0, 0, 2.2, 'top'], [TLIT, ...WIDE], [TSIGN, ...wpt(335, 812), 4.3], [TREAL, 0, 0, 2.2, 'real'], [TEND, ...WIDE]];
+// hair clumps cut off along the lane: each drops from the blade to the floor and lies there
+const DROPS = Array.from({length: 9}, (_, i) => ({ts: TLANE0 + 0.1 + i * 0.13, dx: (hash(i, 61) - 0.5) * 70, fl: FY + 10 + hash(i, 62) * 50, fx: (hash(i, 63) - 0.5) * 300, a: hash(i, 64) * 6}));
+const laneAt = t => ss((t - TLANE0) / (TLANE1 - TLANE0));
+function render(t0){
+  const frame = Math.round(t0 * FPS); const t = Math.floor(t0 * 12) / 12;   // on twos
+  BOIL = Math.floor(t * 6) % 3; SALT = 0;
+  let cam = SHOTS[0]; for (const s of SHOTS) if (t >= s[0]) cam = s;
+
+  // ---- state ----
+  const lit = t >= TLIT;
+  let arms = [ARMS0[0], [[205, -400], [175, -545]]], tilt = 0, sq = 0, on = t >= TON && t < TWHAT, lane = 0, mopK = 1, stray = false, stub = 0, glint = 0;
+  let clip = {mode: 'up'}, thumbs = false, wilt = 0, cloud = 0;
+  let face = {eyes: 'tired', mouth: 'smile', brow: -0.6, t, look: [0, 0]};
+  // A: smug, clippers up by his head; B: CU thumb flicks the switch on
+  if (t >= 1.3 && t < TSH) face = {eyes: 'tired', mouth: 'smile', brow: -0.8, t, look: [0.6, -0.5]};
+  // C: the clippers run up the middle of the mop
+  if (t >= TSH && t < TCLOUD){ const ent = ss((t - TSH) / 0.3); lane = laneAt(t);
+    const by = lerp(-62, -190, lane), bx = 0;
+    clip = {mode: 'shave', bx: lerp(150, bx, ent), by: lerp(-90, by, ent), a: 0.35};
+    face = {eyes: 'squint', mouth: 'grit', brow: -0.7, t, look: [0, -1]};
+    if (t >= TLANE1 + 0.05){ clip.by = -190 - 30 * ss((t - TLANE1) / 0.2); }
+  }
+  // D: CU — wide eyes up at the lane, "!"; clippers still raised, off
+  if (t >= TWHAT && t < TCLOUD){ lane = 1; clip = {mode: 'up'}; face = {eyes: 'wide', mouth: 'o', brow: 1, t, look: [0, -1]}; sq = bounce(t, TWHAT, 0.06); }
+  // E: the fight cloud — "even it out"
+  if (t >= TCLOUD && t < TBALD + 0.3){ cloud = 1 - ss((t - TBALD) / 0.3); on = true; }
+  if (t >= TBALD - 0.4){ mopK = 0; stray = t < TSNIP; stub = 1; lane = 0; }
+  // F: bald, one stray hair. Proud: clippers up, other hand on his hip
+  if (t >= TBALD){ face = {eyes: 'tired', mouth: 'smile', brow: -0.7, t, look: [0, 0]}; arms = [[[-170, -300], [-84, -232]], [[205, -400], [175, -545]]]; clip = {mode: 'up'}; on = false;
+    glint = win(t, TBALD + 0.25, TBALD + 0.9, 0.1); }
+  // G: CU — he trims the last hair; it floats down past his face, his eyes follow it
+  if (t >= TTRIM && t < TLIT){ const ent = ss((t - TTRIM) / 0.35); clip = {mode: 'shave', bx: lerp(150, 30, ent), by: lerp(-100, -84, ent), a: 0.3}; on = t > TTRIM + 0.3 && t < TSNIP + 0.2;
+    face = {eyes: 'squint', mouth: 'grit', brow: -0.5, t, look: [0.3, -1]};
+    if (t >= TSNIP){ stray = false; clip.bx = lerp(30, 150, ss((t - TSNIP - 0.25) / 0.3)); clip.by = lerp(-84, -120, ss((t - TSNIP - 0.25) / 0.3));
+      const hy = lerp(-140, 260, ss((t - TSNIP) / 0.95)); face = {eyes: 'tired', mouth: 'smile', brow: -0.6, t, look: [0.2, Math.max(-1, Math.min(1, (hy + 20) / 90))]}; } }
+  if (t >= TLIT){ arms = [[[-170, -300], [-84, -232]], [[205, -400], [175, -545]]]; clip = {mode: 'up'}; face = {eyes: 'tired', mouth: 'smile', brow: -0.8, t, look: [0.4, 0]}; }
+  // H: CU — "!" toward the window; the clippers slip out of his hand
+  if (t >= TREAL){ face = {eyes: 'wide', mouth: 'o', brow: 1, t, look: [-1, -0.6]}; sq = bounce(t, TREAL, 0.06); clip = {mode: 'drop', u: (t - TREAL - 0.15) / 0.45}; arms = [ARMS0[0], [[205, -400], [190, -520]]]; }
+  // I: shaky thumbs-up; the thumb wilts
+  if (t >= TEND){ face = {eyes: 'tired', mouth: 'wobble', brow: 0.8, t, look: [0.3, 0]}; clip = {mode: 'floor'};
+    arms = lerpPose([ARMS0[0], [[100, -280], [96, -196]]], [ARMS0[0], [[165, -300], [200, -400]]], ss((t - TEND - 0.2) / 0.3)); thumbs = t > TEND + 0.4; wilt = 0.6 * ss((t - 14.4) / 0.4); }
+  // the right hand follows the clipper grip while shaving
+  const o = {tilt, sq};
+  if (clip.mode === 'shave'){ const c = Math.cos(clip.a), s = Math.sin(clip.a); const hx = clip.bx + c * 66, hy = HEAD + clip.by + s * 66 + 6; arms = [arms[0], [[Math.max(205, hx + 60), -420 + (clip.by + 60) * 0.5], [hx, hy]]]; }
+
+  // ---- camera ----
+  let cx = cam[1], cy = cam[2];
+  if (cam[4] === 'face' || cam[4] === 'real'){ const hd = L2W([0, HEAD], o, DX, FY); cx = hd[0] + (cam[4] === 'real' ? 40 : 20); cy = hd[1] - 10; }
+  if (cam[4] === 'top'){ const hd = L2W([0, HEAD], o, DX, FY); cx = hd[0] + 40; cy = hd[1] + 10; }
+  if (cam[4] === 'hand'){ const hw = L2W(arms[1][1], o, DX, FY); cx = hw[0] - 30; cy = hw[1] - 10; }
+  const shake = Math.max(win(t, TCLOUD, TBALD, 0.05) * 0.35, win(t, TWHAT, TWHAT + 0.2, 0.03) * 0.3, win(t, TREAL, TREAL + 0.2, 0.03) * 0.3);
+  ctx.setTransform(2, 0, 0, 2, 0, 0);
+  ctx.translate(W / 2 + (hash(frame, 1) - 0.5) * 30 * shake, H / 2 + (hash(frame, 2) - 0.5) * 30 * shake);
+  ctx.scale(cam[3], cam[3]); ctx.translate(-cx, -cy);
+
+  bathroom(t, lit);
+  if (lit && t < TLIT + 0.5){ ctx.save(); ctx.globalAlpha = 1 - ss((t - TLIT - 0.2) / 0.3); word('CLICK', ...wpt(300, WIN.y0 - 30), -0.08, 36, t, TLIT); ctx.restore(); }
+  // the cut hair on the floor: drops from the lane, then the heaps after the cloud
+  if (t >= TBALD - 0.4){ heap(DX - 110, FY + 30, 70, 34, 1); heap(DX + 120, FY + 40, 80, 40, 2); heap(DX + 10, FY + 70, 60, 26, 3);
+    for (let i = 0; i < 8; i++) clump(DX - 260 + hash(i, 71) * 520, FY + 40 + hash(i, 72) * 80, hash(i, 73) * 6, 1); }
+  for (const d of DROPS){ if (t < d.ts || t >= TBALD - 0.4) continue; const hd = L2W([d.dx, HEAD - 70], o, DX, FY), u = t - d.ts, y = hd[1] + 0.5 * 2600 * u * u;
+    if (y < d.fl) clump(hd[0] + d.fx * Math.min(1, u * 1.5) * 0.3, y, d.a + u * 8, 1); else clump(hd[0] + d.fx * 0.3, d.fl, d.a, 1); }
+  if (clip.mode === 'floor' || (clip.mode === 'drop' && clip.u >= 1)) { fillPts(circ(DX + 210, FY + 76, 70, 9), '#6b5f4a', 0.28); clippers(DX + 150, FY + 70, 0.12, false, t); }
+
+  if (cloud > 0){ const hd = L2W([0, HEAD + 60], o, DX, FY); doug(DX, FY, {arms: ARMS0, face, tilt, sq, mopK: 0}); fightCloud(hd[0], hd[1], t, cloud); }
+  else {
+    doug(DX, FY, {arms, face, tilt, sq, lane, mopK, stray, stub, glint});
+    const hw = L2W(arms[1][1], o, DX, FY), hdw = L2W([0, HEAD], o, DX, FY);
+    if (clip.mode === 'up'){ const a = -Math.PI / 2 + 0.15; const bx = hw[0] + Math.cos(a) * 66, by = hw[1] + Math.sin(a) * 66; clippers(bx, by, a + Math.PI, on, t); grip(bx, by, a + Math.PI, on || t >= TON - 0.1); }
+    if (clip.mode === 'shave'){ const bx = hdw[0] + clip.bx, by = hdw[1] + clip.by; clippers(bx, by, clip.a, on, t); grip(bx, by, clip.a, true); }
+    if (clip.mode === 'drop' && clip.u < 1){ const u = Math.max(0, clip.u); const a = lerp(Math.PI / 2 + 0.15, 0.12 + 6.28, u); const bx = lerp(hw[0] + 10, DX + 150, u), by = lerp(hw[1] - 66, FY + 70, u * u); clippers(bx, by, a, false, t); }
+    if (thumbs) fist(hw, wilt);
+    if (t >= TSNIP && t < TLIT){ const u = ss((t - TSNIP) / 0.95), hy = lerp(-140, 260, u), sw = Math.sin((t - TSNIP) * 7) * 34; ctx.save(); ctx.translate(hdw[0] + 40 + sw, hdw[1] + hy); ctx.rotate(Math.sin((t - TSNIP) * 7) * 0.5); sk(quad([-4, 18], [18, 0], [6, -22]), 2.6, false, 0.4); ctx.restore(); }
+  }
+  if (t >= TON && t < TON + 0.5 && cam[4] === 'hand'){ const hw = L2W(arms[1][1], o, DX, FY); word('bzzzt', hw[0] - 120, hw[1] - 150, -0.15, 44, t, TON); }
+  if (t >= TLANE0 && t < TLANE1 + 0.2){ const hd = L2W([0, HEAD], o, DX, FY); word('BZZZZ', hd[0] + 250, hd[1] - 220, 0.1, 58, t, TLANE0); }
+  if (t >= TCLOUD && t < TBALD){ const hd = L2W([0, HEAD], o, DX, FY); word('BZZZ BZZT', hd[0] - 10, hd[1] - 300, -0.06, 58, Math.floor(t * 4) / 4, Math.floor(t * 4) / 4); }
+  if (t >= TWHAT + 0.1 && t < TCLOUD){ const hd = L2W([0, HEAD], o, DX, FY); bang(hd[0] - 6, hd[1] - 215, 0.05, t, TWHAT + 0.1); }
+  if (t >= TBALD + 0.25 && t < TBALD + 0.9){ const hd = L2W([0, HEAD], o, DX, FY); ctx.save(); ctx.globalAlpha = win(t, TBALD + 0.25, TBALD + 0.9, 0.1); word('ting', hd[0] - 160, hd[1] - 130, -0.2, 46, t, TBALD + 0.25, '#ffffff'); ctx.restore(); }
+  if (t >= TREAL + 0.1 && t < TEND){ const hd = L2W([0, HEAD], o, DX, FY); bang(hd[0] - 120, hd[1] - 120, -0.35, t, TREAL + 0.1); }
+  if (clip.mode === 'drop' && clip.u >= 1 && clip.u < 2.2 && cam[4] !== 'real'){ word('CLONK', DX + 220, FY - 40, 0.1, 50, t, TREAL + 0.6); }
+
+  ctx.setTransform(2, 0, 0, 2, 0, 0);
+  ctx.save(); ctx.globalAlpha = 0.06; for (let i = 0; i < 400; i++){ ctx.fillStyle = i % 2 ? '#000' : '#fff'; ctx.fillRect(hash(i, 3) * W, hash(i, 5) * H, 2, 2); } ctx.restore();
+  // caption: a funny comment + emoji, two lines, visible from frame 0
+  ctx.save(); ctx.textAlign = 'center'; ctx.lineJoin = 'round';
+  const CAP = ['bro cut his own hair', 'to save $20 \u{1F62D}'];
+  CAP.forEach((ln, i) => { const y = 200 + i * 86; ctx.font = "72px Hand, 'Noto Color Emoji'";
+    ctx.strokeStyle = '#1d1b1a'; ctx.lineWidth = 10; ctx.strokeText(ln, W / 2, y); ctx.fillStyle = '#fffdf4'; ctx.fillText(ln, W / 2, y); });
+  ctx.restore();
+  const f = ss((t0 - (DUR - 0.8)) / 0.8);
+  if (f > 0){ ctx.fillStyle = `rgba(0,0,0,${f})`; ctx.fillRect(0, 0, W, H); }
+}
+window.R = t => { render(t); return 1; };
+document.fonts.load('40px Hand').then(() => { window.READY = 1; R(0); });
+</script></body></html>
