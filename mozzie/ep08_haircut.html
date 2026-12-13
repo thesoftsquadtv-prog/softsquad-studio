@@ -16,7 +16,6 @@ const wpt = (x, y) => [WOX + x * WS, WOY + y * WS];
 // ---------- bathroom ----------
 function bathroom(t, lit){
   ctx.fillStyle = '#e6e1c9'; ctx.fillRect(-300, -300, W + 600, H + 600);
-  ctx.save(); ctx.globalAlpha = 0.14; for (let i = 0; i < 70; i++){ const x = hash(i, 41) * 1300 - 100, y = hash(i, 43) * 1000 - 100; ctx.strokeStyle = '#8a8068'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 26, y - 30); ctx.stroke(); } ctx.restore();
   // tiled lower wall
   fillPts([[-300, TILE], [1400, TILE], [1400, FLOOR], [-300, FLOOR]], '#d2dfd5', 1);
   ctx.save(); ctx.globalAlpha = 0.55; for (let r = 0; r < 7; r++){ const y = TILE + r * 56; sk(seg([-300, y], [1400, y], 14), 1.3, false, 1); for (let c = 0; c < 24; c++){ const x = -300 + c * 74; sk(seg([x, y], [x, Math.min(y + 56, FLOOR)], 1), 1.2, false, 0.8); } } ctx.restore();
@@ -26,12 +25,11 @@ function bathroom(t, lit){
   for (let i = -8; i <= 9; i++) sk(seg([540 + i * 110, FLOOR], [540 + i * 250, 2300], 6), 1.3, false, 1);
   for (const y of [1400, 1500, 1640, 1830]) sk(seg([-300, y], [1400, y], 12), 1.3, false, 1);
   const mat = [[330, 1500], [770, 1500], [800, 1640], [300, 1640]]; fillPts(mat, '#b9a4c2', 1); sk(polyl(...mat, mat[0]), 2.8);
-  for (let i = 0; i < 12; i++){ const x = 318 + i * 40; sk(seg([x, 1646], [x - 3, 1660], 1), 1.6, false, 0.4); }
   // window: the street, the barber's across the road
   ctx.save(); ctx.translate(WOX, WOY); ctx.scale(WS, WS); winView(t, lit); ctx.restore();
   // towel rail + towel (right), shelf with cup + toothbrush: below the caption band, ≥ 60 px inside the right edge of the wide
   sk(seg([720, 830], [860, 830], 4), 3.4); for (const x of [720, 860]){ sk(seg([x, 820], [x, 842], 1), 3.4); }
-  const tw = [[735, 830], [835, 830], [840, 990], [800, 1004], [760, 992], [730, 998]]; fillPts(tw, '#e3a38f', 1); sk(polyl(...tw, tw[0]), 3);
+  const tw = [[735, 830], [835, 830], [840, 996], [730, 996]]; fillPts(tw, '#e3a38f', 1); sk(polyl(...tw, tw[0]), 3);
   fillPts([[735, 830], [835, 830], [835, 856], [735, 856]], '#c98877', 1); sk(seg([735, 856], [835, 856], 3), 2);
   for (const y of [940, 962]) sk(seg([734, y], [837, y + 2], 4), 1.6);
 }
@@ -51,13 +49,12 @@ function winView(t, lit){
   const sw = [[250, 752], [430, 752], [430, y1], [250, y1]]; fillPts(sw, lit ? '#f1d998' : '#4c5553', 1);
   if (lit){ fillPts(circ(330, 760, 70, 20), '#fff3c8', 0.7); }
   sk(polyl(...sw), 2.4);
-  const sb = [[268, 768], [412, 768], [412, 870], [268, 870]]; fillPts(sb, lit ? '#fffaf0' : '#5d6563', 1); sk(polyl(...sb, sb[0]), 2.4);
-  ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.globalAlpha = lit ? 1 : 0.18;
-  ctx.fillStyle = lit ? '#2f4a5a' : '#cfd5d2'; ctx.font = '15px Hand'; ctx.fillText('HAIRCUTS', 340, 784);
-  ctx.fillStyle = lit ? '#6a6052' : '#cfd5d2'; ctx.font = '26px Hand'; ctx.fillText('$20', 340, 810);
-  ctx.restore();
-  if (lit){ sk(seg([314, 818], [366, 800], 2), 2.6, false, 0.3); ctx.save(); ctx.strokeStyle = '#d6402f'; ctx.lineWidth = 3.4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(314, 818); ctx.lineTo(366, 800); ctx.stroke(); ctx.restore();
-    ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#d6402f'; ctx.font = '22px Hand'; ctx.fillText('FREE', 340, 836); ctx.font = '15px Hand'; ctx.fillText('TODAY!', 340, 858); ctx.restore(); }
+  const sb = [[262, 762], [418, 762], [418, 878], [262, 878]]; fillPts(sb, '#fffaf0', 1); sk(polyl(...sb, sb[0]), 2.6);
+  ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#1f3442'; ctx.font = '20px Hand'; ctx.fillText('HAIRCUTS', 340, 782);
+  ctx.font = '40px Hand'; ctx.fillText('$20', 340, 816); ctx.restore();
+  if (lit){ ctx.save(); ctx.strokeStyle = '#d6402f'; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(306, 828); ctx.lineTo(374, 802); ctx.stroke(); ctx.restore();
+    ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#d6402f'; ctx.font = '24px Hand'; ctx.fillText('FREE TODAY!', 340, 856); ctx.restore(); }
   // door + barber pole (left of the shop window)
   const dr = [[180, 760], [238, 760], [238, y1], [180, y1]]; fillPts(dr, lit ? '#e8cf8f' : '#3e4645', 1); sk(polyl(...dr), 2.4); fillPts(circ(228, 830, 3.5, 3.5), '#c9a64a', 1);
   const pole = [[154, 750], [172, 750], [172, 850], [154, 850]];
@@ -100,7 +97,6 @@ function mop(lane){   // lane 0..1: how far up the shaved lane has gone (from th
   ctx.restore();
   if (lane > 0){   // the lane walls: inked hair edges with a few loose tips, scalp stubble at the bottom
     for (const sd of [-1, 1]){ const pts = []; for (let i = 0; i <= 8; i++){ const y = lerp(-70, top, i / 8); pts.push([sd * (26 + (i % 2) * 3), y]); } sk(pts, 2.4, false, 0.6); }
-    for (let i = 0; i < 8; i++){ const x = -18 + i * 5, y = -64 - (i % 3) * 3; if (y > top) fillPts(circ(x, y, 1.3, 1.3), HAIR_D, 0.8); }
   }
 }
 function stubble(k){ if (k <= 0) return; ctx.save(); ctx.globalAlpha = 0.5 * k; for (let i = 0; i < 40; i++){ const a = Math.PI + 0.25 + hash(i, 21) * (Math.PI - 0.5), rr = 70 + hash(i, 22) * 10; const x = Math.cos(a) * rr, y = Math.sin(a) * rr * 0.86 + 6; fillPts(circ(x, y, 1.4, 1.4), HAIR_D, 1); } ctx.restore(); }
@@ -112,12 +108,8 @@ function clump(x, y, a, s = 1){ ctx.save(); ctx.translate(x, y); ctx.rotate(a); 
   ctx.strokeStyle = HAIR_D; ctx.lineCap = 'round'; ctx.lineWidth = 2.2;
   for (let i = 0; i < 7; i++){ const k = i / 6 - 0.5; ctx.beginPath(); ctx.moveTo(-26 + 3 * Math.sin(i * 2), k * 14); ctx.quadraticCurveTo(0, k * 6 - 3, 26 - 4 * Math.cos(i * 3), k * 16 + 2); ctx.stroke(); }
   ctx.restore(); }
-function heap(x, y, w, h, seed){ const p = []; for (let i = 0; i <= 60; i++){ const u = i / 60, a = Math.PI + u * Math.PI; const spike = i % 2 ? 1.04 + 0.06 * hash(i, seed) : 0.95; p.push([x + Math.cos(a) * w, y + Math.sin(a) * h * spike * (0.85 + 0.2 * Math.sin(u * 7 + seed))]); }
-  fillPts(circ(x, y + 4, w * 1.1, 10), '#6b5f4a', 0.25); fillPts(p, HAIR, 1);
-  ctx.save(); clipPts(p); ctx.clip(); fillPts(circ(x + w * 0.3, y + 6, w, h * 0.6), HAIR_D, 0.55); ctx.restore(); sk(p, 2.2, true, 0.4);
-  ctx.save(); ctx.strokeStyle = HAIR_D; ctx.lineCap = 'round'; ctx.lineWidth = 2;
-  for (let i = 0; i < 9; i++){ const xx = x - w * 0.8 + i * w * 0.2, yy = y - h * (0.3 + 0.4 * hash(i, seed + 3)); ctx.beginPath(); ctx.moveTo(xx, yy); ctx.quadraticCurveTo(xx + 10, yy - 14, xx + 18 + 8 * hash(i, seed), yy - 6 - 16 * hash(i + 3, seed)); ctx.stroke(); }
-  ctx.restore(); }
+function heap(x, y, w, h, seed){   // a scatter of loose cut-hair wisps (big filled domes read as slippers/hedgehogs)
+  for (let i = 0; i < 7; i++){ const u = i / 6 - 0.5; clump(x + u * w * 1.6 + (hash(i, seed) - 0.5) * 20, y - h * 0.3 + (hash(i + 9, seed) - 0.5) * h * 0.8, (hash(i + 4, seed) - 0.5) * 1.4, 1.1); } }
 
 // ---------- clippers ----------
 // blade at (x, y); the body runs from the blade along angle a for 112 px; gripped at 58 px
@@ -129,14 +121,14 @@ function clippers(x, y, a, on, t){ const v = on ? Math.sin(t * 190) * 1.6 : 0;
   for (let i = 0; i < 8; i++){ const yy = -18 + i * 5.2; sk(seg([-8, yy], [-16, yy], 1), 1.4, false, 0.2); }
   const sw = [[34, -6], [50, -6], [50, 6], [34, 6]]; fillPts(sw, on ? '#7bd08a' : '#d6d2c4', 1); sk(polyl(...sw, sw[0]), 1.8);
   ctx.restore();
-  if (on){ ctx.save(); ctx.globalAlpha = Math.floor(t * 12) % 2 ? 0.9 : 0.4; for (const s of [-1, 1]){ const nx = -Math.sin(a) * s, ny = Math.cos(a) * s; for (let k = 0; k < 2; k++){ const bx = x + Math.cos(a) * (40 + k * 34) + nx * 30, by = y + Math.sin(a) * (40 + k * 34) + ny * 30; sk([[bx, by], [bx + nx * 8 + Math.cos(a) * 5, by + ny * 8 + Math.sin(a) * 5], [bx + nx * 4 + Math.cos(a) * 10, by + ny * 4 + Math.sin(a) * 10], [bx + nx * 12 + Math.cos(a) * 15, by + ny * 12 + Math.sin(a) * 15]], 1.8, false, 0.2); } } ctx.restore(); } }
+  if (on && Math.floor(t * 12) % 2){ ctx.save(); ctx.translate(x, y); ctx.rotate(a); for (const sd of [-1, 1]) for (const r of [30, 42]){ sk(circ(56, 0, 40, r, sd > 0 ? 0.35 * Math.PI : 1.35 * Math.PI, sd > 0 ? 0.65 * Math.PI : 1.65 * Math.PI, 6), 1.8, false, 0.2); } ctx.restore(); } }
 // fingers wrapped over the front of the clipper body at the grip; thumb on the switch side
 function grip(x, y, a, thumbOn){ const c = Math.cos(a), s = Math.sin(a), P = (u, w) => [x + c * u - s * w, y + s * u + c * w];
   for (let i = 0; i < 3; i++){ const u = 60 + i * 14; tube(quad(P(u, 24), P(u + 4, 8), P(u + 2, -14), 5), 11, SKIN); }
   tube(quad(P(78, -26), P(62, -22), thumbOn ? P(44, -8) : P(56, -16), 5), 13, SKIN); }
 
 // ---------- Dougie ----------
-const ARMS0 = [[[-96, -280], [-90, -200]], [[100, -280], [96, -196]]];
+const ARMS0 = [[[-138, -285], [-152, -200]], [[138, -285], [152, -200]]];
 const LEGS0 = [[[-40, -80], [-54, 0]], [[50, -80], [50, 0]]];
 const HEAD = -470;
 function doug(x, fy, o){
@@ -166,11 +158,10 @@ function fightCloud(cx, cy, t, k){ const f = Math.floor(t * 12);
   clippers(cx + 230 * k, cy - 120 * k + (f % 2) * 10, 2.6 + (f % 2) * 0.3, true, t);
   tube(quad([cx - 150 * k, cy - 40], [cx - 220 * k, cy - 100], [cx - 250 * k, cy - 170 + (f % 2) * 14], 6), 20, SKIN); mitt([cx - 250 * k, cy - 170 + (f % 2) * 14], [cx - 220 * k, cy - 100], 1);
   const pts = []; for (let i = 0; i <= 44; i++){ const a = i / 44 * Math.PI * 2; const r = (0.9 + 0.16 * Math.abs(Math.sin(a * 6 + f * 0.7)) + 0.03 * Math.sin(a * 13 - f)) * k; pts.push([cx + Math.cos(a) * 230 * r, cy + Math.sin(a) * 210 * r]); }
-  fillPts(pts, '#efe7d2', 1);
-  ctx.save(); clipPts(pts); ctx.clip(); fillPts(circ(cx + 20, cy + 190, 280, 120), '#d9ccae', 1); ctx.restore();
+  fillPts(pts, '#f4f2ec', 1);
+  ctx.save(); clipPts(pts); ctx.clip(); fillPts(circ(cx + 20, cy + 190, 280, 120), '#b9b7b0', 1); fillPts(circ(cx + 30, cy + 150, 260, 80), '#d2d0c9', 0.8); ctx.restore();
   sk(pts, 3.6, true);
   for (let q = 0; q < 6; q++){ const a = hash(q, f) * 6.28, r = 30 + hash(q + 5, f) * 120; sk(circ(cx + Math.cos(a) * r, cy + Math.sin(a) * r * 0.8, 38, 32, Math.PI * 1.05, Math.PI * 1.95, 10), 2.2, false, 0.6); }
-  for (let q = 0; q < 6; q++){ const a = q / 6 * 6.28 + f * 0.4, x0 = cx + Math.cos(a) * 250 * k, y0 = cy + Math.sin(a) * 225 * k; sk(seg([x0, y0], [x0 + Math.cos(a) * 60, y0 + Math.sin(a) * 50], 2), 2.2, false, 0.3); }
   for (let q = 0; q < 7; q++){ const a = hash(q + 40, f) * 6.28, r = 250 + hash(q + 50, f) * 110; clump(cx + Math.cos(a) * r * k, cy + Math.sin(a) * r * 0.85 * k, f * 0.9 + q, 1.2); }
 }
 
@@ -178,7 +169,7 @@ function fightCloud(cx, cy, t, k){ const f = Math.floor(t * 12);
 const bounce = (t, t0, amp, k = 7) => t > t0 ? amp * Math.exp(-(t - t0) * k) * Math.cos((t - t0) * 22) : 0;
 const WIDE = [560, 1150, 1.35];
 const TON = 1.75, TSH = 2.2, TLANE0 = 2.55, TLANE1 = 3.75, TWHAT = 4.0, TCLOUD = 5.0, TBALD = 7.0, TTRIM = 8.4, TSNIP = 8.95, TLIT = 9.9, TSIGN = 10.6, TREAL = 11.8, TEND = 12.8;
-const SHOTS = [[0, ...WIDE], [1.3, 0, 0, 3.0, 'hand'], [TSH, ...WIDE], [TWHAT, 0, 0, 2.3, 'face'], [TCLOUD, ...WIDE], [TTRIM, 0, 0, 2.2, 'top'], [TLIT, ...WIDE], [TSIGN, ...wpt(335, 812), 4.3], [TREAL, 0, 0, 2.2, 'real'], [TEND, ...WIDE]];
+const SHOTS = [[0, ...WIDE], [1.3, 0, 0, 2.5, 'hand'], [TSH, ...WIDE], [TWHAT, 0, 0, 2.3, 'face'], [TCLOUD, ...WIDE], [TTRIM, 0, 0, 2.2, 'top'], [TLIT, ...WIDE], [TSIGN, ...wpt(335, 812), 4.3], [TREAL, 0, 0, 2.2, 'real'], [TEND, ...WIDE]];
 // hair clumps cut off along the lane: each drops from the blade to the floor and lies there
 const DROPS = Array.from({length: 9}, (_, i) => ({ts: TLANE0 + 0.1 + i * 0.13, dx: (hash(i, 61) - 0.5) * 70, fl: FY + 10 + hash(i, 62) * 50, fx: (hash(i, 63) - 0.5) * 300, a: hash(i, 64) * 6}));
 const laneAt = t => ss((t - TLANE0) / (TLANE1 - TLANE0));
@@ -228,7 +219,7 @@ function render(t0){
   let cx = cam[1], cy = cam[2];
   if (cam[4] === 'face' || cam[4] === 'real'){ const hd = L2W([0, HEAD], o, DX, FY); cx = hd[0] + (cam[4] === 'real' ? 40 : 20); cy = hd[1] - 10; }
   if (cam[4] === 'top'){ const hd = L2W([0, HEAD], o, DX, FY); cx = hd[0] + 40; cy = hd[1] + 10; }
-  if (cam[4] === 'hand'){ const hw = L2W(arms[1][1], o, DX, FY); cx = hw[0] - 30; cy = hw[1] - 10; }
+  if (cam[4] === 'hand'){ const hw = L2W(arms[1][1], o, DX, FY), hd = L2W([0, HEAD], o, DX, FY); cx = (hw[0] + hd[0]) / 2; cy = (hw[1] + hd[1]) / 2 + 10; }
   const shake = Math.max(win(t, TCLOUD, TBALD, 0.05) * 0.35, win(t, TWHAT, TWHAT + 0.2, 0.03) * 0.3, win(t, TREAL, TREAL + 0.2, 0.03) * 0.3);
   ctx.setTransform(2, 0, 0, 2, 0, 0);
   ctx.translate(W / 2 + (hash(frame, 1) - 0.5) * 30 * shake, H / 2 + (hash(frame, 2) - 0.5) * 30 * shake);
@@ -241,25 +232,27 @@ function render(t0){
     for (let i = 0; i < 8; i++) clump(DX - 260 + hash(i, 71) * 520, FY + 40 + hash(i, 72) * 80, hash(i, 73) * 6, 1); }
   for (const d of DROPS){ if (t < d.ts || t >= TBALD - 0.4) continue; const hd = L2W([d.dx, HEAD - 70], o, DX, FY), u = t - d.ts, y = hd[1] + 0.5 * 2600 * u * u;
     if (y < d.fl) clump(hd[0] + d.fx * Math.min(1, u * 1.5) * 0.3, y, d.a + u * 8, 1); else clump(hd[0] + d.fx * 0.3, d.fl, d.a, 1); }
-  if (clip.mode === 'floor' || (clip.mode === 'drop' && clip.u >= 1)) { fillPts(circ(DX + 210, FY + 76, 70, 9), '#6b5f4a', 0.28); clippers(DX + 150, FY + 70, 0.12, false, t); }
+  if (clip.mode === 'floor' || (clip.mode === 'drop' && clip.u >= 1)) { fillPts(circ(DX + 20, FY + 86, 70, 9), '#6b5f4a', 0.28); clippers(DX - 40, FY + 80, 0.12, false, t); }
 
-  if (cloud > 0){ const hd = L2W([0, HEAD + 60], o, DX, FY); doug(DX, FY, {arms: ARMS0, face, tilt, sq, mopK: 0}); fightCloud(hd[0], hd[1], t, cloud); }
+  if (cloud > 0){ const hd = L2W([0, HEAD + 60], o, DX, FY); doug(DX, FY, {arms: [[[-60, -300], [-40, -250]], [[60, -300], [40, -250]]], face, tilt, sq, mopK: 0}); fightCloud(hd[0], hd[1], t, cloud); }
   else {
     doug(DX, FY, {arms, face, tilt, sq, lane, mopK, stray, stub, glint});
     const hw = L2W(arms[1][1], o, DX, FY), hdw = L2W([0, HEAD], o, DX, FY);
+    const palm = () => { const pm = circ(hw[0], hw[1], 24, 21); fillPts(pm, SKIN, 1); sk(pm, 3, true); };
+    if (clip.mode === 'up' || clip.mode === 'shave') palm();
+    if (clip.mode === 'drop' || (t >= TREAL && t < TEND)){ palm(); for (const [dx, dy] of [[-14, -22], [0, -30], [14, -24]]) tube(quad([hw[0] + dx * 0.5, hw[1] - 8], [hw[0] + dx, hw[1] + dy * 0.6], [hw[0] + dx * 1.3, hw[1] + dy], 4), 11, SKIN); tube(quad([hw[0] - 18, hw[1]], [hw[0] - 30, hw[1] - 6], [hw[0] - 36, hw[1] - 16], 4), 12, SKIN); }
     if (clip.mode === 'up'){ const a = -Math.PI / 2 + 0.15; const bx = hw[0] + Math.cos(a) * 66, by = hw[1] + Math.sin(a) * 66; clippers(bx, by, a + Math.PI, on, t); grip(bx, by, a + Math.PI, on || t >= TON - 0.1); }
     if (clip.mode === 'shave'){ const bx = hdw[0] + clip.bx, by = hdw[1] + clip.by; clippers(bx, by, clip.a, on, t); grip(bx, by, clip.a, true); }
-    if (clip.mode === 'drop' && clip.u < 1){ const u = Math.max(0, clip.u); const a = lerp(Math.PI / 2 + 0.15, 0.12 + 6.28, u); const bx = lerp(hw[0] + 10, DX + 150, u), by = lerp(hw[1] - 66, FY + 70, u * u); clippers(bx, by, a, false, t); }
+    if (clip.mode === 'drop' && clip.u < 1){ const u = Math.max(0, clip.u); const a = lerp(Math.PI / 2 + 0.15, 0.12 + 6.28, u); const bx = lerp(hw[0] + 10, DX - 40, u), by = lerp(hw[1] - 66, FY + 80, u * u); clippers(bx, by, a, false, t); for (const dx of [-24, 0, 24]) sk(seg([bx + 50 + dx, by - 60], [bx + 50 + dx, by - 150], 2), 2, false, 0.3); }
     if (thumbs) fist(hw, wilt);
     if (t >= TSNIP && t < TLIT){ const u = ss((t - TSNIP) / 0.95), hy = lerp(-140, 260, u), sw = Math.sin((t - TSNIP) * 7) * 34; ctx.save(); ctx.translate(hdw[0] + 40 + sw, hdw[1] + hy); ctx.rotate(Math.sin((t - TSNIP) * 7) * 0.5); sk(quad([-4, 18], [18, 0], [6, -22]), 2.6, false, 0.4); ctx.restore(); }
   }
   if (t >= TON && t < TON + 0.5 && cam[4] === 'hand'){ const hw = L2W(arms[1][1], o, DX, FY); word('bzzzt', hw[0] - 120, hw[1] - 150, -0.15, 44, t, TON); }
-  if (t >= TLANE0 && t < TLANE1 + 0.2){ const hd = L2W([0, HEAD], o, DX, FY); word('BZZZZ', hd[0] + 250, hd[1] - 220, 0.1, 58, t, TLANE0); }
+  if (t >= TLANE0 && t < TLANE1 + 0.2){ const hd = L2W([0, HEAD], o, DX, FY); word('BZZZZ', hd[0] + 175, hd[1] - 300, 0.1, 54, t, TLANE0); }
   if (t >= TCLOUD && t < TBALD){ const hd = L2W([0, HEAD], o, DX, FY); word('BZZZ BZZT', hd[0] - 10, hd[1] - 300, -0.06, 58, Math.floor(t * 4) / 4, Math.floor(t * 4) / 4); }
   if (t >= TWHAT + 0.1 && t < TCLOUD){ const hd = L2W([0, HEAD], o, DX, FY); bang(hd[0] - 6, hd[1] - 215, 0.05, t, TWHAT + 0.1); }
-  if (t >= TBALD + 0.25 && t < TBALD + 0.9){ const hd = L2W([0, HEAD], o, DX, FY); ctx.save(); ctx.globalAlpha = win(t, TBALD + 0.25, TBALD + 0.9, 0.1); word('ting', hd[0] - 160, hd[1] - 130, -0.2, 46, t, TBALD + 0.25, '#ffffff'); ctx.restore(); }
-  if (t >= TREAL + 0.1 && t < TEND){ const hd = L2W([0, HEAD], o, DX, FY); bang(hd[0] - 120, hd[1] - 120, -0.35, t, TREAL + 0.1); }
-  if (clip.mode === 'drop' && clip.u >= 1 && clip.u < 2.2 && cam[4] !== 'real'){ word('CLONK', DX + 220, FY - 40, 0.1, 50, t, TREAL + 0.6); }
+  if (t >= TREAL + 0.1 && t < TEND){ const hd = L2W([0, HEAD], o, DX, FY); bang(hd[0] - 85, hd[1] - 130, -0.35, t, TREAL + 0.1); }
+  if (clip.mode === 'drop' && clip.u >= 1 && clip.u < 2.2 && cam[4] !== 'real'){ word('CLONK', DX + 40, FY - 20, 0.1, 50, t, TREAL + 0.6); }
 
   ctx.setTransform(2, 0, 0, 2, 0, 0);
   ctx.save(); ctx.globalAlpha = 0.06; for (let i = 0; i < 400; i++){ ctx.fillStyle = i % 2 ? '#000' : '#fff'; ctx.fillRect(hash(i, 3) * W, hash(i, 5) * H, 2, 2); } ctx.restore();

@@ -230,7 +230,7 @@ function stick(p){ // p: {neck, hip, arms:[[el,hd],[el,hd]], legs:[[kn,ft],[kn,f
   sk(quad(at(0.66, -78), at(0.69, 0), at(0.66, 78), 8), 2.6);
   sk(circ(...at(0.76, 0), 5, 4), 2); }
   if (p.deco) p.deco(at);                                  // belly button
-  const sb = [at(0.84, 100), at(0.84, -100), at(1.4, -100), at(1.4, 100)]; fillPts(sb, p.shorts || SHORTS, 1); sk(seg(at(0.84, -80), at(0.84, 80), 6), 2.6);
+  const sb = [at(0.84, 140), at(0.84, -140), at(1.4, -140), at(1.4, 140)]; fillPts(sb, p.shorts || SHORTS, 1); sk(seg(at(0.84, -80), at(0.84, 80), 6), 2.6);
   ctx.restore();
   sk(body, 3.4, true);
   // collar
