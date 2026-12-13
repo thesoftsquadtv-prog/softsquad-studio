@@ -9,17 +9,17 @@
 // The oncall bedroom, 2:04 am, first December snow outside. She is awake (in his grey hoodie), he is asleep behind her with his arm over her;
 // at 7.6 s, still asleep, his hand slides across the duvet and covers hers. She looks down, smiles, and closes her eyes.
 const MSK='#8a5638',MSK_SH='#5e3824',MSK_LT='#a8704e',TEE='#8fa58c',TEE_SH='#647a62',TEE_LT='#b4c7b0';  // sage long-sleeve sleep tee (not the work shirt: a normal night in)
-const T_PULL=3.2, pullAt=t=>1, hairAt=t=>0, squeezeAt=t=>0.35+0.3*ease((t-7.2)/0.4);
+const T_PULL=3.2, pullAt=t=>1, hairAt=t=>0, squeezeAt=t=>0.35+0.4*ease((t-8.9)/0.3);
 // 3.2–3.7 his hand lifts off hers to the duvet's edge, 3.7–5.3 he pulls the duvet up over her hand to her chin, then rests there
-const reachAt=t=>0, tuckAt=t=>0;
+const reachAt=t=>ease((t-7.3)/0.5), tuckAt=t=>ease((t-7.6)/1.3);
 // she eases away toward the edge of the bed (0→1), he pulls her back a little closer than before (→ -0.3)
-const offAt=t=>Math.sin(t*47)*clamp((t-0.6)/0.3,0,1)*clamp((3.2-t)/0.4,0,1)*(0.6+0.4*Math.sin(t*3.1));   // she shivers a little (cold) before he speaks
+const offAt=t=>2.8*Math.sin(t*52)*clamp((t-0.5)/0.25,0,1)*clamp((3.3-t)/0.4,0,1)*(0.65+0.35*Math.sin(t*3.1));   // she shivers a little (cold) before he speaks
 const OFF=[1.6,1.1];  // down-screen: sliding toward the front edge of the pillow, away from him
 function lidAt(t){let l=0.1;
- if(t>5.85)l=lerp(0.1,0.0,ease((t-5.85)/0.15));                     // eyes open a touch wider at the words
- if(t>6.1)l=lerp(0.0,0.4,ease((t-6.1)/0.5));                         // smiling, softer lids
- if(t>10.6)l=lerp(0.4,1,ease((t-10.6)/1.8));                         // asleep at last, warm
- for(const b of [0.9,3.6,8.8]){const d=t-b;if(d>0&&d<0.36)l=Math.max(l,Math.sin(d/0.36*Math.PI));}
+ if(t>5.85)l=lerp(0.1,0.0,ease((t-5.85)/0.12));                     // eyes open a touch at the words
+ if(t>6.0)l=lerp(0.0,0.08,ease((t-6.0)/0.3));                         // smiling eyes (cheeks push the lower lids up: window.SMEYE)
+ if(t>10.6)l=lerp(0.22,1,ease((t-10.6)/1.8));                        // asleep at last, warm
+ for(const b of [3.6,9.6]){const d=t-b;if(d>0&&d<0.36)l=Math.max(l,Math.sin(d/0.36*Math.PI));}
  return clamp(l,0,1);}
 // ---------- snow outside ----------
 const RS=rng(31);const FLK=[...Array(120)].map(()=>({x:RS(),p:RS(),s:0.035+RS()*0.05,r:1.2+RS()*2.6,ph:RS()*6.28,a:0.45+RS()*0.5}));
@@ -37,6 +37,9 @@ function windowRain(t){X.save();X.beginPath();X.rect(WIN.x0,WIN.y0,WIN.x1-WIN.x0
  X.fillStyle='#231c26';X.fillRect(WIN.x0-24,WIN.y1,WIN.x1-WIN.x0+48,18);}
 const TALK=[[2.3,2.62],[2.72,3.0],[5.8,6.04],[6.1,6.32],[6.38,6.62],[6.68,6.88],[6.92,7.12]];
 const mouthAt=t=>{let m=0;for(const [a,b] of TALK)if(t>a&&t<b)m=Math.max(m,Math.sin((t-a)/(b-a)*Math.PI));return m;};
+// are / you / warm / e / nough  (mumbles first): [half-width, open height, top teeth?, lips pushed round?]
+const SYL=[[13,6,0,0],[11,5,0,0],[20,15,1,0],[12,8,0,0],[15,12,0,0],[22,8,1,0],[17,14,1,0]];
+const sylAt=t=>{for(let k=0;k<TALK.length;k++){const [a,b]=TALK[k];if(t>a-0.02&&t<b+0.02)return SYL[k];}return SYL[0];};
 // laugh: envelope (how wide the grin is) and the 'heh' pulses that bounce his shoulders
 const LAUGH=[];
 const laughEnv=t=>{let m=0;for(const [a,b,k] of LAUGH)if(t>a&&t<b){const u=(t-a)/(b-a);m=Math.max(m,k*Math.min(1,u/0.12)*Math.min(1,(1-u)/0.3));}return m;};
@@ -45,7 +48,7 @@ const bounceAt=t=>laughEnv(t)*Math.abs(Math.sin(t*Math.PI*4.6));
 const herLaugh=t=>0,_hl=t=>{const u=t-4.72;return u>0&&u<1.7?Math.min(1,u/0.15)*Math.min(1,(1.7-u)/0.4)*(0.65+0.35*Math.abs(Math.sin(u*Math.PI*4.2))):0;};
 const herBounce=t=>0,_hb=t=>{const u=t-4.75;return u>0&&u<1.4?Math.abs(Math.sin(u*Math.PI*4.2))*Math.sin(Math.PI*u/1.4):0;};
 // kiss: his head dips onto the crown of hers (0→1 by 4.9 s), holds, eases back to rest a little closer (0.55)
-const kissAt=t=>ease((t-7.2)/1.1)*0.8;
+const kissAt=t=>ease((t-9.0)/1.1)*0.7;
 const puckerAt=t=>0;
 const nuzzleAt=t=>kissAt(t)*1.9;
 // ---------- him: asleep behind her, face just above hers on his pillow ----------
@@ -83,10 +86,13 @@ function himHead(t){const p=pullAt(t),br=Math.sin(t*2*Math.PI/5.2);
  X.strokeStyle='rgba(70,36,22,.55)';X.lineWidth=2.2;X.beginPath();X.moveTo(4,4);X.quadraticCurveTo(-3,24,2,32);X.stroke();
  X.fillStyle='rgba(60,30,18,.16)';X.beginPath();X.ellipse(2,31,13,6,0,0,6.28);X.fill();X.strokeStyle='rgba(60,30,18,.4)';X.lineWidth=1.6;X.beginPath();X.arc(-8,31,5,0.3,2.6);X.moveTo(17,32);X.arc(12,31,5,0.5,2.8);X.stroke();
  // lips: relaxed, a hint of a smile
- {const pk=puckerAt(t),lw=15-pk*6;X.fillStyle='#6e3a2c';X.beginPath();X.moveTo(-lw,54);X.bezierCurveTo(-6,50-pk*3,6,50-pk*3,lw,53);X.bezierCurveTo(6,60+pk*4,-6,60+pk*4,-lw,54);X.fill();
+ if(mouthAt(t)<0.02){const pk=puckerAt(t),lw=15-pk*6;X.fillStyle='#6e3a2c';X.beginPath();X.moveTo(-lw,54);X.bezierCurveTo(-6,50-pk*3,6,50-pk*3,lw,53);X.bezierCurveTo(6,60+pk*4,-6,60+pk*4,-lw,54);X.fill();
   if(pk>0.05){X.strokeStyle=`rgba(40,18,12,${0.5*pk})`;X.lineWidth=1.2;for(const s of [-1,1]){X.beginPath();X.moveTo(s*(lw+2),51);X.quadraticCurveTo(s*(lw+4),55,s*(lw+2),59);X.stroke();}}}
- {const mo=mouthAt(t);if(mo>0.02){const big=t>5?1.9:1.2;X.fillStyle='#3a1a14';X.beginPath();X.ellipse(0,57,(8+mo*3)*big,(1+mo*5.5)*big,0,0,6.28);X.fill();X.fillStyle='#6e3a2c';X.beginPath();X.ellipse(0,60+mo*5.5*big,10,3,0,0,6.28);X.fill();}}
- {const lw=15-puckerAt(t)*6;X.strokeStyle='rgba(40,18,12,.6)';X.lineWidth=1.4;X.beginPath();X.moveTo(-lw,54);X.bezierCurveTo(-5,57,5,57,lw,53);X.stroke();}
+ {const mo=mouthAt(t);if(mo>0.02){const [sw,sh,th,rd]=sylAt(t),w=sw*(0.55+0.45*mo),h=1+sh*mo;
+  X.fillStyle='#6e3a2c';X.beginPath();if(rd)X.ellipse(0,56+h*0.45,w+4,h/2+4.5,0,0,6.28);else{X.moveTo(-w-4,54);X.quadraticCurveTo(0,49,w+4,54);X.quadraticCurveTo(w*0.7,58+h+4,0,58+h+4);X.quadraticCurveTo(-w*0.7,58+h+4,-w-4,54);}X.fill();
+  X.fillStyle='#2e140f';X.beginPath();if(rd)X.ellipse(0,56+h*0.45,w,h/2+1,0,0,6.28);else{X.moveTo(-w,54.5);X.quadraticCurveTo(0,51.5,w,54.5);X.quadraticCurveTo(w*0.65,57+h,0,57+h);X.quadraticCurveTo(-w*0.65,57+h,-w,54.5);}X.fill();
+  X.save();X.clip();if(th){X.fillStyle='#e6dcd4';X.fillRect(-w,50,w*2,5.2);}X.fillStyle='#8a3c38';X.beginPath();X.ellipse(0,57+h,w*0.6,h*0.32,0,0,6.28);X.fill();X.restore();}}
+ if(mouthAt(t)<0.02){const lw=15-puckerAt(t)*6;X.strokeStyle='rgba(40,18,12,.6)';X.lineWidth=1.4;X.beginPath();X.moveTo(-lw,54);X.bezierCurveTo(-5,57,5,57,lw,53);X.stroke();}
  {const e=laughEnv(t),lp=laughPulse(t);if(e>0.02){   // sleepy laugh: a wide grin that opens on each 'heh', corners up, cheeks lifted, eyes crinkled shut
   const w=18+e*14,h=3+lp*13,cu=4+e*7;
   X.fillStyle='#6e3a2c';X.beginPath();X.moveTo(-w-2,53-cu);X.quadraticCurveTo(0,50,w+2,53-cu);X.quadraticCurveTo(w*0.6,58+h+3,0,58+h+3);X.quadraticCurveTo(-w*0.6,58+h+3,-w-2,53-cu);X.fill();
@@ -137,7 +143,7 @@ function hisArm(t){const {S0,E,Wr,p}=armPts(t);
  // light along the top of the arm from the window
  X.save();X.translate(-4,-12);X.filter='blur(4px)';X.strokeStyle='rgba(200,212,245,.16)';X.lineWidth=10;X.stroke(up);X.restore();
  // elbow fold and a few blurred sleeve creases toward the elbow
- X.filter='blur(2.5px)';X.strokeStyle='rgba(40,52,86,.38)';X.lineWidth=3.5;
+ X.filter='blur(4px)';X.strokeStyle='rgba(80,104,78,.22)';X.lineWidth=5;
  X.beginPath();X.moveTo(E[0]-16,E[1]-12);X.quadraticCurveTo(E[0]-4,E[1]+2,E[0]-12,E[1]+16);X.stroke();
  for(let k=0;k<2;k++){const u=0.55+k*0.15,x=lerp(S0[0],E[0],u),y=lerp(S0[1],E[1],u)-10;X.beginPath();X.moveTo(x-6,y-12);X.quadraticCurveTo(x+2,y,x-4,y+14);X.stroke();}X.filter='none';
  // the duvet carries on over the root of his arm: a patch of the back duvet up to a soft fold line, shadow on the sleeve below it
@@ -162,7 +168,7 @@ function hisHand(t,Wr,ang,p){X.save();X.translate(Wr[0],Wr[1]);X.rotate(ang);
  // back of the hand: widens to the knuckles, soft dome highlight, faint tendons
  const hg=X.createLinearGradient(0,-24,0,24);hg.addColorStop(0,MSK_LT);hg.addColorStop(0.45,MSK);hg.addColorStop(1,MSK_SH);X.fillStyle=hg;
  X.beginPath();X.moveTo(14,-18);X.bezierCurveTo(28,-22,44,-25,56,-23);X.bezierCurveTo(62,-12,63,10,57,23);X.bezierCurveTo(44,25,28,22,14,18);X.bezierCurveTo(10,6,10,-6,14,-18);X.fill();
- X.fillStyle='rgba(200,150,115,.22)';X.beginPath();X.ellipse(36,-6,16,8,0,0,6.28);X.fill();
+ 
  
  // fingers: proximal segment forward, then bending down over the edge of her hand (shorter = curling away), tips with a sliver of nail
  const FG=[[-16,-0.10,22,12],[-5.3,-0.02,25,13],[5.3,0.04,24,12],[15.5,0.12,19,10]];X.filter='blur(0.6px)';
@@ -192,12 +198,12 @@ function capLines(lines,y,a,heartAfter){X.save();X.globalAlpha=a;X.textAlign='ce
  const tw=X.measureText(lines[lines.length-1]).width;X.restore();if(heartAfter)heart(540+tw/2+44,y+(lines.length-1)*90-6,31,a);}
 function caption(t){
  const a=Math.min(1,0.6+t/0.9)*clamp((5.75-t)/0.3,0,1);if(a>0)capLines(['4am. he talked in','his sleep again'],720-t*2,a,false);
- const b=clamp((t-5.75)/0.25,0,1)*clamp((9.0-t)/0.35,0,1);if(b>0)capLines(['\u201care you warm enough?\u201d'],712-b*8,b,false);
- const c=clamp((t-9.1)/0.5,0,1);if(c>0)capLines(['i was cold.','even asleep, he noticed'],700-c*10,c,true);}
+ const b=clamp((t-5.75)/0.25,0,1)*clamp((7.45-t)/0.3,0,1);if(b>0)capLines(['\u201care you warm enough?\u201d'],712-b*8,b,false);
+ const c=clamp((t-7.6)/0.5,0,1);if(c>0)capLines(['i was cold.','even asleep, he noticed'],700-c*10,c,true);}
 // ---------- frame ----------
 window.draw=function(t){if(!STATIC)buildStatic();const z=1.40+0.14*ease(t/16),F=[420,1240],ox=S*(F[0]-F[0]*z),oy=S*(F[1]-F[1]*z);
  X.setTransform(1,0,0,1,0,0);X.fillStyle='#000';X.fillRect(0,0,1440,2560);X.setTransform(z/SR,0,0,z/SR,ox,oy);X.drawImage(STATIC,0,0);X.setTransform(S*z,0,0,S*z,ox,oy);
- windowRain(t);fairy(t);himHead(t);backDuvet(t);{window.HERLAUGH=herLaugh(t);const o=offAt(t),hb=herBounce(t);X.save();X.translate(o*OFF[0]-hb*1.0,o*OFF[1]+hb*1.8);head(t);herHand(t);X.restore();}if(puckerAt(t)>0.02){window.LIPCLIP=1;X.save();X.globalAlpha=Math.min(1,puckerAt(t)*1.5);himHead(t);X.restore();window.LIPCLIP=0;}duvet(t);if(tuckAt(t)<0.25)wristDrape();hisArm(t);X.setTransform(S,0,0,S,0,0);grade(t);caption(t);};
+ windowRain(t);fairy(t);himHead(t);backDuvet(t);{window.HERLAUGH=herLaugh(t);window.BREATH=0;window.SMEYE=clamp((t-6.0)/0.3,0,1)*(1-clamp((t-10.6)/1.0,0,1));const o=offAt(t),hb=herBounce(t);X.save();X.translate(o*OFF[0]-hb*1.0,o*OFF[1]+hb*1.8);head(t);herHand(t);X.restore();}if(puckerAt(t)>0.02){window.LIPCLIP=1;X.save();X.globalAlpha=Math.min(1,puckerAt(t)*1.5);himHead(t);X.restore();window.LIPCLIP=0;}duvet(t);if(tuckAt(t)<0.25)wristDrape();hisArm(t);X.setTransform(S,0,0,S,0,0);grade(t);caption(t);};
 draw(0);
 
 function duvet(t){const br=Math.sin(t*2*Math.PI/4.8)*2.6,k=tuckAt(t);const d=(x,y,dx,dy)=>[x+dx*k,y+dy*k];

@@ -20,7 +20,7 @@ wind=bp(rng.standard_normal(n),180,900)*0.03*g
 ph=np.maximum(0,np.sin(t*2*np.pi/5.2))**1.6
 breath=bp(rng.standard_normal(n),250,1600)*ph*0.035
 rus=np.zeros(n)
-for a0,dur,amp in ((7.2,1.2,0.05),):
+for a0,dur,amp in ((7.4,1.6,0.06),):
     i,j=int(a0*SR),int((a0+dur)*SR);tt=np.arange(j-i)/SR;e=np.sin(np.pi*tt/dur)**2
     rus[i:j]+=bp(rng.standard_normal(j-i),900,5000)*e*amp*(0.6+0.4*np.abs(np.sin(tt*9)))
 # sleepy murmur: a soft low voiced hum through two vowel formants, one envelope per syllable (mumble 4.0 s, her name 7.4 s)
