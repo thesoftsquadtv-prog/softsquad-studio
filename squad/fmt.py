@@ -3,7 +3,7 @@ import sys,os,asyncio; sys.path.insert(0,os.path.dirname(os.path.abspath(__file_
 from kit import *; import engine
 COL={"Milo":("#4a8a55","#e6f2e7"),"Kemi":("#c97a1e","#fff1df"),"Juno":("#7a5fc0","#efeafb"),
      "Amara":("#c2577a","#fde9ee"),"Toffee":("#b06a2c","#f8e8d8")}
-SQ=[("Milo",30,1140,250),("Kemi",250,1170,230),("Juno",450,1140,250),("Amara",670,1160,240),("Toffee",810,1330,170)]
+SQ=[("Milo",30,1140,250),("Kemi",250,1170,230),("Juno",450,1140,250),("Amara",670,1160,240),("Toffee",835,1330,170)]
 phone=lambda sender,text,small="now": f'<div class="phone"><div class="msg"><small>{sender} · {small}</small>{text}</div></div>'
 card=lambda html,size=44: f'<div class="msg" style="font-size:{size}px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.1)">{html}</div>'
 cloud=lambda items: '<div class="cloud">'+"".join(f"<div>{i}</div>" for i in items)+'</div>'
@@ -21,12 +21,12 @@ def hook(title,prop=None,mood="spark",dur=3.0,bg="#fff3e6",size=104,prop_x=280,p
 
 def who(name,line,sub=None,prop=None,moods=None,dur=4.0,size=80,sub_t=1.6,prop_w=520,prop_x=None,prop_y=400):
     c,bg=COL[name]
-    els=[H(label(name,c),90,150,400),T(line,90,260,900,size,t0=0.25)]
-    if prop: els.append(H(prop,prop_x if prop_x is not None else (1080-prop_w)//2,prop_y,prop_w,t0=0.9))
+    els=[H(label(name,c),90,150,400),T(line,90,260,900,size,t0=0.1)]
+    if prop: els.append(H(prop,prop_x if prop_x is not None else (1080-prop_w)//2,prop_y,prop_w,t0=0.45))
     if sub: els.append(T(sub,90,640 if not prop else 665,900,60,t0=sub_t,cls="sub",extra="color:#8a8399"))
     w,x,y=(500,290,900) if name=="Toffee" else (640,220,880)
     els.append(C(name,x,y,w,moods or [[0,"happy"]],t0=0.0))
-    sfx=[(0.3,"pop")]+([(0.9,"pop")] if prop else [])+([(sub_t,"ding")] if sub else [])
+    sfx=[(0.3,"pop")]+([(0.45,"pop")] if prop else [])+([(sub_t,"ding")] if sub else [])
     return {"dur":dur,"bg":bg,"els":els,"sfx":sfx}
 
 def quote(name,text,small=None,dur=4.6,mood="happy"):
@@ -49,7 +49,7 @@ def endcard(q="Which one<br>are you?",cta="Tag your friends 👇",numbers=True,d
     for i,(n,x) in enumerate(row):
         els.append(C(n,x,880,250,[[0,"spark"]],t0=0.3+0.12*i))
         if numbers: els.append(T(str(i+1),x,1220,250,90,t0=0.4+0.12*i))
-    els.append(C("Toffee",800,1000,190,[[0,"spark"]],t0=0.8))
+    els.append(C("Toffee",825,1000,190,[[0,"spark"]],t0=0.8))
     if numbers: els.append(T("5",835,1220,190,90,t0=0.9))
     els.append(T("Follow for a new episode<br>every day 💗",90,1440,900,56,t0=1.2,cls="sub",extra="font-weight:600;color:#c2577a"))
     return {"dur":dur,"bg":"#fff3e6","els":els,"sfx":[(0.3,"pop")]}

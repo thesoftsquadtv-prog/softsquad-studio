@@ -31,7 +31,7 @@ def eyes(cx,cy,mood,s=1):
     elif mood=="sad": m=f'<path d="M{cx-9*s} {cy+30*s} q{9*s} {-9*s} {18*s} 0" stroke="{INK}" stroke-width="{4.5*s}" fill="none" stroke-linecap="round"/>'
     else: m=f'<path d="M{cx-8*s} {cy+24*s} q{4*s} {5*s} {8*s} 0 q{4*s} {5*s} {8*s} 0" stroke="{INK}" stroke-width="{4*s}" fill="none" stroke-linecap="round"/>'
     bl=f'<ellipse cx="{cx-54*s}" cy="{cy+22*s}" rx="{13*s}" ry="{8*s}" fill="#ff8fa3" opacity=".6"/><ellipse cx="{cx+54*s}" cy="{cy+22*s}" rx="{13*s}" ry="{8*s}" fill="#ff8fa3" opacity=".6"/>'
-    return out+m+bl
+    return out+m+('' if mood=="yowl" else bl)
 def limbs(color,mood,bx=130,by=225,dark=None):
     d=dark or color
     legs=f'<ellipse cx="{bx-24}" cy="{by+58}" rx="17" ry="12" fill="{d}"/><ellipse cx="{bx+24}" cy="{by+58}" rx="17" ry="12" fill="{d}"/>'

@@ -118,16 +118,19 @@ def arms(m,col,skin,cuff=None):
         s="".join(f'<path d="{p}" stroke="rgba(0,0,0,.13)" stroke-width="20" fill="none" stroke-linecap="round"/><path d="{p}" stroke="{col}" stroke-width="17" fill="none" stroke-linecap="round"/>' for p in P)
         if cuff: s+=f'<circle cx="106" cy="178" r="9.5" fill="{cuff}"/>'
         for hx,hy,d in (((110,179,1),(152,171,-1)) if m=="doze" else ((110,179,1),)):
-            s+=f'<path d="M{hx-6*d} {hy-6} q{12*d} -3 {20*d} 0 q{3*d} 6 0 12 q{-10*d} 3 {-20*d} 0z" fill="{skin}"/>'
-            s+=f'<path d="M{hx+4*d} {hy-1.5} h{9*d} M{hx+4*d} {hy+2.5} h{9*d}" stroke="rgba(0,0,0,.16)" stroke-width="1.1" stroke-linecap="round"/>'
+            s+=f'<path d="M{hx-5*d} {hy-7} q{-3*d} 7 0 14" stroke="rgba(0,0,0,.22)" stroke-width="4" fill="none" stroke-linecap="round"/>'  # cuff edge
+            s+=f'<path d="M{hx-4*d} {hy-6} q{10*d} -4 {17*d} -1 q{6*d} 3 {5*d} 7 q{-1*d} 5 {-7*d} 5 q{-8*d} 1 {-15*d} -1z" fill="{skin}" stroke="rgba(0,0,0,.14)" stroke-width="1"/>'
+            s+=f'<path d="M{hx+1*d} {hy-5} q{5*d} 2 {9*d} 1" stroke="rgba(0,0,0,.13)" stroke-width="1.2" fill="none" stroke-linecap="round"/>'  # tucked thumb
         if m=="stuffed":
             s+=f'<path d="M181 92 q-1.5 -9 1 -12 q3 -3 5.5 0 q1.5 4 0.5 12z" fill="{skin}" stroke="rgba(0,0,0,.22)" stroke-width="1"/>'
             s+=f'<rect x="178" y="91" width="19" height="19" rx="7" fill="{skin}"/>'
             s+=f'<path d="M186 96.5 h10 M186 101 h10.5 M186 105.5 h10" stroke="rgba(0,0,0,.2)" stroke-width="1.3" stroke-linecap="round"/>'
         return s
     elif m=="gasp": # both palms pressed to the cheeks (the hands themselves are drawn over the face in gasp_hands)
-        P=["M94 120 Q80 150 84 160 Q90 140 98 100","M166 120 Q180 150 176 160 Q170 140 162 100"]
-        s="".join(f'<path d="{p}" stroke="rgba(0,0,0,.13)" stroke-width="20" fill="none" stroke-linecap="round"/><path d="{p}" stroke="{col}" stroke-width="17" fill="none" stroke-linecap="round"/>' for p in P)
+        # upper arms out to elbows at chest height, then the forearms drawn ON TOP (own soft edge) rising to the cheeks, so the bend reads
+        P=["M95 118 Q78 124 70 138","M165 118 Q182 124 190 138","M70 138 Q80 118 95 102","M190 138 Q180 118 165 102"]
+        s="".join(f'<path d="{p}" stroke="rgba(0,0,0,.17)" stroke-width="20" fill="none" stroke-linecap="round"/><path d="{p}" stroke="{col}" stroke-width="17" fill="none" stroke-linecap="round"/>' for p in P)
+        s+="".join(f'<path d="M{x} 104 l{6*d} 4" stroke="rgba(0,0,0,.14)" stroke-width="3" stroke-linecap="round"/>' for x,d in ((93,1),(167,-1)))
         return s
     elif m=="gifts": # hugging a stack of wrapped presents to her chest
         P=["M94 120 Q84 160 104 176","M166 120 Q176 160 156 176"]
@@ -189,9 +192,11 @@ def arms(m,col,skin,cuff=None):
         P=["M94 120 Q84 152 112 160","M166 120 Q176 152 148 160"]
         s="".join(f'<path d="{p}" stroke="rgba(0,0,0,.13)" stroke-width="20" fill="none" stroke-linecap="round"/><path d="{p}" stroke="{col}" stroke-width="17" fill="none" stroke-linecap="round"/>' for p in P)
         if m=="mug":
-            s+='<g fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" opacity=".75"><path d="M124 128 q-5 -7 0 -13 q5 -6 0 -12"/><path d="M135 126 q5 -7 0 -13 q-5 -6 0 -12"/></g>'
-            s+='<path d="M117 136 h26 v24 q0 7 -7 7 h-12 q-7 0 -7 -7z" fill="#c2577a"/><path d="M143 142 q9 0 9 7 q0 7 -9 7" stroke="#c2577a" stroke-width="4" fill="none"/><ellipse cx="130" cy="136" rx="13" ry="3" fill="#6b3a2a"/>'
-            hands=((119,1),(141,-1))
+            s+='<g fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" opacity=".7"><path d="M125 136 q-4 -5 0 -9 q4 -4 0 -8"/><path d="M135 135 q4 -5 0 -9 q-4 -4 0 -7"/></g>'
+            s+='<path d="M117 140 h26 v24 q0 7 -7 7 h-12 q-7 0 -7 -7z" fill="#c2577a"/><path d="M143 146 q9 0 9 7 q0 7 -9 7" stroke="#c2577a" stroke-width="4" fill="none"/><ellipse cx="130" cy="140" rx="13" ry="3" fill="#6b3a2a"/>'
+            for hx,d in ((120,1),(140,-1)):  # palms round the mug, fingers curling over its front
+                s+=f'<path d="M{hx-6*d} 168 q{-3*d} -12 {1*d} -20 q{5*d} -4 {9*d} 0 q{2*d} 10 {-1*d} 20z" fill="{skin}"/><path d="M{hx+2*d} 154 h{4*d} M{hx+1.5*d} 159 h{4.5*d}" stroke="rgba(0,0,0,.16)" stroke-width="1.1" stroke-linecap="round"/>'
+            return s
         else:
             for i,(x,y) in enumerate(((112,136),(121,131),(131,129),(141,131),(149,136),(117,128),(127,124),(138,124),(145,128),(132,119),(122,121))):
                 s+=f'<circle cx="{x}" cy="{y}" r="{6.5-(i%3)*0.6}" fill="#fff6dc" stroke="#e6cf96" stroke-width="1"/>'

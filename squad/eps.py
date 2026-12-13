@@ -666,6 +666,16 @@ def _():
      endcard("How tired<br>are you? 😴","Drop your hours 👇",numbers=False),
     ])
 
+def empty_bowl(b,x=225,y=1382):  # an empty food bowl licked clean beside Toffee, on his floor line
+    svg=('<svg viewBox="0 0 170 80" width="170" height="80">'
+         '<ellipse cx="85" cy="72" rx="78" ry="7" fill="#000" opacity=".08"/>'
+         '<path d="M14 30 h142 l-14 38 q-57 8 -114 0z" fill="#6aa7c9"/><path d="M14 30 h142 l-3 8 h-136z" fill="#8cc0dc"/>'
+         '<ellipse cx="85" cy="30" rx="71" ry="11" fill="#4f88a8"/><ellipse cx="85" cy="32" rx="60" ry="7.5" fill="#f3ece2"/>'
+         '<circle cx="70" cy="32" r="2.2" fill="#b98a5a"/><circle cx="98" cy="33" r="1.8" fill="#b98a5a"/>'
+         '<path d="M60 52 q4 -6 8 0 q4 -6 8 0 l-8 8z" fill="#ffffff" opacity=".85"/></svg>')
+    b["els"].append(H(svg,x,y,200,kf=[[0.0,{"x":x,"y":y,"s":1,"o":1}]]))
+    return b
+
 @ep(38,"ep38-what-if-monday-energy","What If You Could See Everyone's Monday Energy? ☕ #shorts",
  "what if you could see everyone's monday energy this morning? ☕ which one are you? 👇\n\nbe honest: what % is your monday energy at right now? 💬\n\n#thesoftsquad #monday #mondaymood #mondaymotivation #december #relatable #whatif #animation #shorts",
  ["monday","monday mood","monday energy","december","what if","relatable","the soft squad","animation"])
@@ -674,12 +684,12 @@ def _():
     return build([
      wif_hook("What if you could see<br>everyone's energy<br>this Monday? ☕",
         {"Milo":("3%",RED),"Kemi":("100%",GRN),"Juno":("40%",PUR),"Amara":("150%",AMB),"Toffee":("0%",TOF)},
-        prop=card("<small>calendar · Monday</small>☕ 9am. 11 days<br>to Christmas",40),prop_w=620,tchip=(50,30)),
+        prop=card("<small>calendar · Monday</small>☕ 9am. 11 days<br>to Christmas",40),prop_w=620,tchip=(20,30)),
      reveal("Milo","Milo: awake yet?",L,"3%",RED,3,sub="*snoozed six times.<br>still not awake*",moods=[[0,"doze"]]),
      reveal("Juno","Juno: running on?",L,"40%",PUR,40,sub="*fourth coffee.<br>it's only 9:15*",moods=[[0,"mug"]]),
      reveal("Amara","Amara: up early?",L,"150%",AMB,100,sub="*up since 5am.<br>11 days to Christmas!*",moods=[[0,"gasp"]]),
      reveal("Kemi","Kemi: all set?",L,"100%",GRN,100,sub="*the office wi-fi<br>just went down*",moods=[[0,"spark"],[2.0,"forced"]],swap=(2.0,"4%",GRN,4),dur=4.8),
-     reveal("Toffee","Toffee: up for Monday?",L,"0%",TOF,0,sub="*breakfast was<br>three minutes late*",moods=[[0,"yowl"]]),
+     empty_bowl(reveal("Toffee","Toffee: up for Monday?",L,"0%",TOF,0,sub="*breakfast was<br>three minutes late*",moods=[[0,"yowl"]])),
      endcard("How's your<br>Monday? ☕","Drop your % 👇",numbers=False),
     ])
 
