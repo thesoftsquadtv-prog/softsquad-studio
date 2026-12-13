@@ -666,6 +666,23 @@ def _():
      endcard("How tired<br>are you? 😴","Drop your hours 👇",numbers=False),
     ])
 
+@ep(38,"ep38-what-if-monday-energy","What If You Could See Everyone's Monday Energy? ☕ #shorts",
+ "what if you could see everyone's monday energy this morning? ☕ which one are you? 👇\n\nbe honest: what % is your monday energy at right now? 💬\n\n#thesoftsquad #monday #mondaymood #mondaymotivation #december #relatable #whatif #animation #shorts",
+ ["monday","monday mood","monday energy","december","what if","relatable","the soft squad","animation"])
+def _():
+    L="☕ Monday energy"
+    return build([
+     wif_hook("What if you could see<br>everyone's energy<br>this Monday? ☕",
+        {"Milo":("3%",RED),"Kemi":("100%",GRN),"Juno":("40%",PUR),"Amara":("150%",AMB),"Toffee":("0%",TOF)},
+        prop=card("<small>calendar · Monday</small>☕ 9am. 11 days<br>to Christmas",40),prop_w=620,tchip=(50,30)),
+     reveal("Milo","Milo: awake yet?",L,"3%",RED,3,sub="*snoozed six times.<br>still not awake*",moods=[[0,"doze"]]),
+     reveal("Juno","Juno: running on?",L,"40%",PUR,40,sub="*fourth coffee.<br>it's only 9:15*",moods=[[0,"mug"]]),
+     reveal("Amara","Amara: up early?",L,"150%",AMB,100,sub="*up since 5am.<br>11 days to Christmas!*",moods=[[0,"gasp"]]),
+     reveal("Kemi","Kemi: all set?",L,"100%",GRN,100,sub="*the office wi-fi<br>just went down*",moods=[[0,"spark"],[2.0,"forced"]],swap=(2.0,"4%",GRN,4),dur=4.8),
+     reveal("Toffee","Toffee: up for Monday?",L,"0%",TOF,0,sub="*breakfast was<br>three minutes late*",moods=[[0,"yowl"]]),
+     endcard("How's your<br>Monday? ☕","Drop your % 👇",numbers=False),
+    ])
+
 if __name__=="__main__":
     n=int(sys.argv[1]); e=EPS[n]
     sys.argv=[sys.argv[0]]+sys.argv[2:]
