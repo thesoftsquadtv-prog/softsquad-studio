@@ -1,0 +1,234 @@
+<!doctype html><html><head><style>@font-face{font-family:Hand;src:url(PatrickHand.ttf)}body{margin:0;background:#000}</style></head>
+<body><canvas id=c width=2160 height=3840></canvas>
+<script>const W = 1080, H = 1920, FPS = 24, DUR = 15.5;</script>
+<script src="helpers2.js"></script><script>
+// I Am Dougie ep9 "The Gift Wrap": smug Dougie tosses his phone into the open gift box without looking (plop — we SEE it land on the
+// red jumper inside), shuts the lid and wraps it in a fight cloud of paper and tape. Proud, hands on hips: a lumpy present with a bow,
+// the roll now an empty tube, a strip of tape on his own head. The present buzzes. "!" — he rips it open (cloud), holds up the phone:
+// "1 missed call · Mum". He reaches for the roll to wrap it again: the tube is empty, nothing comes out. "!" — tok. Shaky thumbs-up, wilt.
+const FY = 1560, DX = 640, HEAD = -470;
+const FLOOR = 1430, TT = 1300, TF = 1350, TB = 1400;   // table: top surface TT..TF, front apron TF..TB, legs to the floor
+const TX0 = 170, TX1 = 1000;
+const BOX = {x: 400, w: 230, h: 120, d: 44};            // gift box: front face base on the table top at y TF - 6
+const BY = TF - 8;
+const ROLL = {x: 770, y: TT + 22};
+const PAPER = '#c8453c', PAPER_D = '#a5352e';
+function fh(a, b){ const h = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return h - Math.floor(h); }
+// ---------- living room ----------
+function roomBG(t){
+  ctx.fillStyle = '#ece2c8'; ctx.fillRect(-400, -400, W + 800, H + 800);
+  ctx.save(); ctx.globalAlpha = 0.13; for (let i = 0; i < 70; i++){ const x = hash(i, 41) * 1400 - 150, y = hash(i, 43) * 1300 - 150; ctx.strokeStyle = '#8a8068'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 26, y - 30); ctx.stroke(); } ctx.restore();
+  fillPts([[-400, FLOOR], [1480, FLOOR], [1480, 2400], [-400, 2400]], '#c9b48c', 1);
+  for (let i = -8; i <= 8; i++) sk(seg([540 + i * 90, FLOOR], [540 + i * 260, 2300], 6), 1.5, false, 1.1);
+  sk(seg([-400, FLOOR], [1480, FLOOR], 14), 3);
+  fillPts([[-400, FLOOR - 26], [1480, FLOOR - 26], [1480, FLOOR], [-400, FLOOR]], '#ddd2b3', 1); sk(seg([-400, FLOOR - 26], [1480, FLOOR - 26], 14), 2.2);
+  // window (night, snow) on the right wall, a framed picture on the left
+  const wx0 = 740, wx1 = 900, wy0 = 690, wy1 = 950;
+  fillPts([[wx0, wy0], [wx1, wy0], [wx1, wy1], [wx0, wy1]], '#2c3654', 1);
+  for (let k = 0; k < 18; k++){ const x = wx0 + 10 + fh(k, 81) * (wx1 - wx0 - 20), y = wy0 + 10 + ((fh(k, 82) * 300 + t * 40) % (wy1 - wy0 - 20)); fillPts(circ(x, y, 3, 3), '#e8ecf6', 0.9); }
+  fillPts([[wx0, wy1 - 26], [wx1, wy1 - 26], [wx1, wy1], [wx0, wy1]], '#e8ecf6', 1);
+  sk(polyl([wx0, wy0], [wx1, wy0], [wx1, wy1], [wx0, wy1], [wx0, wy0]), 4); sk(seg([(wx0 + wx1) / 2, wy0], [(wx0 + wx1) / 2, wy1], 6), 3.4); sk(seg([wx0, (wy0 + wy1) / 2], [wx1, (wy0 + wy1) / 2], 6), 3.4);
+  fillPts([[wx0 - 16, wy1], [wx1 + 16, wy1], [wx1 + 16, wy1 + 18], [wx0 - 16, wy1 + 18]], '#ddd2b3', 1); sk(polyl([wx0 - 16, wy1], [wx1 + 16, wy1], [wx1 + 16, wy1 + 18], [wx0 - 16, wy1 + 18], [wx0 - 16, wy1]), 2.6);
+  // a little Christmas tree on the left, standing on the floor behind the table end
+  const tx = 262, ty = TB;
+  fillPts([[tx - 34, ty - 70], [tx + 34, ty - 70], [tx + 26, ty], [tx - 26, ty]], '#b5683f', 1); sk(polyl([tx - 34, ty - 70], [tx + 34, ty - 70], [tx + 26, ty], [tx - 26, ty], [tx - 34, ty - 70]), 2.8);
+  for (let k = 0; k < 4; k++){ const y0 = ty - 80 - k * 150, w = 120 - k * 24; const tr = [[tx - w, y0], [tx, y0 - 230 + k * 10], [tx + w, y0]]; fillPts(tr, k % 2 ? '#3f7a4c' : '#468556', 1); sk(polyl(...tr), 3.2); }
+  for (let k = 0; k < 14; k++){ const u = fh(k, 91), y = ty - 120 - u * 520, half = (1 - u) * 90 + 14, x = tx + (fh(k, 92) - 0.5) * 1.6 * half; fillPts(circ(x, y, 9, 9), ['#e2553f', '#ffd36b', '#6fa8dc'][k % 3], 1); sk(circ(x, y, 9, 9), 1.8, true, 0.3); }
+  const st = []; for (let k = 0; k <= 10; k++){ const a = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? 14 : 32; st.push([tx + Math.cos(a) * r, ty - 760 + Math.sin(a) * r]); } fillPts(st, '#ffd36b', 1); sk(st, 2.6, true, 0.4);
+}
+// ---------- table ----------
+function tableFront(){
+  const top = [[TX0 + 40, TT], [TX1 - 40, TT], [TX1, TF], [TX0, TF]]; fillPts(top, '#b98a5c', 1); sk(polyl(...top, top[0]), 3.2);
+  ctx.save(); ctx.globalAlpha = 0.3; for (let k = 0; k < 4; k++) sk(seg([TX0 + 60 + k * 20, TT + 10 + k * 9], [TX1 - 60 - k * 10, TT + 10 + k * 9], 10), 1.2, false, 1); ctx.restore();
+  const ap = [[TX0, TF], [TX1, TF], [TX1, TB], [TX0, TB]]; fillPts(ap, '#9c7047', 1); sk(polyl(...ap, ap[0]), 3.2);
+  for (const x of [TX0 + 20, TX1 - 60]){ const lg = [[x, TB], [x + 40, TB], [x + 36, FLOOR + 160], [x + 4, FLOOR + 160]]; fillPts(lg, '#9c7047', 1); sk(polyl(...lg, lg[0]), 3); }
+  fillPts(circ(585, FLOOR + 168, 420, 16), '#6b5f4a', 0.2);
+}
+// ---------- props ----------
+function boxOpen(x, y, phoneIn, glow){  // open cardboard box seen slightly from above: front face + the opening with the red jumper inside
+  const {w, h, d} = BOX;
+  const fr = [[x, y - h], [x + w, y - h], [x + w, y], [x, y]]; fillPts(fr, '#c99a62', 1);
+  const op = [[x, y - h], [x + 26, y - h - d], [x + w - 26, y - h - d], [x + w, y - h]]; fillPts(op, '#7a5a34', 1);
+  const jm = [[x + 14, y - h - 4], [x + 34, y - h - d + 6], [x + w - 34, y - h - d + 6], [x + w - 14, y - h - 4]]; fillPts(jm, '#c4473d', 1);
+  { const cx2 = x + w * 0.3, cy2 = y - h - d * 0.5; ctx.save(); ctx.scale(1, 1); fillPts(circ(cx2, cy2, 16, 7), '#9e3029', 1); sk(circ(cx2, cy2, 16, 7), 2, true, 0.3); for (const sd of [-1, 1]) sk(quad([cx2 + sd * 30, cy2 - 8], [cx2 + sd * 44, cy2], [cx2 + sd * 30, cy2 + 10], 4), 1.6, false, 0.3); ctx.globalAlpha = 0.45; for (let k = 0; k < 4; k++) sk(seg([x + 120 + k * 22, y - h - d + 12], [x + 116 + k * 22, y - h - 8], 3), 1.3, false, 0.4); ctx.restore(); }
+  if (phoneIn){ ctx.save(); ctx.translate(x + w * 0.52, y - h - d * 0.5); ctx.scale(1, 0.42); ctx.rotate(0.5); const pb = [[-26, -46], [26, -46], [26, 46], [-26, 46]]; fillPts(pb, '#2b2a2e', 1);
+    fillPts([[-21, -39], [21, -39], [21, 39], [-21, 39]], glow > 0 ? '#e9f2ff' : '#3c3c44', 1); sk(polyl(...pb, pb[0]), 2.6, false, 0.4); ctx.restore();
+    if (glow > 0){ ctx.save(); ctx.globalAlpha = 0.35 * glow; const g = ctx.createRadialGradient(x + w * 0.52, y - h - d * 0.5, 4, x + w * 0.52, y - h - d * 0.5, 90); g.addColorStop(0, '#f4f8ff'); g.addColorStop(1, 'rgba(244,248,255,0)'); ctx.fillStyle = g; ctx.fillRect(x, y - h - d - 60, w, 140); ctx.restore(); } }
+  sk(polyl(...fr, fr[0]), 3.2); sk(polyl(...op), 3);
+  // the lid lying flat on the table beside the box
+}
+function lidFlat(x, y){ const l = [[x, y], [x + 18, y - 26], [x + 200, y - 26], [x + 216, y]]; fillPts(l, '#d7aa70', 1); sk(polyl(...l, l[0]), 3); fillPts([[x, y], [x + 216, y], [x + 216, y + 12], [x, y + 12]], '#b98552', 1); sk(polyl([x, y], [x + 216, y], [x + 216, y + 12], [x, y + 12], [x, y]), 2.6); }
+function boxClosed(x, y){ const {w, h, d} = BOX;
+  const fr = [[x, y - h], [x + w, y - h], [x + w, y], [x, y]]; fillPts(fr, '#c99a62', 1); sk(polyl(...fr, fr[0]), 3.2);
+  const lid = [[x - 6, y - h + 16], [x + w + 6, y - h + 16], [x + w + 6, y - h - 4], [x + w - 22, y - h - d], [x + 22, y - h - d], [x - 6, y - h - 4]]; fillPts(lid, '#d7aa70', 1); sk(polyl(...lid, lid[0]), 3); sk(seg([x - 6, y - h - 4], [x + w + 6, y - h - 4], 8), 2.4); }
+// the wrapped present: lumpy red paper with white stars, wrinkles, tape strips everywhere, a squashed green bow on top
+function present(x, y, shake){ const {w, h, d} = BOX; x += shake;
+  const bump = (i, k) => (fh(i, 300 + k) - 0.5) * 22;
+  const fr = []; for (let i = 0; i <= 6; i++) fr.push([x - 6 + (w + 12) * i / 6, y - h - 6 + bump(i, 1)]); fr.push([x + w + 8, y + 2]); fr.push([x - 8, y + 2]);
+  const tp = []; tp.push([x - 6, y - h - 6]); for (let i = 0; i <= 6; i++) tp.push([x + 20 + (w - 40) * i / 6, y - h - d - 4 + bump(i, 2)]); tp.push([x + w + 6, y - h - 6]);
+  fillPts(fr, PAPER, 1); fillPts(tp, '#d65a4f', 1);
+  ctx.save(); ctx.beginPath(); fr.concat(tp.slice().reverse()).forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.clip();
+  for (let k = 0; k < 16; k++){ const sx = x + fh(k, 310) * w, sy = y - h - d + fh(k, 311) * (h + d); const st = []; for (let q = 0; q <= 10; q++){ const a = -Math.PI / 2 + q * Math.PI / 5, r = q % 2 ? 4 : 9; st.push([sx + Math.cos(a) * r, sy + Math.sin(a) * r]); } fillPts(st, '#fff4dc', 0.9); }
+  ctx.globalAlpha = 0.5; for (let k = 0; k < 7; k++){ const a = [x + fh(k, 320) * w, y - h + fh(k, 321) * h]; sk(polyl(a, [a[0] + 30, a[1] + 14], [a[0] + 52, a[1] - 6]), 1.6, false, 0.6); } ctx.restore();
+  sk(fr, 3.2, true); sk(tp, 3, false);
+  // tape strips (pale, slightly see-through, outlined)
+  for (const [tx, ty, a, l] of [[x + 30, y - h + 10, 0.4, 70], [x + w - 50, y - 50, -0.6, 80], [x + 90, y - 20, 0.1, 90], [x + 150, y - h - 20, 1.2, 60], [x + 10, y - 60, 1.5, 60], [x + w - 20, y - h + 30, 2.2, 60]]){ ctx.save(); ctx.translate(tx, ty); ctx.rotate(a); const r = [[-l / 2, -9], [l / 2, -9], [l / 2, 9], [-l / 2, 9]]; fillPts(r, '#f3f1e6', 0.75); sk(polyl(...r, r[0]), 1.6, false, 0.3); ctx.restore(); }
+  // bow: two squashed loops + tails + knot
+  const bx = x + w * 0.5, by = y - h - d * 0.6;
+  for (const sd of [-1, 1]){ const lp = circ(bx + sd * 30, by - 14, 30, 18); fillPts(lp, '#3f8a52', 1); sk(lp, 2.8, true, 0.5); sk(quad([bx + sd * 6, by], [bx + sd * 20, by + 18], [bx + sd * 34, by + 34], 4), 5, false, 0.5); }
+  const kn = circ(bx, by - 8, 12, 11); fillPts(kn, '#2f6e40', 1); sk(kn, 2.6, true, 0.4);
+}
+function rollFull(x, y){ const r = [[x, y - 22], [x + 190, y - 22], [x + 190, y + 22], [x, y + 22]]; fillPts(r, PAPER, 1);
+  ctx.save(); ctx.beginPath(); ctx.rect(x, y - 22, 190, 44); ctx.clip(); for (let k = 0; k < 9; k++){ const sx = x + 10 + k * 22, sy = y + (k % 2 ? -8 : 8); star5(sx, sy, 7); } ctx.restore();
+  sk(polyl(...r, r[0]), 3); const e = circ(x + 190, y, 9, 22); fillPts(e, '#e9dcc1', 1); sk(e, 2.6, true, 0.4); fillPts(circ(x + 190, y, 4, 10), '#b98552', 1); }
+function star5(sx, sy, r){ const st = []; for (let q = 0; q <= 10; q++){ const a = -Math.PI / 2 + q * Math.PI / 5, rr = q % 2 ? r * 0.45 : r; st.push([sx + Math.cos(a) * rr, sy + Math.sin(a) * rr]); } fillPts(st, '#fff4dc', 0.9); }
+function rollThin(x, y){ const r = [[x, y - 14], [x + 190, y - 14], [x + 190, y + 14], [x, y + 14]]; fillPts(r, PAPER, 1); for (let k = 0; k < 7; k++) star5(x + 16 + k * 27, y + (k % 2 ? -4 : 4), 5); sk(polyl(...r, r[0]), 3); const e = circ(x + 190, y, 6, 14); fillPts(e, '#e9dcc1', 1); sk(e, 2.4, true, 0.4); fillPts(circ(x + 190, y, 3, 8), '#5a4630', 1); }
+function tubeEmpty(x, y, a){ ctx.save(); ctx.translate(x, y); ctx.rotate(a); const r = [[-95, -12], [95, -12], [95, 12], [-95, 12]]; fillPts(r, '#c49a68', 1); sk(polyl(...r, r[0]), 3);
+  sk(seg([-60, -12], [-20, 12], 3), 1.4, false, 0.4); sk(seg([10, -12], [50, 12], 3), 1.4, false, 0.4); const e = circ(95, 0, 5, 12); fillPts(e, '#5a4630', 1); sk(e, 2.4, true, 0.3); ctx.restore(); }
+// a held phone, screen toward us (he shows it / reads it): body + screen text + fingers over the edges
+function phoneShow(x, y, a, mode, s = 1){ ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.scale(s, s);
+  const b = [[-38, -70], [38, -70], [38, 70], [-38, 70]]; fillPts(b, '#2b2a2e', 1); fillPts([[-32, -60], [32, -60], [32, 58], [-32, 58]], mode === 'back' ? '#2b2a2e' : '#eef3fb', 1); sk(polyl(...b, b[0]), 2.8, false, 0.5);
+  if (mode === 'back'){ fillPts(circ(-18, -52, 8, 8), '#55545c', 1); }
+  if (mode === 'missed'){ ctx.textAlign = 'center'; ctx.fillStyle = '#c9473b'; ctx.font = '20px Hand'; ctx.fillText('1 missed', 0, -34); ctx.fillText('call', 0, -14); ctx.fillStyle = '#1d1b1a'; ctx.font = '28px Hand'; ctx.fillText('Mum', 0, 18); fillPts(circ(0, 40, 9, 9), '#e2553f', 1); }
+  const th = circ(-34, 20, 10, 16); fillPts(th, SKIN, 1); sk(th, 2.6, true, 0.5);
+  for (let i = 0; i < 3; i++){ const f = circ(40, 0 + i * 17, 9, 8.5); fillPts(f, SKIN, 1); sk(f, 2.4, true, 0.5); }
+  ctx.restore(); }
+function scrap(x, y, a, s = 1, sd = 0){ ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.scale(s, s); const L = 26 + fh(sd, 401) * 22, Hh = 9 + fh(sd, 402) * 8; const p = [[-L, -Hh]]; for (let i = 1; i <= 6; i++) p.push([-L + 2 * L * i / 6, -Hh + (fh(sd + i, 403) - 0.5) * 7]); p.push([L, Hh * 0.6]); for (let i = 5; i >= 1; i--) p.push([-L + 2 * L * i / 6, Hh + (fh(sd + i, 404) - 0.5) * 9]); fillPts(p, PAPER, 1); star5((fh(sd, 405) - 0.5) * L, 0, 6); sk(p, 2, true, 0.4); ctx.restore(); }
+function tapeBit(x, y, a){ ctx.save(); ctx.translate(x, y); ctx.rotate(a); const r = [[-26, -8], [26, -8], [26, 8], [-26, 8]]; fillPts(r, '#f3f1e6', 0.85); sk(polyl(...r, r[0]), 1.6, false, 0.3); ctx.restore(); }
+function wrapCloud(cx, cy, t, k, rip){ const f = Math.floor(t * 12);
+  tube(quad([cx - 170 * k, cy - 20], [cx - 240 * k, cy - 90], [cx - 260 * k, cy - 160 + (f % 2) * 14], 6), 20, SKIN); mitt([cx - 260 * k, cy - 160 + (f % 2) * 14], [cx - 240 * k, cy - 90], 1);
+  tube(quad([cx + 170 * k, cy - 10], [cx + 240 * k, cy - 70], [cx + 250 * k, cy - 140 - (f % 2) * 14], 6), 20, SKIN); mitt([cx + 250 * k, cy - 140 - (f % 2) * 14], [cx + 240 * k, cy - 70], 1);
+  const pts = []; for (let i = 0; i <= 44; i++){ const a = i / 44 * Math.PI * 2; const r = (0.9 + 0.16 * Math.abs(Math.sin(a * 6 + f * 0.7)) + 0.03 * Math.sin(a * 13 - f)) * k; pts.push([cx + Math.cos(a) * 250 * r, cy + Math.sin(a) * 190 * r]); }
+  fillPts(pts, '#f4f2ec', 1);
+  ctx.save(); ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.clip(); fillPts(circ(cx + 20, cy + 180, 300, 120), '#b9b7b0', 1); fillPts(circ(cx + 30, cy + 140, 280, 80), '#d2d0c9', 0.8); ctx.restore();
+  sk(pts, 3.6, true);
+  for (let q = 0; q < 6; q++){ const a = hash(q, f) * 6.28, r = 30 + hash(q + 5, f) * 120; sk(circ(cx + Math.cos(a) * r, cy + Math.sin(a) * r * 0.8, 38, 32, Math.PI * 1.05, Math.PI * 1.95, 10), 2.2, false, 0.6); }
+  // flying: paper scraps, tape strips, and (wrapping) the unrolling paper sheet / (ripping) torn shreds
+  for (let q = 0; q < 8; q++){ const a = hash(q + 40, f) * 6.28, r = 270 + hash(q + 50, f) * 110; const px = cx + Math.cos(a) * r * k, py = cy + Math.sin(a) * r * 0.8 * k; if (q % 3 === 0) tapeBit(px, py, f * 0.7 + q); else scrap(px, py, f * 0.9 + q, rip ? 1.3 : 1, q * 11); }
+  if (!rip){ const sx = cx + 150 * k, sy = cy - 190 * k; ctx.save(); ctx.translate(sx, sy); ctx.rotate(-0.5 + (f % 2) * 0.2); const sh = [[0, 0], [120, -20], [150, 40], [30, 60]]; fillPts(sh, PAPER, 1); sk(polyl(...sh, sh[0]), 2.6, false, 0.6); ctx.restore(); }
+}
+// ---------- Dougie ----------
+const ARMS0 = [[[-138, -285], [-152, -200]], [[138, -285], [152, -200]]];
+const LEGS0 = [[[-40, -80], [-54, 0]], [[50, -80], [50, 0]]];
+function doug(x, fy, o){
+  ctx.save(); ctx.translate(x, fy); ctx.rotate(o.tilt || 0); ctx.scale(1 - (o.sq || 0) * 0.45, 1 + (o.sq || 0));
+  stick({neck: [0, -390], hip: [6, -150], legs: o.legs || LEGS0, arms: o.arms || ARMS0});
+  head(0, HEAD, 84, o.face);
+  if (o.tapeHead){ ctx.save(); ctx.translate(30, HEAD - 70); ctx.rotate(0.35); const r = [[-34, -10], [34, -10], [34, 10], [-34, 10]]; fillPts(r, '#f3f1e6', 0.85); sk(polyl(...r, r[0]), 1.8, false, 0.3); ctx.restore(); }
+  ctx.restore();
+}
+const L2W = (p, o, x0, y0) => { const c = Math.cos(o.tilt || 0), s = Math.sin(o.tilt || 0), sx = 1 - (o.sq || 0) * 0.45, sy = 1 + (o.sq || 0); const x = p[0] * sx, y = p[1] * sy; return [x0 + x * c - y * s, y0 + x * s + y * c]; };
+const lerp2 = (a, b, k) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k)];
+const lerpPose = (A, B, k) => A.map((pr, i) => [lerp2(pr[0], B[i][0], k), lerp2(pr[1], B[i][1], k)]);
+function fist(h, wilt = 0){ const [x, y] = h; const f = circ(x + 2, y + 4, 25, 28); fillPts(f, SKIN, 1); sk(f, 3, true);
+  for (let i = 0; i < 3; i++){ const yy = y - 6 + i * 12; sk(quad([x + 4, yy], [x + 22, yy + 3], [x + 26, yy + 8], 4), 1.8, false, 0.4); }
+  tube(quad([x - 12, y - 12], [x - 16 - wilt * 24, y - 30 + wilt * 22], [x - 8 - wilt * 34, y - 42 + wilt * 38], 6), 16, SKIN); }
+function word(txt, x, y, a, sz, t, t0, col = '#ffd36b'){ ctx.save(); ctx.translate(x, y); ctx.rotate(a); const s = 1 + 0.25 * Math.exp(-(t - t0) * 10); ctx.scale(s, s); ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.font = sz + 'px Hand'; ctx.strokeStyle = INK; ctx.lineWidth = sz * 0.11; ctx.strokeText(txt, 0, 0); ctx.fillStyle = col; ctx.fillText(txt, 0, 0); ctx.restore(); }
+function bang(x, y, a, t, t0){ ctx.save(); ctx.translate(x, y); ctx.rotate(a); const s = 1 + 0.3 * Math.exp(-(t - t0) * 12); ctx.scale(s, s); ctx.textAlign = 'center'; ctx.font = '96px Hand'; ctx.lineJoin = 'round'; ctx.strokeStyle = INK; ctx.lineWidth = 10; ctx.strokeText('!', 0, 0); ctx.fillStyle = '#ffd36b'; ctx.fillText('!', 0, 0); ctx.restore(); }
+
+
+// ---------- the film ----------
+const bounce = (t, t0, amp, k = 7) => t > t0 ? amp * Math.exp(-(t - t0) * k) * Math.cos((t - t0) * 22) : 0;
+const WIDE = [560, 1150, 1.3];
+const TTOSS = 0.9, TPLOP = 1.3, TLID = 2.35, TWRAP = 2.9, TDONE = 5.0, TBUZZ = 6.4, TWHAT = 7.0, TRIP = 7.8, TPH = 9.4, TROLL = 10.9, TREAL = 11.9, TTOK = 12.4, TEND = 12.9;
+const SHOTS = [[0, ...WIDE], [TPLOP + 0.15, BOX.x + BOX.w / 2, BY - 140, 2.6], [TLID - 0.25, ...WIDE], [TWHAT, 0, 0, 2.3, 'face'], [TRIP, ...WIDE], [TPH + 0.7, 0, 0, 3.0, 'phone'], [TROLL, ...WIDE], [TREAL, 0, 0, 1.75, 'real'], [TEND, ...WIDE]];
+const ARMS_TABLE = [[[-150, -310], [-120, -250]], [[150, -310], [120, -250]]];
+const HIPS = [[[-170, -300], [-84, -232]], [[170, -300], [84, -232]]];
+function render(t0){
+  const frame = Math.round(t0 * FPS); const t = Math.floor(t0 * 12) / 12;   // on twos
+  BOIL = Math.floor(t * 6) % 3; SALT = 0;
+  let cam = SHOTS[0]; for (const s of SHOTS) if (t >= s[0]) cam = s;
+  let arms = [ARMS0[0], [[150, -330], [70, -330]]], sq = 0, cloud = 0, rip = false, thumbs = false, wilt = 0, tapeHead = false;
+  let face = {eyes: 'tired', mouth: 'smile', brow: -0.6, t, look: [0.5, 0.6]};
+  let ph = {mode: 'hand'};            // where the phone is
+  let boxSt = 'open', shake = 0, roll = 'full', tubeP = null, glow = 0;
+  // A: smug, thumbing his phone at his chest (we see its back); tosses it toward the box without looking
+  if (t >= TTOSS && t < TPLOP){ arms = [ARMS0[0], [[170, -330], [40, -300]]]; ph = {mode: 'fly', u: (t - TTOSS) / (TPLOP - TTOSS)}; face = {eyes: 'tired', mouth: 'smile', brow: -0.8, t, look: [1, -0.3]}; }
+  if (t >= TPLOP){ ph = {mode: 'box'}; }
+  if (t >= TPLOP && t < TWRAP){ arms = ARMS_TABLE; face = {eyes: 'tired', mouth: 'smile', brow: -0.8, t, look: [1, -0.3]}; glow = win(t, TPLOP + 0.3, TPLOP + 0.95, 0.08); }
+  if (t >= TLID){ boxSt = 'closed'; }
+  // B: the wrap cloud
+  if (t >= TWRAP && t < TDONE){ cloud = 1 - ss((t - TDONE + 0.3) / 0.3); }
+  if (t >= TDONE - 0.3){ boxSt = 'wrapped'; roll = 'tube'; tapeHead = true; }
+  // C: proud, hands on hips
+  if (t >= TDONE){ arms = HIPS; face = {eyes: 'tired', mouth: 'smile', brow: -0.8, t, look: [0, 0]}; }
+  // D: the present buzzes; his eyes go to it
+  if (t >= TBUZZ){ shake = Math.sin(t * 90) * 5 * win(t, TBUZZ, TBUZZ + 0.5, 0.03) + Math.sin(t * 90) * 5 * win(t, TBUZZ + 0.75, TBUZZ + 1.25, 0.03); face = {eyes: 'tired', mouth: 'flat', brow: 0, t, look: [-1, 0.8]}; }
+  if (t >= TWHAT && t < TRIP){ face = {eyes: 'wide', mouth: 'o', brow: 1, t, look: [-1, 0.8]}; sq = bounce(t, TWHAT, 0.06); }
+  // E: rip it open
+  if (t >= TRIP && t < TPH){ cloud = 1 - ss((t - TPH + 0.3) / 0.3); rip = true; }
+  if (t >= TPH - 0.3){ boxSt = 'ripped'; ph = {mode: 'show'}; }
+  // F: holds the phone up: 1 missed call, Mum
+  if (t >= TPH){ arms = [ARMS0[0], [[190, -340], [200, -380]]]; face = {eyes: 'tired', mouth: 'wobble', brow: 0.8, t, look: [1, 0.5]}; }
+  // G: puts the phone down, grabs the roll to wrap it again: an empty tube. Shakes it: nothing.
+  if (t >= TROLL){ ph = {mode: 'table'}; const k = ss((t - TROLL) / 0.35); arms = [ARMS0[0], [[200, -330], [lerp(110, 210, k), lerp(-240, -330, k)]]];
+    face = {eyes: 'tired', mouth: 'smile', brow: -0.4, t, look: [1, 0.3]}; roll = 'held';
+    const hw = L2W(arms[1][1], {}, DX, FY); tubeP = [hw[0] + 10, hw[1] + 4 + (t > TROLL + 0.45 ? Math.sin(t * 40) * 10 : 0), 0.15]; }
+  if (t >= TREAL){ face = {eyes: 'wide', mouth: 'o', brow: 1, t, look: [1, -0.4]}; sq = bounce(t, TREAL, 0.06); }
+  if (t >= TTOK){ roll = 'floor'; arms = [ARMS0[0], [[200, -330], [210, -330]]]; }
+  // H: shaky thumbs-up; the thumb wilts
+  if (t >= TEND){ face = {eyes: 'tired', mouth: 'wobble', brow: 0.8, t, look: [0.3, 0]};
+    arms = lerpPose([ARMS0[0], [[100, -280], [96, -196]]], [ARMS0[0], [[165, -300], [200, -400]]], ss((t - TEND - 0.2) / 0.3)); thumbs = t > TEND + 0.4; wilt = 0.6 * ss((t - 14.4) / 0.4); }
+  const o = {sq};
+
+  // ---- camera ----
+  let cx = cam[1], cy = cam[2];
+  const hd = L2W([0, HEAD], o, DX, FY), hw = L2W(arms[1][1], o, DX, FY);
+  if (cam[4] === 'face'){ cx = hd[0] - 20; cy = hd[1] - 10; }
+  if (cam[4] === 'phone'){ cx = hw[0] - 20; cy = hw[1] + 70; }
+  if (cam[4] === 'real'){ cx = (hd[0] + hw[0]) / 2 + 20; cy = hd[1] + 140; }
+  const shk = Math.max(cloud * 0.35, win(t, TWHAT, TWHAT + 0.2, 0.03) * 0.3, win(t, TREAL, TREAL + 0.2, 0.03) * 0.3);
+  ctx.setTransform(2, 0, 0, 2, 0, 0);
+  ctx.translate(W / 2 + (hash(frame, 1) - 0.5) * 30 * shk, H / 2 + (hash(frame, 2) - 0.5) * 30 * shk);
+  ctx.scale(cam[3], cam[3]); ctx.translate(-cx, -cy);
+
+  roomBG(t);
+  // Dougie stands behind the table
+  if (cloud > 0) doug(DX, FY, {arms: [[[-60, -300], [-40, -250]], [[60, -300], [40, -250]]], face, sq, tapeHead});
+  else doug(DX, FY, {arms, face, sq, tapeHead});
+  // the far hand holding the phone (phone back toward us) before the toss
+  if (ph.mode === 'hand'){ phoneShow(hw[0] - 6, hw[1] - 40, 0.05, 'back', 0.9); }
+  tableFront();
+  // props on the table top
+  if (roll === 'full') rollFull(ROLL.x, ROLL.y);
+  if (roll === 'tube') rollThin(ROLL.x, ROLL.y);
+  if (boxSt === 'open'){ boxOpen(BOX.x, BY, ph.mode === 'box', glow); lidFlat(TX0 + 14, TT + 34); }
+  if (boxSt === 'closed') boxClosed(BOX.x, BY);
+  if (boxSt === 'wrapped') present(BOX.x, BY, shake);
+  if (boxSt === 'ripped'){ boxOpen(BOX.x, BY, false, 0); for (let i = 0; i < 9; i++) scrap(TX0 + 80 + fh(i, 71) * 640, TT + 14 + fh(i, 72) * 30, (fh(i, 73) - 0.5) * 0.8, 1.1, i * 7); for (let i = 0; i < 7; i++) scrap(80 + fh(i, 74) * 920, FLOOR + 60 + fh(i, 75) * 120, fh(i, 76) * 6, 1.2, 50 + i * 7); tapeBit(TX0 + 300, TT + 30, 0.4); tapeBit(TX0 + 560, TT + 24, -0.7); }
+  if (ph.mode === 'table'){ ctx.save(); ctx.translate(TX0 + 640, TT + 26); ctx.scale(1, 0.4); ctx.rotate(-0.3); const pb = [[-30, -54], [30, -54], [30, 54], [-30, 54]]; fillPts(pb, '#2b2a2e', 1); sk(polyl(...pb, pb[0]), 2.8, false, 0.4); ctx.restore(); }
+  if (ph.mode === 'fly'){ const u = ss(ph.u), s0 = L2W([60, -300], o, DX, FY), s1 = [BOX.x + BOX.w * 0.52, BY - BOX.h - 20]; const x = lerp(s0[0], s1[0], u), y = lerp(s0[1], s1[1], u) - Math.sin(u * Math.PI) * 50; phoneShow(x, y, u * 5, 'back', 0.8);
+    }
+  if (cloud > 0) wrapCloud(BOX.x + BOX.w / 2 + 40, BY - 130, t, cloud, rip);
+  // the near hand
+  if (cloud <= 0){
+    if (ph.mode === 'show') phoneShow(hw[0] + 6, hw[1] - 70, 0.12, 'missed', 1.15);
+    else if (thumbs) fist(hw, wilt);
+  }
+  if (tubeP && roll === 'held'){ if (t < TROLL + 0.45) { ctx.save(); ctx.translate(tubeP[0] - 95, tubeP[1]); ctx.rotate(tubeP[2]); rollThin(0, 0); ctx.restore(); } else { tubeEmpty(tubeP[0], tubeP[1], tubeP[2]); const u = Math.min(1, (t - TROLL - 0.45) / 0.45); if (u < 1) scrap(tubeP[0] + 40, lerp(tubeP[1] + 20, TT + 20, u * u), u * 4, 1.1, 99); } }
+  if (roll === 'held' && t >= TROLL + 0.9) scrap(tubeP[0] + 40, TT + 20, 0.3, 1.1, 99);
+  if (roll === 'floor'){ const u = Math.min(1, (t - TTOK) / 0.3); if (u < 1){ const y = lerp(hw[1], FLOOR + 90, u * u); tubeEmpty(hw[0] + 20, y, 0.15 + u * 1.5); } else { fillPts(circ(840, FLOOR + 100, 110, 8), '#6b5f4a', 0.25); tubeEmpty(840, FLOOR + 90, 0.1); } }
+  if (roll === 'held' || roll === 'floor'){ if (cloud <= 0 && roll === 'held'){ const pm = circ(hw[0], hw[1], 24, 21); fillPts(pm, SKIN, 1); sk(pm, 3, true); for (const dy of [-12, 0, 12]) sk(quad([hw[0] + 10, hw[1] + dy], [hw[0] + 22, hw[1] + dy + 4], [hw[0] + 14, hw[1] + dy + 10], 4), 2.2, false, 0.4); } }
+  // sound words
+  if (t >= TPLOP && t < TPLOP + 0.6 && cam[3] > 2) word('plop', BOX.x + 40, BY - BOX.h - 60, -0.12, 36, t, TPLOP);
+  if (t >= TLID && t < TLID + 0.45) word('thup', BOX.x + 20, BY - BOX.h - 80, -0.1, 46, t, TLID);
+  if (t >= TWRAP && t < TDONE - 0.3) word(Math.floor(t * 3) % 2 ? 'SCRUNCH' : 'SKRRT', BOX.x + 160, 700, -0.06, 60, Math.floor(t * 3) / 3, Math.floor(t * 3) / 3);
+  for (const b0 of [TBUZZ, TBUZZ + 0.75]) if (t >= b0 && t < b0 + 0.5) { { for (const sd of [-1, 1]) for (const r of [20, 36]) sk(circ(BOX.x + BOX.w / 2 + sd * (BOX.w / 2 + 10), BY - BOX.h / 2, r * 0.6, r, sd > 0 ? -0.9 : Math.PI - 0.9, sd > 0 ? 0.9 : Math.PI + 0.9, 8), 2.4, false, 0.4); } word('bzzz', BOX.x + 50 + (b0 > TBUZZ ? 130 : 0), BY - BOX.h - 90, b0 > TBUZZ ? 0.18 : -0.18, 50, t, b0); }
+  if (t >= TRIP && t < TPH - 0.3) word('RRRIIIP!', BOX.x + 160, 700, 0.05, 66, t, TRIP);
+  if (t >= TWHAT + 0.1 && t < TRIP){ bang(hd[0] - 80, hd[1] - 190, -0.3, t, TWHAT + 0.1); }
+  if (t >= TREAL + 0.1 && t < TEND){ bang(hd[0] - 110, hd[1] - 170, -0.3, t, TREAL + 0.1); }
+  if (t >= TTOK + 0.25 && t < TTOK + 0.8 && cam[4] !== 'real') word('tok', 870, FLOOR + 20, 0.1, 44, t, TTOK + 0.25);
+
+  ctx.setTransform(2, 0, 0, 2, 0, 0);
+  ctx.save(); ctx.globalAlpha = 0.06; for (let i = 0; i < 400; i++){ ctx.fillStyle = i % 2 ? '#000' : '#fff'; ctx.fillRect(hash(i, 3) * W, hash(i, 5) * H, 2, 2); } ctx.restore();
+  ctx.save(); ctx.textAlign = 'center'; ctx.lineJoin = 'round';
+  const CAP = ['bro wrapped his own phone', 'inside the gift \u{1F62D}\u{1F381}'];
+  CAP.forEach((ln, i) => { const y = 200 + i * 86; ctx.font = "72px Hand, 'Noto Color Emoji'";
+    ctx.strokeStyle = '#1d1b1a'; ctx.lineWidth = 10; ctx.strokeText(ln, W / 2, y); ctx.fillStyle = '#fffdf4'; ctx.fillText(ln, W / 2, y); });
+  ctx.restore();
+  const f = ss((t0 - (DUR - 0.8)) / 0.8);
+  if (f > 0){ ctx.fillStyle = `rgba(0,0,0,${f})`; ctx.fillRect(0, 0, W, H); }
+}
+window.R = t => { render(t); return 1; };
+document.fonts.load('40px Hand').then(() => { window.READY = 1; R(0); });
+</script></body></html>

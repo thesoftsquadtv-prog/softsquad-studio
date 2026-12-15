@@ -676,21 +676,48 @@ def empty_bowl(b,x=225,y=1382):  # an empty food bowl licked clean beside Toffee
     b["els"].append(H(svg,x,y,200,kf=[[0.0,{"x":x,"y":y,"s":1,"o":1}]]))
     return b
 
-@ep(38,"ep38-what-if-monday-energy","What If You Could See Everyone's Monday Energy? ☕ #shorts",
- "what if you could see everyone's monday energy this morning? ☕ which one are you? 👇\n\nbe honest: what % is your monday energy at right now? 💬\n\n#thesoftsquad #monday #mondaymood #mondaymotivation #december #relatable #whatif #animation #shorts",
- ["monday","monday mood","monday energy","december","what if","relatable","the soft squad","animation"])
+@ep(38,"ep38-what-if-monday-energy","What If You Could See Everyone's Energy This Week? ☕ #shorts",
+ "what if you could see everyone's energy this week? ☕ which one are you? 👇\n\nbe honest: what % is your energy at this week? 💬\n\n#thesoftsquad #tuesday #mood #christmascountdown #december #relatable #whatif #animation #shorts",
+ ["energy","mood","this week","december","what if","relatable","the soft squad","animation"])
 def _():
-    L="☕ Monday energy"
+    L="☕ energy this week"
     return build([
-     wif_hook("What if you could see<br>everyone's energy<br>this Monday? ☕",
+     wif_hook("What if you could see<br>everyone's energy<br>this week? ☕",
         {"Milo":("3%",RED),"Kemi":("100%",GRN),"Juno":("40%",PUR),"Amara":("150%",AMB),"Toffee":("0%",TOF)},
-        prop=card("<small>calendar · Monday</small>☕ 9am. 11 days<br>to Christmas",40),prop_w=620,tchip=(20,30)),
+        prop=card("<small>calendar · Tuesday</small>☕ 9am. 10 days<br>to Christmas",40),prop_w=620,tchip=(20,30)),
      reveal("Milo","Milo: awake yet?",L,"3%",RED,3,sub="*snoozed six times.<br>still not awake*",moods=[[0,"doze"]]),
      reveal("Juno","Juno: running on?",L,"40%",PUR,40,sub="*fourth coffee.<br>it's only 9:15*",moods=[[0,"mug"]]),
-     reveal("Amara","Amara: up early?",L,"150%",AMB,100,sub="*up since 5am.<br>11 days to Christmas!*",moods=[[0,"gasp"]]),
+     reveal("Amara","Amara: up early?",L,"150%",AMB,100,sub="*up since 5am.<br>10 days to Christmas!*",moods=[[0,"gasp"]]),
      reveal("Kemi","Kemi: all set?",L,"100%",GRN,100,sub="*the office wi-fi<br>just went down*",moods=[[0,"spark"],[2.0,"forced"]],swap=(2.0,"4%",GRN,4),dur=4.8),
-     empty_bowl(reveal("Toffee","Toffee: up for Monday?",L,"0%",TOF,0,sub="*breakfast was<br>three minutes late*",moods=[[0,"yowl"]])),
-     endcard("How's your<br>Monday? ☕","Drop your % 👇",numbers=False),
+     empty_bowl(reveal("Toffee","Toffee: up for today?",L,"0%",TOF,0,sub="*breakfast was<br>three minutes late*",moods=[[0,"yowl"]])),
+     endcard("How's your<br>week going? ☕","Drop your % 👇",numbers=False),
+    ])
+
+def shiver(b,t0=0.3,cy=1010):  # cold: blue shiver marks either side of the head + a little breath cloud by the mouth
+    lines="".join(f'<path d="M{x} {y} q{d*10} 10 0 20 q{-d*10} 10 0 20" stroke="#7fa7d9" stroke-width="6" fill="none" stroke-linecap="round"/>' for x,y,d in [(70,30,-1),(48,70,-1),(330,30,1),(352,70,1)])
+    puff='<g fill="#dce8f6" stroke="#a9c3e3" stroke-width="3"><circle cx="300" cy="150" r="17"/><circle cx="324" cy="140" r="21"/><circle cx="350" cy="152" r="15"/></g>'
+    svg=f'<svg viewBox="0 0 420 200" width="420" height="200">{lines}{puff}</svg>'
+    x,y=540-210,cy-90
+    kf=[[t0,{"x":x,"y":y,"o":0}],[t0+0.3,{"x":x,"y":y,"o":1}]]
+    for k in range(12): kf.append([t0+0.4+k*0.25,{"x":x+(4 if k%2 else -4),"y":y,"o":1}])
+    b["els"].append(H(svg,x,y,420,kf=kf))
+    return b
+
+@ep(39,"ep39-what-if-cold","What If You Could See How Cold Everyone Is? 🥶 #shorts",
+ "what if you could see how cold everyone is today? 🥶 which one are you? 👇\n\nbe honest: how many layers are you wearing right now? 💬\n\n#thesoftsquad #winter #cold #december #relatable #whatif #animation #shorts",
+ ["cold","winter","december","what if","relatable","the soft squad","animation"])
+def _():
+    L="🥶 how cold"
+    return build([
+     wif_hook("What if you could see<br>how cold everyone<br>is today? 🥶",
+        {"Milo":("95%",RED),"Kemi":("10%",GRN),"Juno":("60%",AMB),"Amara":("0%",GRN),"Toffee":("50%",PUR)},
+        prop=card("<small>weather · today</small>🥶 -3°C. feels<br>like -8°C",40),prop_w=560,tchip=(20,30)),
+     shiver(reveal("Milo","Milo: warm yet?",L,"95%",RED,95,sub="*the heating broke.<br>again*",moods=[[0,"deadpan"]])),
+     reveal("Juno","Juno: warming up?",L,"60%",AMB,60,sub="*warming her hands<br>on one tiny candle*",moods=[[0,"candle"]]),
+     reveal("Kemi","Kemi: cosy?",L,"10%",GRN,10,sub="*third hot chocolate.<br>it's only noon*",moods=[[0,"mug"]]),
+     shiver(snowy(reveal("Amara","Amara: not cold at all?",L,"0%",GRN,0,sub="*she said it wasn't that cold.<br>then the snow started*",moods=[[0,"spark"],[2.0,"forced"]],swap=(2.0,"100%",RED,100),dur=4.8),2.0),t0=2.1),
+     reveal("Toffee","Toffee: comfy?",L,"50%",PUR,50,sub="*new cosy bed: ignored.<br>chose the cold box*",moods=[[0,"box"]]),
+     endcard("How cold<br>are you? 🥶","Drop your % 👇",numbers=False),
     ])
 
 if __name__=="__main__":
