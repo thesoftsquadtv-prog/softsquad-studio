@@ -720,6 +720,23 @@ def _():
      endcard("How cold<br>are you? 🥶","Drop your % 👇",numbers=False),
     ])
 
+@ep(40,"ep40-what-if-xmas-movies","What If You Could See How Many Christmas Movies Everyone's Watched? 🎬 #shorts",
+ "what if you could see how many christmas movies everyone's watched this week? 🎬 which one are you? 👇\n\nbe honest: how many have you watched so far? and which one is your comfort movie? 💬\n\n#thesoftsquad #christmasmovies #movienight #december #relatable #whatif #animation #shorts",
+ ["christmas movies","movie night","december","what if","relatable","the soft squad","animation"])
+def _():
+    L="🎬 christmas movies this week"
+    return build([
+     wif_hook("What if you could see<br>everyone's Christmas<br>movie count? 🎬",
+        {"Milo":("23",GRN),"Kemi":("0",AMB),"Juno":("½",PUR),"Amara":("0",RED),"Toffee":("💤",TOF)},
+        prop=card("<small>this week</small>🎬 8 days<br>to Christmas",40),prop_w=600,tchip=(20,30)),
+     reveal("Milo","Milo: just one more?",L,"23",GRN,None,sub="*“just one more movie.”<br>that was 22 movies ago*",moods=[[0,"popcorn"]]),
+     reveal("Amara","Amara: picked one yet?",L,"0",RED,None,sub="*asked the group chat<br>what to watch. 40 min ago*",moods=[[0,"scroll"]]),
+     reveal("Juno","Juno: movie night?",L,"½",PUR,None,sub="*fell asleep halfway.<br>every single night*",moods=[[0,"doze"]]),
+     reveal("Kemi","Kemi: not a fan?",L,"0",AMB,None,sub="*says they're all the same.<br>has seen 9 this week*",moods=[[0,"deadpan"],[2.0,"forced"]],swap=(2.0,"9",AMB,None),dur=4.8),
+     reveal("Toffee","Toffee: watching too?",L,"💤",TOF,None,sub="*slept through all 23<br>of Milo's movies*",moods=[[0,"coma"]]),
+     endcard("Your movie<br>count? 🎬","Drop your number 👇",numbers=False),
+    ])
+
 if __name__=="__main__":
     n=int(sys.argv[1]); e=EPS[n]
     sys.argv=[sys.argv[0]]+sys.argv[2:]
