@@ -737,6 +737,23 @@ def _():
      endcard("Your movie<br>count? 🎬","Drop your number 👇",numbers=False),
     ])
 
+@ep(41,"ep41-what-if-catch-ups","What If You Could See Everyone's “Let's Catch Up Before Christmas” Count? ☕ #shorts",
+ "what if you could see how many “let's catch up before christmas!” plans actually happened? ☕ which one are you? 👇\n\nbe honest: how many of yours actually happened? tag the friend you still owe a coffee 💬\n\n#thesoftsquad #christmas #friends #december #relatable #whatif #animation #shorts",
+ ["catch up","friends","christmas","december","what if","relatable","the soft squad","animation"])
+def _():
+    L="☕ catch-ups that happened"
+    return build([
+     wif_hook("What if you could see<br>how many catch-ups<br>actually happened? ☕",
+        {"Milo":("0/14",GRN),"Kemi":("5/5",AMB),"Juno":("1/1",PUR),"Amara":("11/11",RED),"Toffee":("0/0",TOF)},
+        prop=card("<small>group chat · Friday</small>☕ “let's catch up<br>before Christmas!”",40),prop_w=620,tchip=(20,30)),
+     reveal("Milo","Milo: catching up?",L,"0/14",GRN,0,sub="*said “we should catch up!”<br>14 times. booked 0*",moods=[[0,"forced"]]),
+     reveal("Kemi","Kemi: all booked?",L,"5/5",AMB,100,sub="*booked all five in October.<br>every one happened*",moods=[[0,"happy"]]),
+     reveal("Juno","Juno: keeping it small?",L,"1/1",PUR,100,sub="*one catch-up. at home,<br>with cocoa. perfect*",moods=[[0,"mug"]]),
+     reveal("Amara","Amara: too busy?",L,"11/11",RED,100,sub="*said yes to every catch-up.<br>this is the coffee bill*",moods=[[0,"receipt"]]),
+     reveal("Toffee","Toffee: free this week?",L,"0/0",TOF,0,sub="*made zero plans.<br>napped all week instead*",moods=[[0,"coma"]]),
+     endcard("Did yours<br>happen? ☕","Drop your number 👇",numbers=False),
+    ])
+
 if __name__=="__main__":
     n=int(sys.argv[1]); e=EPS[n]
     sys.argv=[sys.argv[0]]+sys.argv[2:]

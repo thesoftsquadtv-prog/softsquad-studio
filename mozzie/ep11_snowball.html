@@ -1,0 +1,283 @@
+<!doctype html><html><head><style>@font-face{font-family:Hand;src:url(PatrickHand.ttf)}body{margin:0;background:#000}</style></head>
+<body><canvas id=c width=2160 height=3840></canvas>
+<script>const W = 1080, H = 1920, FPS = 24, DUR = 13.0;</script>
+<script src="helpers2.js"></script><script>
+// I Am Dougie ep11 "The Snowball": smug Dougie (beanie, scarf, still in shorts) with a snowball. He rolls it UP the hill, red-faced,
+// until it's enormous. Proud "ta-daa" from the slope below it... it wobbles, "!", it rolls back down. He runs, it catches him
+// (tumble cloud), rolls on and THUMPs into the garden fence at the bottom: he's stuck inside it, head out of the top, mitts out of
+// the sides, feet out of the bottom = he IS the snowman. Dazed, shaky thumbs-up... the fence-shaken branch above drops its snow:
+// PLOP, a snow cap on his head. "!", the thumb wilts.
+const DX0 = 360, HEADUP = 80, R0 = 84;
+const GFLAT = 1640, GTOP = 1460, SX0 = 420, SX1 = 800;
+const G = x => x <= SX0 ? GFLAT : x >= SX1 ? GTOP : lerp(GFLAT, GTOP, ss((x - SX0) / (SX1 - SX0)) * 0.35 + (x - SX0) / (SX1 - SX0) * 0.65);
+function fh(a, b){ const h = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return h - Math.floor(h); }   // steady (non-boiling) hash for props
+const FENCE = {x0: 40, x1: 206, top: 1452};
+const BR = {x0: 150, y0: 860, x1: 520, y1: 905};   // the tree's long branch over the fence (load sits round x 430)
+const LOADX = 400;
+
+// ---------- the garden: winter sky, far roofs, the snowy slope, tree + fence at the bottom ----------
+function scene(t, branchK, loaded, fenceShake){
+  const sky = ctx.createLinearGradient(0, 0, 0, 1500); sky.addColorStop(0, '#b9c8d9'); sky.addColorStop(1, '#e6ecf1');
+  ctx.fillStyle = sky; ctx.fillRect(-500, -500, W + 1000, H + 1000);
+  ctx.save(); ctx.globalAlpha = 0.12; for (let i = 0; i < 70; i++){ const x = fh(i, 41) * 1500 - 200, y = fh(i, 43) * 1400 - 200; ctx.strokeStyle = '#6c7a8a'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 26, y - 30); ctx.stroke(); } ctx.restore();
+  // far row of snowy roofs on the skyline
+  const roofs = [[-120, 1330, 190, 70], [60, 1310, 150, 90], [190, 1340, 210, 60], [380, 1300, 170, 96], [560, 1326, 200, 70], [740, 1296, 160, 100], [880, 1318, 260, 80]];
+  for (const [x, y, w, h] of roofs){ fillPts([[x, y], [x + w, y], [x + w, 1600], [x, 1600]], '#a7b4c6', 1);
+    const rf = [[x - 10, y + 4], [x + w / 2, y - h * 0.55], [x + w + 10, y + 4]]; fillPts(rf, '#eef2f7', 1); sk(polyl(...rf), 2, false, 0.4);
+    for (let k = 0; k < 2; k++){ const wx = x + 24 + k * (w - 70), wy = y + 26; fillPts([[wx, wy], [wx + 22, wy], [wx + 22, wy + 26], [wx, wy + 26]], '#8f9db1', 1); } }
+  // falling snow (steady positions, slow drift)
+  for (let k = 0; k < 60; k++){ const x = ((fh(k, 81) * 1400 + t * 18 + Math.sin(t * 1.3 + k) * 10) % 1400) - 160, y = ((fh(k, 82) * 2200 + t * (60 + fh(k, 83) * 50)) % 2200) - 140; fillPts(circ(x, y, 3 + fh(k, 84) * 3, 3 + fh(k, 84) * 3), '#ffffff', 0.85); }
+  // tree behind the fence: trunk + the long branch reaching over the garden (it bounces when the fence is hit)
+  const by = branchK;   // vertical spring of the branch tip
+  fillPts([[96, 1500], [170, 1500], [160, 700], [112, 700]], '#7a5b45', 1); sk(polyl([96, 1500], [112, 700]), 3.2); sk(polyl([170, 1500], [160, 700]), 3.2);
+  for (const [a, b, c] of [[[130, 760], [70, 640], [10, 600]], [[150, 720], [200, 620], [250, 580]]]){ tube(quad(a, b, c, 8), 16, '#7a5b45'); }
+  const branch = quad([150, 880], [300, 850 + by * 0.4], [BR.x1, BR.y1 - 20 + by], 14);
+  tube(branch, 18, '#7a5b45'); tube(quad([300, 862 + by * 0.4], [350, 820 + by * 0.5], [380, 800 + by * 0.6], 6), 10, '#7a5b45');
+  // snow along the top of the trunk's forks and the branch; the big load sits on the branch over x ~ 430
+  const cap = quad([140, 866], [300, 838 + by * 0.4], [500, 870 + by], 14); const capT = cap.map(([x, y], i) => [x, y - 10 - Math.sin(i / 14 * Math.PI) * 4]);
+  fillPts(capT.concat(cap.slice().reverse()), '#f7f9fb', 1); sk(capT, 2.2, false, 0.5);
+  if (loaded > 0){ const ly = BR.y1 - 34 + by * 0.92; const L = []; for (let i = 0; i <= 20; i++){ const a = Math.PI + i / 20 * Math.PI; L.push([LOADX + Math.cos(a) * 70 * (1 + 0.06 * Math.sin(i * 2.3)), ly + 14 + Math.sin(a) * 42 * (1 + 0.08 * Math.sin(i * 3.1))]); }
+    L.push([LOADX + 72, ly + 22]); L.push([LOADX - 72, ly + 22]); fillPts(L, '#f7f9fb', 1); sk(L, 2.6, true, 0.5); fillPts(circ(LOADX + 20, ly + 6, 40, 12), '#c9d6e4', 0.5); }
+  // the slope (snow surface) and its front face
+  const prof = []; for (let x = -400; x <= 1500; x += 20) prof.push([x, G(x)]);
+  fillPts(prof.concat([[1500, 2500], [-400, 2500]]), '#f3f6f9', 1);
+  ctx.save(); ctx.beginPath(); prof.concat([[1500, 2500], [-400, 2500]]).forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.clip();
+  for (let k = 0; k < 40; k++){ const x = fh(k, 61) * 1300 - 100, y = G(x) + 40 + fh(k, 62) * 400; sk(quad([x, y], [x + 30, y - 6], [x + 60, y]), 1.4, false, 0.4); }
+  const sh = ctx.createLinearGradient(0, 1500, 0, 2000); sh.addColorStop(0, 'rgba(160,180,205,0)'); sh.addColorStop(1, 'rgba(160,180,205,.35)'); ctx.fillStyle = sh; ctx.fillRect(-400, 1400, 1900, 700);
+  ctx.restore();
+  sk(prof, 3);
+  // fence at the bottom of the garden (pickets, two rails, snow caps); it shakes when the ball hits it
+  ctx.save(); ctx.translate(fenceShake * 6, 0);
+  for (const ry of [FENCE.top + 50, FENCE.top + 140]){ const rl = [[FENCE.x0 - 60, ry], [FENCE.x1, ry], [FENCE.x1, ry + 18], [FENCE.x0 - 60, ry + 18]]; fillPts(rl, '#9a7a5a', 1); sk(polyl(...rl, rl[0]), 2.4, false, 0.5); }
+  for (let x = FENCE.x0 - 50; x <= FENCE.x1 - 24; x += 44){ const p = [[x, GFLAT + 6], [x, FENCE.top + 14], [x + 12, FENCE.top], [x + 24, FENCE.top + 14], [x + 24, GFLAT + 6]]; fillPts(p, '#b38f68', 1); sk(polyl(...p), 2.6, false, 0.5);
+    const c = circ(x + 12, FENCE.top + 4, 15, 9, Math.PI, Math.PI * 2.02, 10); fillPts(c, '#f7f9fb', 1); sk(c, 2, false, 0.4); }
+  ctx.restore();
+}
+// the bare track the ball leaves where it picked the snow up (grass showing through)
+function track(x0, x1){ if (x1 <= x0 + 4) return; const top = [], bot = []; for (let x = x0; x <= x1; x += 12){ top.push([x, G(x) + 2]); bot.push([x, G(x) + 16]); }
+  fillPts(top.concat(bot.reverse()), '#a9b7a0', 0.55); }
+// ---------- the snowball: lumpy outline, shaded underside, rolled-up layer lines + grass bits that turn with it ----------
+function snowball(bx, by, r, ang, shadow = true, plain = false){
+  if (shadow) fillPts(circ(bx, G(bx) + 4, r * 0.95, 12), '#8796ab', 0.28);
+  const out = []; for (let i = 0; i <= 48; i++){ const a = i / 48 * Math.PI * 2; const k = 1 + 0.025 * Math.sin(9 * (a - ang)) + 0.015 * Math.sin(5 * (a - ang) + 1); out.push([bx + Math.cos(a) * r * k, by + Math.sin(a) * r * k]); }
+  fillPts(out, '#f8fafc', 1);
+  ctx.save(); ctx.beginPath(); out.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.clip();
+  fillPts(circ(bx + r * 0.25, by + r * 0.3, r * 0.95, r * 0.85), '#d3dee9', 1); fillPts(circ(bx - r * 0.12, by - r * 0.12, r * 0.92, r * 0.88), '#f8fafc', 1);
+  fillPts(circ(bx - r * 0.38, by - r * 0.45, r * 0.3, r * 0.18), '#ffffff', 0.9);
+  for (let k = 0; k < 8; k++){ const a = fh(k, 311) * 6.28 + ang, rr = r * (0.25 + fh(k, 312) * 0.6); ctx.save(); ctx.translate(bx + Math.cos(a) * rr, by + Math.sin(a) * rr); ctx.rotate(a); fillPts(circ(0, 0, r * 0.15, r * 0.09), '#d6e0ea', 0.6); ctx.restore(); }
+  for (let k = 0; k < 9; k++){ const a = ang + fh(k, 301) * 6.28, rr = r * (0.25 + fh(k, 302) * 0.65); const x = bx + Math.cos(a) * rr, y = by + Math.sin(a) * rr;
+    sk(seg([x - 5 * Math.cos(a + 1), y - 5 * Math.sin(a + 1)], [x + 5 * Math.cos(a + 1), y + 5 * Math.sin(a + 1)], 2), 2.2, false, 0.2); }
+  ctx.restore();
+  ctx.save(); ctx.strokeStyle = '#5f7a4a'; ctx.restore();
+  sk(out, 3.4, true, 0.6);
+}
+// ---------- Dougie: beanie + scarf, a lean for the upper body (legs stay planted) ----------
+const LEGS0 = [[[-40, -80], [-54, 0]], [[50, -80], [50, 0]]];
+const HIPS = [[[-170, -300], [-84, -232]], [[170, -300], [84, -232]]];
+function beanie(cx, cy, r, off = 0, noPom = false){
+  ctx.save(); ctx.translate(cx, cy); ctx.rotate(off);
+  const cap = quad([-r * 0.96, -r * 0.58], [0, -r * 1.75], [r * 0.96, -r * 0.6], 16); const band = quad([r * 0.98, -r * 0.6], [0, -r * 0.74], [-r * 0.98, -r * 0.58], 12);
+  fillPts(cap.concat(band), '#d9473a', 1); sk(cap, 3);
+  const b2 = quad([-r * 1.0, -r * 0.56], [0, -r * 0.72], [r * 1.0, -r * 0.58], 12).concat(quad([r * 0.96, -r * 0.82], [0, -r * 0.98], [-r * 0.96, -r * 0.8], 12));
+  fillPts(b2, '#b8382d', 1); sk(polyl(...b2, b2[0]), 2.6, false, 0.6);
+  for (let k = -3; k <= 3; k++) sk(seg([k * r * 0.26, -r * 0.62 - Math.abs(k) * 2 - (3 - Math.abs(k)) * 3], [k * r * 0.26, -r * 0.86 - (3 - Math.abs(k)) * 3], 2), 1.4, false, 0.3);
+  for (let k = -2; k <= 2; k++) sk(quad([k * r * 0.3, -r * 1.0], [k * r * 0.28, -r * 1.2], [k * r * 0.18, -r * 1.36], 4), 1.3, false, 0.3);
+  const pp = []; for (let i = 0; i <= 24; i++){ const a = i / 24 * Math.PI * 2; const k = 1 + 0.16 * Math.sin(a * 7 + 0.5); pp.push([4 + Math.cos(a) * 22 * k, -r * 1.42 + Math.sin(a) * 20 * k]); }
+  if (!noPom){ fillPts(pp, '#f6efe0', 1); sk(pp, 2.4, true, 0.6); }
+  ctx.restore();
+}
+function scarf(nx, ny, flap = 0){
+  const w = [[nx - 40, ny - 8], [nx + 40, ny - 10], [nx + 42, ny + 14], [nx - 42, ny + 16]]; fillPts(w, '#3f7a4c', 1);
+  for (const dx of [-22, 4, 28]) fillPts([[nx + dx, ny - 9], [nx + dx + 9, ny - 9], [nx + dx + 9, ny + 15], [nx + dx, ny + 15]], '#f2e6cf', 1);
+  sk(polyl(...w, w[0]), 2.6, false, 0.5);
+  const tail = [[nx - 34, ny + 6], [nx - 10, ny + 8], [nx - 18 + flap * 20, ny + 96], [nx - 44 + flap * 24, ny + 92]]; fillPts(tail, '#3f7a4c', 1);
+  fillPts([[nx - 30 + flap * 6, ny + 40], [nx - 12 + flap * 8, ny + 40], [nx - 14 + flap * 12, ny + 52], [nx - 33 + flap * 9, ny + 52]], '#f2e6cf', 1);
+  sk(polyl(...tail, tail[0]), 2.6, false, 0.5);
+  for (let k = 0; k < 4; k++) sk(seg([nx - 40 + flap * 24 + k * 7, ny + 92], [nx - 42 + flap * 26 + k * 7, ny + 106], 2), 1.6, false, 0.3);
+}
+function doug(x, fy, o){
+  const l = o.lean || 0, nk = [6 + 240 * Math.sin(l), -150 - 240 * Math.cos(l)], hc = [nk[0] + HEADUP * Math.sin(l), nk[1] - HEADUP * Math.cos(l)];
+  ctx.save(); ctx.translate(x, fy + (o.bob || 0)); ctx.scale(1 - (o.sq || 0) * 0.45, 1 + (o.sq || 0));
+  const lg = (o.legs || LEGS0).map(([k, f]) => { const d = G(x + f[0]) - G(x); return [[k[0], k[1] + d * 0.5], [f[0], f[1] + d]]; });
+  stick({neck: nk, hip: [6, -150], legs: lg, arms: o.arms || HIPS});
+  scarf(nk[0], nk[1] - 2, o.flap || 0);
+  head(hc[0], hc[1], R0, Object.assign({noHair: true}, o.face));
+  beanie(hc[0], hc[1], R0, l * 0.3);
+  ctx.restore();
+  return {head: [x + hc[0], fy + (o.bob || 0) + hc[1]], neck: [x + nk[0], fy + nk[1]]};
+}
+// shoulder (world) for an upper-body lean, used to place the pushing mitts ON the ball
+const shoulderW = (x, fy, l) => [x + 6 + 216 * Math.sin(l), fy - 150 - 216 * Math.cos(l)];
+// ---------- stuck inside the ball: head out of the top, mitts out of the sides, feet out of the bottom ----------
+function lip(x, y, s, sy = s){ const p = []; for (let i = 0; i <= 14; i++){ const a = Math.PI * (0.9 + i / 14 * 1.2); p.push([x + Math.cos(a) * 30 * s * (1 + 0.15 * Math.sin(i * 2.1)), y + Math.sin(a) * 18 * sy]); } p.push([x + 26 * s, y + 6 * sy]); p.push([x - 26 * s, y + 6 * sy]); fillPts(p, '#f8fafc', 1); sk(p, 2.2, true, 0.4); }
+function stuck(bx, by, r, o){
+  // feet poking out of the bottom front (drawn under the ball's front lumps)
+  snowball(bx, by, r, 0.4, true, true);
+  for (const [dx, a] of [[-70, -0.15], [60, 0.2]]){ const f = circ(bx + dx + (dx < 0 ? -26 : 26), by + r - 16, 46, 18); fillPts(f, SKIN, 1); sk(f, 3); }
+  lip(bx - 70, by + r - 26, 1.3); lip(bx + 60, by + r - 26, 1.3);
+  // left arm: forearm out of the ball's left side, mitt resting on the snow surface of the ball (or flailing)
+  const la = [[bx - r + 14, by - 30], [bx - r - 40, by - 50], [bx - r - 70, by - 20 + (o.flail ? -60 : 0)]];
+  tube(quad(...la, 8), 20, SKIN); mitt(la[2], la[1], 0); lip(bx - r + 10, by - 30, 1);
+  // right arm: out of the right side; a thumbs-up when asked
+  const hr = o.thumb ? [bx + r + 70, by - r * 0.5 - 70] : [bx + r + 70, by - 20];
+  const ra = [[bx + r - 14, by - 30], [bx + r + 50, by - 40], hr];
+  tube(quad(...ra, 8), 20, SKIN); if (o.thumb) fist([hr[0] + o.jit, hr[1] - o.jit], o.wilt); else mitt(hr, ra[1], 0); lip(bx + r - 10, by - 30, 1);
+  // head out of the top (jowls sunk into the snow), scarf ends hidden; a snow lip round the chin
+  const hc = [bx, by - r - R0 * 0.5];
+  head(hc[0], hc[1], R0, Object.assign({noHair: true}, o.face));
+  beanie(hc[0], hc[1], R0, o.capOff || 0, o.noPom);
+  lip(hc[0] - 4, by - r + 62, 2.7, 1.1);
+  return hc;
+}
+// the snow cap that lands on his head: a lumpy dome over the beanie, a few crumbs at the sides
+function snowCap(hc, k){ const r = R0; const p = [];
+  for (let i = 0; i <= 30; i++){ const a = Math.PI + i / 30 * Math.PI; const w = 1 + 0.1 * Math.sin(5 * a + 0.6) + 0.05 * Math.sin(11 * a); p.push([hc[0] + Math.cos(a) * r * 0.95 * w, hc[1] - r * 0.75 + Math.sin(a) * r * 0.95 * w]); }
+  for (let i = 0; i <= 10; i++){ const u = i / 10; p.push([hc[0] + r * 0.95 - u * r * 1.9, hc[1] - r * 0.72 + (i === 3 ? 26 : i === 4 ? 18 : i === 8 ? 16 : 4) + Math.sin(i * 2.1) * 4]); }
+  ctx.save(); ctx.translate(hc[0], hc[1] - r * 0.7); ctx.scale(1 + 0.15 * k, 1 - 0.15 * k); ctx.translate(-hc[0], -(hc[1] - r * 0.7));
+  fillPts(p, '#f8fafc', 1); fillPts(circ(hc[0] - 26, hc[1] - r * 1.3, r * 0.3, r * 0.12), '#ffffff', 1); fillPts(circ(hc[0] + 30, hc[1] - r * 0.95, r * 0.35, r * 0.1), '#d6e0ea', 0.6); sk(p, 3, true, 0.5);
+  ctx.restore();
+  // bits that broke off and landed on the ball's shoulders either side of his head
+  for (const [dx, dy, s2] of [[-r * 1.55, r * 0.95, 1], [r * 1.45, r * 1.0, 0.8], [-r * 2.1, r * 1.35, 0.6]]){ const c = []; for (let i = 0; i <= 12; i++){ const a = Math.PI + i / 12 * Math.PI; c.push([hc[0] + dx + Math.cos(a) * 26 * s2 * (1 + 0.15 * Math.sin(i * 2.3)), hc[1] + dy + Math.sin(a) * 15 * s2]); } fillPts(c, '#f8fafc', 1); sk(c, 2, true, 0.4); } }
+function clump(x, y, a){ ctx.save(); ctx.translate(x, y); ctx.rotate(a); const p = []; for (let i = 0; i <= 20; i++){ const q = i / 20 * Math.PI * 2; const k = 1 + 0.14 * Math.sin(q * 5 + 1); p.push([Math.cos(q) * 66 * k, Math.sin(q) * 40 * k]); }
+  fillPts(p, '#f8fafc', 1); fillPts(circ(10, 14, 50, 16), '#d3dee9', 0.7); sk(p, 2.8, true, 0.5); ctx.restore(); }
+// tumble cloud: scalloped snow puff rolling with the ball, shaded underside, his beanie/mitt/foot + snow chunks flying, speed lines
+function tumble(cx, cy, k, t){ const f = Math.floor(t * 12);
+  const pts = []; for (let i = 0; i <= 44; i++){ const a = i / 44 * Math.PI * 2; const r = (0.9 + 0.16 * Math.abs(Math.sin(a * 6 + f * 0.9)) + 0.03 * Math.sin(a * 13 - f)) * k; pts.push([cx + Math.cos(a) * 250 * r, cy + Math.sin(a) * 210 * r]); }
+  fillPts(pts, '#f8fafc', 1);
+  ctx.save(); ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.clip(); fillPts(circ(cx + 20, cy + 190, 300, 120), '#c4d2e2', 1); fillPts(circ(cx + 30, cy + 150, 280, 80), '#dbe4ee', 0.8); ctx.restore();
+  sk(pts, 3.6, true);
+  // a mitt and a foot whirling out of the sides
+  const s = f % 2;
+  tube(quad([cx - 200 * k, cy - 30], [cx - 260 * k, cy - 90], [cx - 280 * k, cy - 150 + s * 18], 6), 20, SKIN); mitt([cx - 280 * k, cy - 150 + s * 18], [cx - 260 * k, cy - 90], 1);
+  tube(quad([cx + 170 * k, cy + 120], [cx + 240 * k, cy + 150], [cx + 280 * k, cy + 120 - s * 16], 6), 22, SKIN); const ft = circ(cx + 300 * k, cy + 110 - s * 16, 44, 18); fillPts(ft, SKIN, 1); sk(ft, 3);
+  // flying: chunks of snow, the beanie popping off over the top
+  for (let q = 0; q < 7; q++){ const a = -Math.PI * (0.1 + hash(q + 40, f) * 0.8) + (q > 4 ? Math.PI : 0), r = 280 + hash(q + 50, f) * 90; clump(cx + Math.cos(a) * r * k, cy + Math.sin(a) * r * 0.8 * k, f * 0.7 + q); ctx.save(); ctx.restore(); }
+  for (let q = 0; q < 4; q++) sk(seg([cx + 300 * k + q * 10, cy - 120 + q * 70], [cx + 420 * k + q * 10, cy - 130 + q * 70], 3), 2.2, false, 0.4);
+}
+const lerp2 = (a, b, k) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k)];
+function fist(h, wilt = 0){ const [x, y] = h; const f = circ(x + 2, y + 4, 25, 28); fillPts(f, SKIN, 1); sk(f, 3, true);
+  for (let i = 0; i < 3; i++){ const yy = y - 6 + i * 12; sk(quad([x + 4, yy], [x + 22, yy + 3], [x + 26, yy + 8], 4), 1.8, false, 0.4); }
+  tube(quad([x - 12, y - 12], [x - 16 - wilt * 24, y - 30 + wilt * 22], [x - 8 - wilt * 34, y - 42 + wilt * 38], 6), 16, SKIN); }
+function word(txt, x, y, a, sz, t, t0, col = '#ffd36b'){ ctx.save(); ctx.translate(x, y); ctx.rotate(a); const s = 1 + 0.25 * Math.exp(-(t - t0) * 10); ctx.scale(s, s); ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.font = sz + 'px Hand'; ctx.strokeStyle = INK; ctx.lineWidth = sz * 0.11; ctx.strokeText(txt, 0, 0); ctx.fillStyle = col; ctx.fillText(txt, 0, 0); ctx.restore(); }
+function bang(x, y, a, t, t0){ ctx.save(); ctx.translate(x, y); ctx.rotate(a); const s = 1 + 0.3 * Math.exp(-(t - t0) * 12); ctx.scale(s, s); ctx.textAlign = 'center'; ctx.font = '96px Hand'; ctx.lineJoin = 'round'; ctx.strokeStyle = INK; ctx.lineWidth = 10; ctx.strokeText('!', 0, 0); ctx.fillStyle = '#ffd36b'; ctx.fillText('!', 0, 0); ctx.restore(); }
+
+// ---------- the film ----------
+const bounce = (t, t0, amp, k = 7) => t > t0 ? amp * Math.exp(-(t - t0) * k) * Math.cos((t - t0) * 22) : 0;
+const TDROP = 0.9, TPUSH = 1.15, TTOP = 3.7, TBACK = 3.85, TWOB = 5.0, TROLL = 5.55, TRUN = 5.8, TTHUMP = 7.3, TTHUMB = 8.6, TFALL = 9.6, TWILT = 11.0;
+const GRAV = 2600, BALLR0 = 78, BALLR1 = 165, BALLR2 = 200, BX0 = 470, BXT = 830, BXF = 392;
+const WIDE = [540, 1195, 1.15], MED = [405, 1150, 1.65];
+// ball path
+function ballAt(t){
+  if (t < TPUSH) return {x: BX0, r: BALLR0, ang: 0};
+  if (t < TROLL){ const u = ss((t - TPUSH) / (TTOP - TPUSH)); const x = lerp(BX0, BXT, u), r = lerp(BALLR0, BALLR1, u);
+    let wob = 0; if (t > TWOB) wob = 0.06 * Math.sin((t - TWOB) * 18) * Math.min(1, (t - TWOB) / 0.3);
+    return {x: x + wob * 40, r, ang: (x - BX0) / ((BALLR0 + r) / 2) + wob}; }
+  const u = Math.min(1, Math.pow((t - TROLL) / (TTHUMP - TROLL), 2)); const x = lerp(BXT, BXF, u);
+  return {x, r: lerp(BALLR1, BALLR2, u), ang: (BXT - BX0) / 120 - (BXT - x) / 180, done: t >= TTHUMP};
+}
+const dougRunX = t => 560 - 150 * Math.max(0, t - TRUN) - 40 * ss((t - TRUN + 0.1) / 0.2);
+// first moment the ball's left edge reaches his back (his right side)
+let THIT = null; for (let s = TROLL; s < TTHUMP; s += 1 / 240){ const b = ballAt(s); if (b.x - b.r <= dougRunX(s) + 95){ THIT = s; break; } }
+const SHOTS = [[0, ...WIDE], [2.3, 0, 0, 2.05, 'push'], [3.05, ...WIDE], [THIT - 0.55, 0, 0, 1.7, 'run'], [THIT, ...WIDE], [TTHUMB - 0.2, ...MED]];
+function render(t0){
+  const frame = Math.round(t0 * FPS); const t = Math.floor(t0 * 12) / 12;   // on twos
+  BOIL = Math.floor(t * 6) % 3; SALT = 0;
+  let cam = SHOTS[0]; for (const s of SHOTS) if (t >= s[0]) cam = s;
+  const B = ballAt(t); const by = G(B.x) - B.r;
+  // Dougie's state
+  let dx = DX0, lean = 0, arms = [[[-120, -300], [-80, -250]], [[120, -300], [80, -250]]], legs = LEGS0, bob = 0, sq = 0, flap = 0, armsWorld = null;
+  let face = {eyes: 'tired', mouth: 'smile', brow: -0.6, t, look: [0.8, 0.6]};
+  let holding = t < TDROP;
+  if (t >= TDROP && t < TPUSH){ arms = [[[-120, -300], [-60, -200]], [[120, -300], [140, -200]]]; face = {eyes: 'tired', mouth: 'smile', brow: -0.8, t, look: [1, 0.8]}; dx = DX0 + 20 * ss((t - TDROP) / 0.25); }
+  if (t >= TPUSH && t < TBACK){
+    const u = ss((t - TPUSH) / (TTOP - TPUSH)); lean = lerp(0.75, 0.38, u);
+    const cp = [B.x - B.r * 0.93, by + B.r * 0.0 - B.r * 0.24];
+    const hc = 150 + 216 * Math.cos(lean), sx = 6 + 216 * Math.sin(lean); const dy = Math.max(0, hc - (G(B.x) - cp[1]));
+    dx = cp[0] - sx - Math.sqrt(Math.max(0, 235 * 235 - dy * dy));
+    for (let it = 0; it < 4; it++){ const shy = G(dx) - hc; const d2 = Math.min(225, Math.abs(cp[1] - shy)); dx = cp[0] - sx - Math.sqrt(Math.max(0, 235 * 235 - d2 * d2)); }
+    const step = Math.floor(t * 4) % 2; legs = step ? [[[-70, -70], [-150, 0]], [[60, -100], [40, 0]]] : [[[-20, -100], [-40, 0]], [[20, -70], [-110, 0]]];
+    bob = step ? -6 : 0; flap = step ? 0.3 : -0.2;
+    armsWorld = [[cp[0] - 6, cp[1] - 30], [cp[0] + 2, cp[1] + 26]];
+    face = {eyes: 'squint', mouth: 'grit', brow: -1, t, look: [1, 0.2], red: 1, redA: lerp(0.2, 0.42, u), sweat: 1}; }
+  if (t >= TTOP && t < TBACK){ face = {eyes: 'open', mouth: 'smile', brow: -0.3, t, look: [1, -0.2]}; }
+  if (t >= TBACK){ const k = ss((t - TBACK) / 0.3); const pushX = (() => { const lean2 = 0.38, cp = [BXT - BALLR1 * 0.93, G(BXT) - BALLR1 - BALLR1 * 0.24]; const hc = 150 + 216 * Math.cos(lean2), sx = 6 + 216 * Math.sin(lean2); let x = cp[0] - sx - 180; for (let it = 0; it < 4; it++){ const d2 = Math.min(225, Math.abs(cp[1] - (G(x) - hc))); x = cp[0] - sx - Math.sqrt(Math.max(0, 235 * 235 - d2 * d2)); } return x; })();
+    dx = lerp(pushX, 560, k); lean = lerp(0.38, 0, k); arms = HIPS; face = {eyes: 'tired', mouth: 'smile', brow: -0.8, t, look: [1, -0.6]}; sq = bounce(t, TBACK + 0.3, 0.05);
+    if (k < 1) legs = Math.floor(t * 8) % 2 ? [[[-50, -80], [-90, 0]], [[50, -90], [40, -20]]] : LEGS0; }
+  if (t >= TWOB){ face = {eyes: 'open', mouth: 'flat', brow: 0.4, t, look: [1, -0.6]}; }
+  if (t >= TROLL){ face = {eyes: 'wide', mouth: 'o', brow: 1, t, look: [1, -0.5]}; arms = [[[-150, -330], [-190, -420]], [[150, -330], [190, -420]]]; sq = bounce(t, TROLL, 0.08); }
+  if (t >= TRUN){ dx = dougRunX(t); lean = -0.12; const ph = Math.floor(t * 8) % 2; legs = ph ? [[[-110, -70], [-180, 0]], [[50, -140], [110, -90]]] : [[[-60, -140], [-120, -90]], [[90, -70], [170, 0]]];
+    bob = ph ? -14 : 0; flap = ph ? 0.6 : 0.2; arms = ph ? [[[-170, -360], [-230, -300]], [[130, -270], [170, -200]]] : [[[-130, -270], [-170, -200]], [[170, -360], [230, -300]]];
+    face = {eyes: 'wide', mouth: 'o', brow: 1, t, look: [1, -0.3], sweat: 1}; }
+  // camera
+  let cx = cam[1], cy = cam[2];
+  if (cam[4] === 'push'){ const sw = shoulderW(dx, G(dx), lean); cx = (sw[0] + B.x) / 2 - 20; cy = sw[1] + 30; }
+  if (cam[4] === 'run'){ cx = dougRunX(THIT - 0.3) + 80; cy = G(dougRunX(THIT - 0.3)) - 260; }
+  const shk = Math.max(win(t, TTHUMP, TTHUMP + 0.25, 0.03) * 0.5, (t >= THIT && t < TTHUMP) ? 0.3 : 0, win(t, TFALL + 0.38, TFALL + 0.55, 0.03) * 0.3);
+  ctx.setTransform(2, 0, 0, 2, 0, 0);
+  ctx.translate(W / 2 + (fh(frame, 1) - 0.5) * 30 * shk, H / 2 + (fh(frame, 2) - 0.5) * 30 * shk);
+  ctx.scale(cam[3], cam[3]); ctx.translate(-cx, -cy);
+
+  // the branch springs after the THUMP; its load drops at TFALL and falls under gravity onto his head
+  const tf = t - TTHUMP; const branchK = tf > 0 ? 12 * Math.exp(-tf * 3) * Math.sin(tf * 14) : 0;
+  const tg = t - TFALL; const loaded = tg < 0;
+  const hcF = [BXF, G(BXF) - BALLR2 - BALLR2 - R0 * 0.5];
+  const capTop = hcF[1] - R0 * 1.9, y0 = BR.y1 - 34 + 14;   // the load's centre when it leaves the branch, the top of his head (beanie) it lands on
+  const fallY = loaded ? null : y0 + 0.5 * GRAV * tg * tg; const TLAND = TFALL + Math.sqrt(2 * (capTop - 40 - y0) / GRAV);
+  scene(t, branchK - (tg > 0 ? 10 * Math.exp(-tg * 3) * Math.cos(tg * 12) : 0), loaded ? 1 : 0, t >= TTHUMP ? Math.exp(-(t - TTHUMP) * 6) * Math.sin((t - TTHUMP) * 40) : 0);
+  // the track the ball has stripped bare
+  const maxX = t < TPUSH ? BX0 : t < TROLL ? B.x : BXT; track(BX0 - 30, maxX - 10);
+  if (t >= TROLL) track(Math.max(B.x + B.r * 0.2, BX0 - 30), BXT - 10);
+  // the ball on the ground behind/in front of him
+  let hcNow = null;
+  if (t < THIT || THIT === null){
+    if (!holding) snowball(B.x, by, B.r, B.ang);
+    const st = doug(dx, G(dx), {lean, arms: armsWorld ? [] : arms, legs, bob, sq, flap, face});
+    if (armsWorld){ // both mitts ON the ball: arms from his shoulder to the contact points
+      const sw = shoulderW(dx, G(dx) + bob, lean);
+      armsWorld.forEach((h, i) => { const e = [(sw[0] + h[0]) / 2 - 10, (sw[1] + h[1]) / 2 + 40 + i * 10]; tube(quad([sw[0] - 10 + i * 14, sw[1] + 6], e, h, 10), 20, SKIN); tube(quad([sw[0] - 10 + i * 14, sw[1] + 6], e, h, 10).slice(0, 3), 38, SHIRT); mitt(h, e, 0); }); }
+    if (holding){ // smug with the snowball held at his belly in both mitts
+      const bc = [dx + 6, G(dx) - 250]; snowball(bc[0], bc[1], BALLR0, 0.5, false);
+      mitt([bc[0] - 74, bc[1] + 10], [dx - 120, G(dx) - 300], 0); mitt([bc[0] + 74, bc[1] + 10], [dx + 120, G(dx) - 300], 0); }
+    hcNow = st.head;
+  } else if (t < TTHUMP){
+    // the ball rolls over him: tumble cloud travelling with the ball
+    tumble(B.x, by - 20, 1.0 + 0.05 * Math.sin(t * 30), t);
+  } else {
+    const k = t - TTHUMP; const sqB = bounce(t, TTHUMP, 0.06, 6);
+    ctx.save(); ctx.translate(BXF, G(BXF)); ctx.scale(1 + sqB, 1 - sqB); ctx.translate(-BXF, -G(BXF));
+    let sf = {eyes: 'spiral', mouth: 'wobble', brow: 0.6, t, look: [0, 0]};
+    if (t >= TTHUMB - 0.5) sf = {eyes: 'tired', mouth: 'smile', brow: 0.6, t, look: [0.3, 0.2], sweat: 1};
+    if (t >= TLAND) sf = {eyes: 'wide', mouth: 'o', brow: 1, t, look: [0, -0.6]};
+    if (t >= TLAND + 0.45) sf = {eyes: 'wide', mouth: 'wobble', brow: 1, t, look: [0, 0], sweat: 1};
+    const jit = frame % 4 < 2 ? 3 : -3;
+    hcNow = stuck(BXF, G(BXF) - BALLR2, BALLR2, {face: sf, thumb: t >= TTHUMB, jit, wilt: 0.6 * ss((t - TWILT) / 0.4), flail: t < TTHUMP + 0.6 && Math.floor(t * 8) % 2, capOff: 0, noPom: t >= TLAND});
+    if (t >= TLAND) snowCap(hcF, Math.exp(-(t - TLAND) * 10));
+    ctx.restore();
+    if (t >= TTHUMP && t < TTHUMP + 1.2){ // dizzy: little stars circling over the beanie
+      for (let q = 0; q < 3; q++){ const a = t * 5 + q * 2.1; const sx = hcF[0] + Math.cos(a) * 110, sy = hcF[1] - R0 * 1.7 + Math.sin(a) * 26; const st = []; for (let i = 0; i <= 10; i++){ const aa = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? 7 : 17; st.push([sx + Math.cos(aa) * rr, sy + Math.sin(aa) * rr]); } fillPts(st, '#ffd36b', 1); sk(st, 2, true, 0.3); } }
+  }
+  // the falling load of snow
+  if (!loaded && t < TLAND) clump(LOADX, fallY, tg * 1.5);
+  // sound words (at their source)
+  if (t >= TPUSH + 0.3 && t < TTOP && cam[4] !== 'push') word(Math.floor(t * 2) % 2 ? 'hnngh' : 'huff', hcNow[0] - 150, hcNow[1] - 40, -0.08, 46, Math.floor(t * 2) / 2, Math.floor(t * 2) / 2, '#ffffff');
+  if (t >= TBACK + 0.3 && t < TWOB) word('ta-daa!', 560 + 150, G(560) - 560, -0.06, 54, t, TBACK + 0.3);
+  if (t >= TWOB && t < TROLL) word('crnch...', BXT + 10, G(BXT) - BALLR1 * 2 - 40, 0.08, 40, t, TWOB, '#ffffff');
+  if (t >= TROLL && t < TROLL + 0.45 && hcNow) bang(hcNow[0] + 110, hcNow[1] - 150, 0.3, t, TROLL);
+  if (t >= TROLL + 0.2 && t < THIT) word('RUMBLE', B.x - 60, by - B.r - 40, 0.06, 54, Math.floor(t * 3) / 3, Math.floor(t * 3) / 3, '#ffffff');
+  if (t >= TTHUMP && t < TTHUMP + 0.7) word('THUMP!', FENCE.x1 + 10, FENCE.top - 120, -0.12, 66, t, TTHUMP);
+  if (t >= TLAND && t < TLAND + 0.7) word('PLOP', hcF[0] + 125, hcF[1] - 150, 0.12, 56, t, TLAND, '#ffffff');
+  if (t >= TLAND + 0.3 && t < TLAND + 1.0) bang(hcF[0] - 150, hcF[1] - 120, -0.3, t, TLAND + 0.3);
+
+  ctx.setTransform(2, 0, 0, 2, 0, 0);
+  ctx.save(); ctx.globalAlpha = 0.06; for (let i = 0; i < 400; i++){ ctx.fillStyle = i % 2 ? '#000' : '#fff'; ctx.fillRect(hash(i, 3) * W, hash(i, 5) * H, 2, 2); } ctx.restore();
+  ctx.save(); ctx.textAlign = 'center'; ctx.lineJoin = 'round';
+  const CAP = ['bro rolled the biggest snowball', 'on the whole street \u{1F62D}\u26C4'];
+  CAP.forEach((ln, i) => { const y = 200 + i * 86; ctx.font = "68px Hand, 'Noto Color Emoji'";
+    ctx.strokeStyle = '#1d1b1a'; ctx.lineWidth = 10; ctx.strokeText(ln, W / 2, y); ctx.fillStyle = '#fffdf4'; ctx.fillText(ln, W / 2, y); });
+  ctx.restore();
+  const f = ss((t0 - (DUR - 0.8)) / 0.8);
+  if (f > 0){ ctx.fillStyle = `rgba(0,0,0,${f})`; ctx.fillRect(0, 0, W, H); }
+}
+window.R = t => { render(t); return 1; };
+document.fonts.load('40px Hand').then(() => { window.READY = 1; R(0); });
+</script></body></html>
