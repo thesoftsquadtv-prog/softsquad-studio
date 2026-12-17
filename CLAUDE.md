@@ -82,7 +82,7 @@ Daily slots (Lagos): Soft Squad 16:00 + 19:00 (YouTube + TikTok; 19:00 filled th
 ## Results — 17 Dec 2026 (Thursday)
 - 17 Dec was filled by the 16 Dec run → this run filled Fri 18 Dec for all four.
 - Metricool (YouTube): safe space sleeptalk 14,616 / 210 likes, pullback 4,556, **laugh 3,384** (doubled in 3 days), ilove 2,445, hairstroke 1,959, crownkiss 1,884. Dougie ep2–ep7 1,064–1,342 each. Ambience blizzard farmhouse 941, village square 836. **Soft Squad YouTube rows still 1–2 views for 8–12 Dec** → flagged to Charity again (check YouTube Studio).
-- Scheduled 18 Dec: Squad 16:00 ep41 "What If You Could See How Many Catch-Ups Actually Happened? ☕" (472564708, YT + TikTok); safe space 18:00 part 19 `stay/` "4am. he said “thank you for staying” in his sleep 🤍" (472564735); Soft Ambience 18:30 `bookblow/` "the whole street's snowed in. the bookshop stayed open 📚❄️" (xmasbook bookshop in a blizzard); Dougie 19:00 ep11 `ep11_snowball.html` "bro rolled the biggest snowball on the whole street 😭⛄" (472567047). First Dougie episode outdoors.
+- Scheduled 18 Dec: Squad 16:00 ep41 "What If You Could See How Many Catch-Ups Actually Happened? ☕" (472564708, YT + TikTok); safe space 18:00 part 19 `stay/` "4am. he said “thank you for staying” in his sleep 🤍" (472564735); Soft Ambience 18:30 `bookblow/` "the whole street's snowed in. the bookshop stayed open 📚❄️" (xmasbook bookshop in a blizzard, 472598138); Dougie 19:00 ep11 `ep11_snowball.html` "bro rolled the biggest snowball on the whole street 😭⛄" (472567047). First Dougie episode outdoors.
 
 ## Results — 16 Dec 2026 (Wednesday)
 - 16 Dec was filled by the 15 Dec run → this run filled Thu 17 Dec for all four.
