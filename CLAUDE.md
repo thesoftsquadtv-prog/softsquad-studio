@@ -83,7 +83,7 @@ Daily slots (Lagos): Soft Squad 16:00 + 19:00 (YouTube + TikTok; 19:00 filled th
 ## Results — 18 Dec 2026 (Friday)
 - 18 Dec was filled by the 17 Dec run → this run filled Sat 19 Dec for all four.
 - Metricool (YouTube): **Dougie ep8 "bro cut his own hair to save $20" 6,164 views** (5× every other episode, ~1.2k each) → money-saving DIY fails are Dougie's hook; ep12 is one. safe space sleeptalk 14,616, pullback 4,556, laugh 3,384, ilove 2,445. Ambience blizzard farmhouse 941, village square 836. Soft Squad YouTube rows still 1–2 views for 8–12 Dec (still flagged).
-- Scheduled 19 Dec: Squad 16:00 ep42 "What If You Could See Everyone's Family-Questions Dread? 😬" (474209181, YT + TikTok); safe space 18:00 part 20 `hum/` "4am. he hummed our song in his sleep. i hummed the next line 🤍"; Soft Ambience 18:30 `sqblow/` "snowed in on the square. stay for one more cocoa ☕❄️" (village square in a blizzard); Dougie 19:00 ep12 `ep12_tap.html` "bro fixed the leaky tap himself to save $80 😭🔧".
+- Scheduled 19 Dec: Squad 16:00 ep42 "What If You Could See Everyone's Family-Questions Dread? 😬" (474209181, YT + TikTok); safe space 18:00 part 20 `hum/` "4am. he hummed our song in his sleep. i hummed the next line 🤍" (474224000); Soft Ambience 18:30 `sqblow/` "snowed in on the square. stay for one more cocoa ☕❄️" (village square in a blizzard, 474242222); Dougie 19:00 ep12 `ep12_tap.html` "bro fixed the leaky tap himself to save $80 😭🔧" (474232930). Media repo history reset again.
 - Tomorrow (Sat 19 Dec) the run must build the first Dougie Sunday compilation for 20 Dec 19:00 (that Sunday's Short goes to 16:00).
 
 ## Results — 17 Dec 2026 (Thursday)
