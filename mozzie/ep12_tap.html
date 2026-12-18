@@ -1,0 +1,233 @@
+<!doctype html><html><head><style>@font-face{font-family:Hand;src:url(PatrickHand.ttf)}body{margin:0;background:#000}</style></head>
+<body><canvas id=c width=2160 height=3840></canvas>
+<script>const W = 1080, H = 1920, FPS = 24, DUR = 14.5;</script>
+<script src="helpers2.js"></script><script>
+// I Am Dougie ep12 "The Leaky Tap": the tap drips. The plumber's flyer says $80. Dougie grabs a wrench to do it himself,
+// cranks, leans back with all his weight — SNAP: the tap flies off, a geyser hits the ceiling, he lands on his butt.
+// He plugs it with his hand: the spray hits him in the face, then blasts his hand away. Cut: the kitchen is flooded to his chest.
+// The flyer floats past: "flooded? EMERGENCY call-out $400". "!" — shaky thumbs-up above the water; the water rises to his mouth: blub.
+const CT = 1250, FL = 1440, FY = 1492;
+const TAP = {x: 390, base: 1206, nut: 1194};       // tap pillar on the back of the worktop at the right end of the basin
+const SPOUT = [322, 1098];                           // spout tip over the basin
+const WATER = '#9fd3ef', WATER_D = '#5f9fc7', FOAM = '#eef8ff';
+const fh = (a, b) => { const h = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return h - Math.floor(h); };   // steady hash (no boil)
+// ---------- kitchen ----------
+function kitchen(t){
+  ctx.fillStyle = '#ece6cf'; ctx.fillRect(-300, -300, W + 600, H + 600);
+  ctx.save(); ctx.globalAlpha = 0.16; for (let i = 0; i < 60; i++){ const x = hash(i, 41) * 1300 - 100, y = hash(i, 43) * 900 - 100; ctx.strokeStyle = '#8a8068'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 26, y - 30); ctx.stroke(); } ctx.restore();
+  fillPts([[-300, -300], [1400, -300], [1400, 400], [-300, 400]], '#cdcbbd', 1); sk(seg([-300, 400], [1400, 400], 12), 3);
+  // window (morning) left
+  const wn = [[90, 500], [400, 500], [400, 850], [90, 850]];
+  fillPts(wn, '#cfe0dc', 1); fillPts(circ(320, 590, 32, 32), '#f8f0c6', 0.9);
+  for (const [cx, cy] of [[170, 630], [228, 612], [290, 640]]) fillPts(circ(cx, cy, 40, 17), '#eef3ef', 0.9);
+  sk(polyl(...wn, wn[0]), 3.4); sk(seg([245, 500], [245, 850], 5), 2.4); sk(seg([90, 675], [400, 675], 5), 2.4);
+  fillPts([[76, 850], [414, 850], [422, 874], [68, 874]], '#e0d8be', 1); sk(polyl([76, 850], [414, 850], [422, 874], [68, 874], [76, 850]), 2.6);
+  // upper cabinets right, kept ≥ 40 px inside the frame
+  for (const x0 of [620, 800]){ const c = [[x0, 420], [x0 + 160, 420], [x0 + 160, 760], [x0, 760]]; fillPts(c, '#d9cba4', 1); sk(polyl(...c, c[0]), 3); sk(polyl([x0 + 18, 440], [x0 + 142, 440], [x0 + 142, 740], [x0 + 18, 740], [x0 + 18, 440]), 1.6); sk(seg([x0 + (x0 === 620 ? 140 : 22), 690], [x0 + (x0 === 620 ? 140 : 22), 730], 2), 3.4); }
+  // tiled backsplash
+  fillPts([[-300, 1000], [1400, 1000], [1400, CT - 40], [-300, CT - 40]], '#e4e2d6', 1);
+  ctx.save(); ctx.globalAlpha = 0.6; for (let r = 0; r < 5; r++){ const y = 1000 + r * 42; sk(seg([-300, y], [1400, y], 14), 1.3, false, 1); for (let c = 0; c < 26; c++){ const x = -300 + c * 70 + (r % 2) * 35; sk(seg([x, y], [x, Math.min(y + 42, CT - 40)], 1), 1.2, false, 0.8); } } ctx.restore();
+  sk(seg([-300, 1000], [1400, 1000], 12), 2.6);
+}
+function counter(){
+  const top = [[-300, CT - 40], [1400, CT - 40], [1400, CT], [-300, CT]]; fillPts(top, '#d8c7a0', 1); sk(seg([-300, CT - 40], [1400, CT - 40], 14), 3); sk(seg([-300, CT], [1400, CT], 14), 3.2);
+  fillPts([[-300, CT], [1400, CT], [1400, CT + 22], [-300, CT + 22]], '#b9a57c', 1); sk(seg([-300, CT + 22], [1400, CT + 22], 14), 2.4);
+  fillPts([[-300, CT + 22], [1400, CT + 22], [1400, FL], [-300, FL]], '#c7b088', 1);
+  for (const x of [40, 330, 620, 910]){ sk(polyl([x, CT + 40], [x + 260, CT + 40], [x + 260, FL - 30], [x, FL - 30], [x, CT + 40]), 2.6); sk(seg([x + 100, CT + 70], [x + 160, CT + 70], 2), 4.4, false, 0.3); }
+  fillPts([[-300, FL - 22], [1400, FL - 22], [1400, FL], [-300, FL]], '#8f7d5e', 1); sk(seg([-300, FL - 22], [1400, FL - 22], 14), 2);
+  hatch(-300, CT + 22, 1400, CT + 50, 22, 0.18);
+  // floor tiles converging toward the counter
+  fillPts([[-300, FL], [1400, FL], [1400, 2400], [-300, 2400]], '#d6cdb2', 1); sk(seg([-300, FL], [1400, FL], 14), 3);
+  for (let i = -7; i <= 8; i++) sk(seg([540 + i * 120, FL], [540 + i * 260, 2300], 6), 1.3, false, 1);
+  for (const y of [1520, 1640, 1820]) sk(seg([-300, y], [1400, y], 12), 1.3, false, 1);
+}
+
+// ---------- sink + tap ----------
+function basin(){ const b = [[214, 1214], [452, 1214], [446, 1232], [220, 1232]]; fillPts(b, '#7f888b', 1); fillPts([[224, 1216], [442, 1216], [438, 1224], [228, 1224]], '#5d6467', 1); sk(polyl(...b, b[0]), 2.4); }
+function tapHead(dx = 0, dy = 0, a = 0){   // pillar + gooseneck spout + lever, origin at the nut top (TAP.x, TAP.nut - 8)
+  ctx.save(); ctx.translate(TAP.x + dx, TAP.nut - 8 + dy); ctx.rotate(a);
+  tube(quad([0, -10], [0, -80], [-38, -96], 8).concat(quad([-38, -96], [-66, -104], [-68, -86], 5).slice(1)), 13, '#c9d2d6');
+  const p = [[-11, 0], [11, 0], [9, -78], [-9, -78]]; fillPts(p, '#d5dde0', 1); fillPts([[3, 0], [11, 0], [9, -78], [3, -78]], '#a9b3b7', 1); sk(polyl(...p, p[0]), 2.6);
+  tube(seg([2, -80], [34, -96], 3), 9, '#c9d2d6'); fillPts(circ(37, -97, 10, 9), '#d5dde0', 1); sk(circ(37, -97, 10, 9), 2.2, true, 0.3);
+  fillPts(circ(-4, -40, 3, 14), '#fff', 0.5);
+  ctx.restore(); }
+function nut(){ const n = [[TAP.x - 16, TAP.nut - 9], [TAP.x + 16, TAP.nut - 9], [TAP.x + 18, TAP.nut + 3], [TAP.x + 16, TAP.base], [TAP.x - 16, TAP.base], [TAP.x - 18, TAP.nut + 3]]; fillPts(n, '#b8c2c6', 1); sk(polyl(...n, n[0]), 2.4); sk(seg([TAP.x - 4, TAP.nut - 9], [TAP.x - 4, TAP.base], 2), 1.4, false, 0.3); sk(seg([TAP.x + 8, TAP.nut - 9], [TAP.x + 8, TAP.base], 2), 1.4, false, 0.3); }
+function stub(){ const s = [[TAP.x - 8, TAP.nut - 9], [TAP.x - 8, TAP.nut - 22], [TAP.x - 3, TAP.nut - 18], [TAP.x + 2, TAP.nut - 24], [TAP.x + 8, TAP.nut - 19], [TAP.x + 8, TAP.nut - 9]]; fillPts(s, '#a9b3b7', 1); sk(polyl(...s), 2.2); }
+// open-end wrench: jaw centred on (x, y), handle along angle a
+function wrench(x, y, a, s = 1, flatK = 1){ ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.scale(s, s * flatK);
+  const hd = []; for (let i = 0; i <= 20; i++){ const u = lerp(-2.65, 2.65, i / 20); hd.push([4 + Math.cos(u) * 32, Math.sin(u) * 32]); } hd.push([-6, 13], [-6, -13]);
+  const hn = [[30, -11], [186, -9], [194, 0], [186, 9], [30, 11]];
+  fillPts(hn, '#8e989c', 1); fillPts([[30, 2], [186, 2], [190, 6], [30, 11]], '#6e777a', 1); sk(polyl(...hn), 2.8); sk(circ(176, 0, 4.5, 4.5), 1.8, false, 0.3);
+  fillPts(hd, '#a3adb1', 1); sk(hd, 3, true); for (let k = 0; k < 4; k++) sk(seg([24 + k * 5, -8], [24 + k * 5, 8], 1), 1.3, false, 0.2);
+  ctx.restore(); }
+// a column of water: wobbly edges on twos, white streaks, droplets peeling off
+function geyser(x, y0, y1, t, w0 = 11, w1 = 26){ const f = Math.floor(t * 12), L = [], R = [];
+  for (let i = 0; i <= 16; i++){ const u = i / 16, y = lerp(y0, y1, u), w = lerp(w0, w1, u) * (0.85 + 0.18 * Math.sin(u * 17 + f * 1.7)); L.push([x - w + 3 * Math.sin(u * 9 + f), y]); R.push([x + w + 3 * Math.sin(u * 9 + f + 2), y]); }
+  const p = L.concat(R.reverse()); fillPts(p, WATER, 0.95); fillPts(L.map(([px, py], i) => [lerp(px, x, 0.55), py]).concat(L.slice().reverse()), WATER_D, 0.35);
+  for (const k of [-0.3, 0.25]) sk(L.map(([px, py]) => [lerp(px, x + k * 40, 0.7), py]).filter((_, i) => (i + f) % 5 < 3), 1.6, false, 0.6);
+  sk(L, 2.4, false, 0.8); sk(R, 2.4, false, 0.8);
+  if (y0 - y1 > 200){   // crown: the column opens into a spray at the top and falls back both ways in arcs of drops
+    const cw = []; for (let i = 0; i <= 24; i++){ const a = Math.PI + i / 24 * Math.PI, r = 58 * (0.8 + 0.25 * Math.sin(i * 2.3 + f)); cw.push([x + Math.cos(a) * r * 1.3, y1 + 18 + Math.sin(a) * r * 0.7]); }
+    fillPts(cw, WATER, 0.92); sk(cw, 2.2, false, 0.6); fillPts(circ(x - 14, y1 - 8, 22, 10), '#fff', 0.45);
+    for (let q = 0; q < 16; q++){ const side = q % 2 ? 1 : -1, u = ((q * 0.173 + t * 0.9) % 1), vx = side * (70 + 90 * fh(q, 4)), xx = x + vx * u * 1.6, yy = y1 + 10 - 90 * u + 520 * u * u;
+      const d = quad([xx - 4, yy], [xx, yy - 10], [xx + 4, yy], 3).concat(circ(xx, yy + 1, 4, 4.5, 0, Math.PI, 6)); fillPts(d, WATER, 1); sk(d, 1.4, true, 0.2); } } }
+// water raining down from the ceiling (the geyser hits it off-frame)
+function ceilingRain(t, k){ return; ctx.save(); ctx.globalAlpha = k; for (let i = 0; i < 46; i++){ const sp = 900 + 300 * fh(i, 1), y = ((fh(i, 2) * 1800 + t * sp) % 1800) + 300, x = 120 + fh(i, 3) * 840;
+  sk(seg([x, y], [x - 3, y + 26], 2), 1.6, false, 0.3); } ctx.restore(); }
+function sheet(k, t){ if (k <= 0) return; const f = Math.floor(t * 12); ctx.save(); ctx.lineCap = 'round';   // streams pouring off the worktop edge
+  for (const [xx, w, ln] of [[268, 4, 0.7], [331, 9, 1], [418, 6, 0.85]]){ const yb = lerp(CT + 4, FL + 40, k * ln); const P = []; for (let i = 0; i <= 8; i++){ const u = i / 8; P.push([xx + 3 * u * Math.sin(u * 9 + f + xx) - 6 * u * u, lerp(CT + 4, yb, u)]); }
+    ctx.strokeStyle = WATER_D; ctx.globalAlpha = 0.45; ctx.lineWidth = w + 3; ctx.beginPath(); P.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke();
+    ctx.strokeStyle = WATER; ctx.lineWidth = w; ctx.stroke(); ctx.strokeStyle = '#fff'; ctx.globalAlpha = 0.6; ctx.lineWidth = 1.5; ctx.stroke(); }
+  ctx.restore(); }
+function puddle(k){ if (k <= 0) return; const p = circ(470, 1540, 260 * k, 50 * k); fillPts(p, WATER, 0.7); sk(p, 2, true, 0.5); fillPts(circ(420, 1530, 120 * k, 12 * k), '#fff', 0.35); }
+// the plumber's flyer: on the wall (wide), and later floating soggy on the flood
+function flyer(x, y, a, s, wet){ ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.scale(s, s * (wet ? 0.86 : 1));
+  const p = wet ? quad([-44, -56], [0, -60], [44, -54], 6).concat(quad([44, -54], [48, 0], [44, 56], 6)).concat(quad([44, 56], [0, 60], [-44, 56], 6)).concat(quad([-44, 56], [-40, 0], [-44, -56], 6)) : [[-42, -55], [42, -55], [42, 55], [-42, 55]];
+  fillPts(p, '#fbf3d6', 1); if (wet){ for (const [bx, by, r] of [[-20, 30, 22], [24, -30, 16], [18, 40, 12]]) fillPts(circ(bx, by, r, r * 0.7), '#d9cfa8', 0.5); } sk(p, 2.4, true, 0.5);
+  ctx.textAlign = 'center'; ctx.fillStyle = '#2c5c8c'; ctx.font = '19px Hand'; ctx.fillText('PLUMBER', 0, -30);
+  fillPts(circ(0, -6, 11, 11), '#2c5c8c', 1); fillPts([[-3, -6], [3, -6], [3, 10], [-3, 10]], '#fbf3d6', 1);
+  ctx.fillStyle = '#1d1b1a'; ctx.font = '14px Hand'; ctx.fillText('call-out $80', 0, 24);
+  if (wet){ ctx.fillStyle = '#b8321f'; ctx.font = '9px Hand'; ctx.fillText('flooded? EMERGENCY', 0, 38); ctx.font = '12px Hand'; ctx.fillText('call-out $400', 0, 51); }
+  else { fillPts([[-42, 34], [42, 34], [42, 55], [-42, 55]], '#e9dfba', 1); sk(seg([-42, 34], [42, 34], 4), 1.6, false, 0.3); }   // bottom strip folded up
+  ctx.restore(); if (!wet){ fillPts(circ(x, y - 50, 5, 5), '#c0492f', 1); sk(circ(x, y - 50, 5, 5), 1.6); } }
+function pin(x, y){ fillPts(circ(x, y, 5, 5), '#c0492f', 1); sk(circ(x, y, 5, 5), 1.6); fillPts([[x - 6, y + 2], [x + 4, y + 3], [x + 2, y + 9], [x - 5, y + 8]], '#fbf3d6', 1); }
+// the flood: a translucent body of water over everything below the waterline, a bright wavy surface, rings round him
+function flood(WL, t, rings){ const f = Math.floor(t * 12), S = []; for (let i = 0; i <= 40; i++){ const x = -300 + i * 45; S.push([x, WL + 5 * Math.sin(x * 0.018 + f * 0.9) + 3 * Math.sin(x * 0.05 - f * 0.6)]); }
+  const body = S.concat([[1500, 2600], [-300, 2600]]); fillPts(body, '#5e9fca', 0.5);
+  ctx.save(); ctx.beginPath(); body.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.clip();
+  const g = ctx.createLinearGradient(0, WL, 0, WL + 700); g.addColorStop(0, 'rgba(40,90,130,0)'); g.addColorStop(1, 'rgba(40,90,130,.45)'); ctx.fillStyle = g; ctx.fillRect(-300, WL - 20, 1800, 1400);
+  fillPts(S.concat(S.slice().reverse().map(([x, y]) => [x, y + 14])), '#d8f0fb', 0.55); ctx.restore();
+  sk(S, 2.4, false, 0.6);
+  for (const [cx, rx] of rings){ for (let k = 0; k < 2; k++){ const u = ((t * 0.8 + k * 0.5) % 1); ctx.save(); ctx.globalAlpha = 1 - u; sk(circ(cx, WL + 6, rx + u * 70, 9 + u * 8, 0, Math.PI), 1.8, false, 0.3); ctx.restore(); } } }
+function churn(x, WL, t){ const f = Math.floor(t * 12); const d = circ(x, WL + 4, 62, 20 + 3 * Math.sin(f), Math.PI, Math.PI * 2.04, 16); fillPts(d, WATER, 1); sk(d, 2, false, 0.5); ctx.save(); ctx.filter = 'blur(3px)'; for (let i = 0; i < 6; i++) fillPts(circ(x - 50 + i * 20, WL + 2 + 4 * Math.sin(i + f), 14, 6), FOAM, 0.8); ctx.restore(); }
+// spray fanning out from under his mitt into his face
+function spray(src, dst, t, w){ const f = Math.floor(t * 12), a = Math.atan2(dst[1] - src[1], dst[0] - src[0]), L = Math.hypot(dst[0] - src[0], dst[1] - src[1]), px = -Math.sin(a), py = Math.cos(a);
+  const P = []; for (let i = 0; i <= 10; i++){ const u = i / 10, ww = lerp(8, w, u) * (0.85 + 0.2 * Math.sin(u * 13 + f)); P.push([src[0] + Math.cos(a) * L * u + px * ww, src[1] + Math.sin(a) * L * u + py * ww]); }
+  for (let i = 10; i >= 0; i--){ const u = i / 10, ww = lerp(8, w, u) * (0.85 + 0.2 * Math.sin(u * 11 - f)); P.push([src[0] + Math.cos(a) * L * u - px * ww, src[1] + Math.sin(a) * L * u - py * ww]); }
+  fillPts(P, WATER, 0.28);
+  ctx.save(); ctx.lineCap = 'round'; for (const k of [-0.55, 0, 0.55]){ ctx.beginPath(); for (let i = 0; i <= 6; i++){ const u = i / 6, xx = src[0] + Math.cos(a) * L * 0.9 * u + px * k * (8 + w * 0.7 * u) + 2 * Math.sin(u * 9 + f), yy = src[1] + Math.sin(a) * L * 0.9 * u + py * k * (8 + w * 0.7 * u); i ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy); }
+    ctx.strokeStyle = WATER_D; ctx.lineWidth = 8; ctx.globalAlpha = 0.8; ctx.stroke(); ctx.strokeStyle = WATER; ctx.lineWidth = 5; ctx.stroke(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.4; ctx.globalAlpha = 0.7; ctx.stroke(); } ctx.restore();
+  if (0) for (let k = -2; k <= 2; k++) sk(seg([src[0] + Math.cos(a) * 20 + px * k * 3, src[1] + Math.sin(a) * 20 + py * k * 3], [src[0] + Math.cos(a) * L * 0.9 + px * k * w * 0.32, src[1] + Math.sin(a) * L * 0.9 + py * k * w * 0.32], 3), 1.3, false, 0.4);
+  for (let q = 0; q < 9; q++){ const ang = a + Math.PI + (fh(q, 7) - 0.5) * 2.6, r = 70 + ((t * 3 + fh(q, 8)) % 1) * 90; const d = circ(dst[0] + Math.cos(ang) * r, dst[1] + Math.sin(ang) * r * 0.7, 4, 5.5); fillPts(d, WATER, 1); sk(d, 1.6, true, 0.2); } }
+// ---------- Dougie ----------
+const ARMS0 = [[[-96, -280], [-90, -200]], [[100, -280], [96, -196]]];
+function doug(x, fy, o){
+  ctx.save(); ctx.translate(x, fy); ctx.rotate(o.tilt || 0); ctx.scale(1 - (o.sq || 0) * 0.45, 1 + (o.sq || 0));
+  stick({neck: [0, -390], hip: [6, -150], legs: o.legs || [[[-40, -80], [-54, 0]], [[50, -80], [50, 0]]], arms: o.arms || ARMS0});
+  head(0, -470, 84, o.face);
+  ctx.restore();
+}
+const L2W = (p, o, x0, y0) => { const c = Math.cos(o.tilt || 0), s = Math.sin(o.tilt || 0), sx = 1 - (o.sq || 0) * 0.45, sy = 1 + (o.sq || 0); const x = p[0] * sx, y = p[1] * sy; return [x0 + x * c - y * s, y0 + x * s + y * c]; };
+const lerp2 = (a, b, k) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k)];
+const lerpPose = (A, B, k) => A.map((pr, i) => [lerp2(pr[0], B[i][0], k), lerp2(pr[1], B[i][1], k)]);
+
+function dougSit(x, fy, o){ ctx.save(); ctx.translate(x, fy); ctx.rotate(o.tilt || 0);
+  stick({neck: [0, -300], hip: [8, -62], legs: [[[-80, -60], [-170, -14]], [[96, -60], [186, -14]]], arms: o.arms || ARMS0});
+  head(0, -380, 84, o.face); ctx.restore(); }
+const W2L = (p, o, x0, y0) => { const c = Math.cos(o.tilt || 0), s = Math.sin(o.tilt || 0), sx = 1 - (o.sq || 0) * 0.45, sy = 1 + (o.sq || 0); const dx = p[0] - x0, dy = p[1] - y0; return [(dx * c + dy * s) / sx, (-dx * s + dy * c) / sy]; };
+function fist(h, wilt = 0){ const [x, y] = h; const f = circ(x + 2, y + 4, 25, 28); fillPts(f, SKIN, 1); sk(f, 3, true);
+  for (let i = 0; i < 3; i++){ const yy = y - 6 + i * 12; sk(quad([x + 4, yy], [x + 22, yy + 3], [x + 26, yy + 8], 4), 1.8, false, 0.4); }
+  tube(quad([x - 12, y - 12], [x - 16 - wilt * 24, y - 30 + wilt * 22], [x - 8 - wilt * 34, y - 42 + wilt * 38], 6), 16, SKIN); }
+function word(txt, x, y, a, sz, t, t0, col = '#ffd36b'){ ctx.save(); ctx.translate(x, y); ctx.rotate(a); const s = 1 + 0.25 * Math.exp(-(t - t0) * 10); ctx.scale(s, s); ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.font = sz + 'px Hand'; ctx.strokeStyle = INK; ctx.lineWidth = sz * 0.11; ctx.strokeText(txt, 0, 0); ctx.fillStyle = col; ctx.fillText(txt, 0, 0); ctx.restore(); }
+
+
+// ---------- the film ----------
+const bounce = (t, t0, amp, k = 7) => t > t0 ? amp * Math.exp(-(t - t0) * k) * Math.cos((t - t0) * 22) : 0;
+const WIDE = [520, 1130, 1.4];
+const TCU = 1.4, TCRANK = 1.9, TPULL = 2.6, TSNAP = 3.6, TSIT = 3.95, TPLUG = 4.7, TBLOW = 5.9, TFLOOD = 6.5, TFLY = 8.5, TREAL = 9.9, TEND = 10.9, TWILT = 12.4, TBLUB = 12.9;
+const SHOTS = [[0, ...WIDE], [TCU, 400, 1300, 2.6], [TPULL, ...WIDE], [TPLUG, 450, 1105, 2.05], [TFLOOD, ...WIDE], [TFLY, 0, 0, 3.3, 'flyer'], [TREAL, 0, 0, 2.2, 'face'], [TEND, ...WIDE]];
+const flyX = t => lerp(840, 735, ss((t - TFLOOD) / (TREAL - TFLOOD)));
+function render(t0){
+  const frame = Math.round(t0 * FPS); const t = Math.floor(t0 * 12) / 12;   // on twos
+  BOIL = Math.floor(t * 6) % 3; SALT = 0;
+  let cam = SHOTS[0]; for (const s of SHOTS) if (t >= s[0]) cam = s;
+  // ---- state ----
+  let x = 620, fy = FY, tilt = 0, sq = 0, sit = false, arms = null, legs = null, thumbs = false, wilt = 0;
+  let face = {eyes: 'tired', mouth: 'smile', brow: -0.6, t, look: [-1, -0.7]};
+  let tapOn = true, tapFly = null, wr = null, wrFloor = null, gy = null, rainK = 0, pud = 0, WL = null, plug = null, handUp = 0;
+  const o = () => ({tilt, sq});
+  // A: smug, the wrench held upright beside him, eyeing the $80 flyer
+  if (t < TCU){ arms = [ARMS0[0], [[176, -300], [168, -352]]]; wr = {x: x + 168, y: fy - 352 - 150, a: Math.PI / 2, hand: true}; }
+  // B (CU) + C: wrench on the nut, both mitts on the handle; crank, then lean back with everything
+  if (t >= TCU && t < TSNAP){ let a = 0.18 * ss((t - TCRANK) / 0.35); face = {eyes: 'tired', mouth: 'smile', brow: -0.7, t, look: [-1, 0.6]};
+    if (t >= TCRANK + 0.3) face = {eyes: 'wide', mouth: 'grit', brow: 0.9, t, look: [-1, 0.5]};
+    legs = [[[-60, -80], [-92, 0]], [[72, -80], [112, 0]]];
+    if (t >= TPULL){ tilt = 0.34 * ss((t - TPULL) / 0.4); legs = [[[-96, -64], [-150, 0]], [[58, -84], [78, 0]]]; a = 0.18 + 0.1 * ss((t - TPULL) / 0.5) + Math.sin(t * 60) * 0.012; face = {eyes: 'squint', mouth: 'grit', brow: 1, t, look: [-1, 0.2], red: ss((t - TPULL - 0.2) / 0.6), redA: 0.4, sweat: 0.8}; }
+    wr = {x: TAP.x, y: TAP.nut, a};
+    const ca = Math.cos(a), sa = Math.sin(a), h1 = [TAP.x + ca * 112, TAP.nut + sa * 112], h2 = [TAP.x + ca * 152, TAP.nut + sa * 152];
+    const L1 = W2L(h1, o(), x, fy), L2 = W2L(h2, o(), x, fy);
+    arms = [[lerp2([-44, -360], L1, 0.5), L1], [lerp2([44, -360], L2, 0.5), L2]]; }
+  // D: SNAP — the tap head flies off, a geyser hits the ceiling, he goes over backwards onto his butt, the wrench clangs down
+  if (t >= TSNAP){ tapOn = false; const u = t - TSNAP; gy = {x: TAP.x, y0: TAP.nut - 18, y1: lerp(TAP.nut - 18, 700, ss(u / 0.15))}; rainK = ss((u - 0.3) / 0.4); pud = ss((u - 0.45) / 2.0);
+    if (u < 0.6) tapFly = {dx: -60 * u / 0.6, dy: -1400 * u, a: -u * 14};
+    if (t < TSIT){ const k = ss(u / (TSIT - TSNAP)); tilt = lerp(0.34, 0.75, k); x = lerp(620, 680, k); arms = [[[-150, -360], [-230, -470]], [[150, -360], [230, -480]]]; face = {eyes: 'wide', mouth: 'o', brow: 1, t, look: [-1, -1]};
+      wr = {x: lerp(TAP.x + 80, 520, k), y: lerp(TAP.nut, 1380, k * k), a: lerp(0.28, 2.6, k)}; }
+    else { sit = true; tilt = 0; x = 680; fy = FY + 30; arms = [[[-140, -200], [-190, -120]], [[150, -200], [196, -120]]]; face = {eyes: 'wide', mouth: 'o', brow: 1, t, look: [-1, -1]}; sq = bounce(t, TSIT, 0.06);
+      wrFloor = [470, 1592]; } }
+  // E (CU): back on his feet, his mitt jammed on the pipe stub; the spray fans out from under it straight into his face... then blasts his hand away
+  if (t >= TPLUG && t < TFLOOD){ sit = false; x = 500; fy = FY; tilt = 0; sq = 0; gy = null; rainK = 0.5; wrFloor = [470, 1592];
+    face = {eyes: 'closed', mouth: 'grit', brow: 1, t};
+    const hp = [TAP.x + 2, TAP.nut - 24]; const L = W2L(hp, o(), x, fy); arms = [[[L[0] + 20, L[1] + 90], L], [[120, -250], [150, -200]]]; plug = hp;
+    if (t >= TBLOW){ plug = null; handUp = ss((t - TBLOW) / 0.15); arms = [[[-140, -360], [-200, -500]], [[150, -320], [200, -420]]]; gy = {x: TAP.x, y0: TAP.nut - 18, y1: 700}; face = {eyes: 'wide', mouth: 'o', brow: 1, t, look: [-1, -1]}; } }
+  // F: the kitchen flooded to his chest, the tap still going like a fountain; the flyer floats over
+  if (t >= TFLOOD){ x = 620; fy = FY; tilt = 0; sq = 0; arms = null; plug = null; rainK = 0.35; pud = 0; wrFloor = null;
+    WL = lerp(1215, 1195, ss((t - TFLOOD) / 4)) - 80 * ss((t - TBLUB + 0.4) / 0.8);
+    gy = {x: TAP.x, y0: WL, y1: 720}; face = {eyes: 'tired', mouth: 'flat', brow: 0.3, t, look: [0, 0]}; }
+  if (t >= TREAL){ face = {eyes: 'wide', mouth: 'o', brow: 1, t, look: [1, 0.7]}; sq = bounce(t, TREAL, 0.05); }
+  if (t >= TEND){ face = {eyes: 'tired', mouth: 'wobble', brow: 0.8, t, look: [0.2, 0]}; arms = [[[-150, -330], [-172, -438]], ARMS0[1]]; thumbs = true; wilt = 0.6 * ss((t - TWILT) / 0.4); }
+  if (t >= TBLUB){ face = {eyes: 'tired', mouth: 'flat', brow: 0.9, t, look: [0, -0.4]}; }
+
+  // ---- camera ----
+  const O = o();
+  let cx = cam[1], cy = cam[2];
+  if (cam[4] === 'face'){ const hd = L2W([0, -470], O, x, fy); cx = hd[0] + 60; cy = hd[1] + 40; }
+  if (cam[4] === 'flyer'){ cx = flyX(t); cy = WL - 30; }
+  const shake = Math.max(win(t, TSNAP, TSNAP + 0.4, 0.03), win(t, TSIT, TSIT + 0.25, 0.03) * 0.6, win(t, TBLOW, TBLOW + 0.3, 0.03) * 0.6);
+  ctx.setTransform(2, 0, 0, 2, 0, 0);
+  ctx.translate(W / 2 + (hash(frame, 1) - 0.5) * 30 * shake, H / 2 + (hash(frame, 2) - 0.5) * 30 * shake);
+  ctx.scale(cam[3], cam[3]); ctx.translate(-cx, -cy);
+
+  kitchen(t);
+  if (WL === null) flyer(468, 872, -0.03, 1, false); else pin(468, 822);
+  counter();
+  basin(); nut(); if (tapOn) tapHead(Math.sin(t * 60) * 1.5 * win(t, TPULL + 0.3, TSNAP, 0.1), 0, 0); else stub();
+  // the drip: a drop every 0.8 s from the spout into the basin
+  if (tapOn){ const u = ((t + 0.3) % 0.8) / 0.8; if (u < 0.45){ const py = lerp(SPOUT[1] + 6, 1222, (u / 0.45) ** 2); const d = quad([SPOUT[0] - 5, py], [SPOUT[0], py - 12], [SPOUT[0] + 5, py], 4).concat(circ(SPOUT[0], py + 2, 5, 5, 0, Math.PI, 8)); fillPts(d, WATER, 1); sk(d, 1.6, true, 0.2); }
+    else if (u < 0.62 && cam[3] < 3) { ctx.save(); ctx.globalAlpha = 1 - (u - 0.45) / 0.17; word('plip', SPOUT[0] - 64, 1196, -0.1, 30, t, t); ctx.restore(); } }
+  if (WL === null && t >= TSNAP + 0.25) sheet(ss((t - TSNAP - 0.25) / 0.3), t);
+  puddle(pud);
+  if (wrFloor) wrench(wrFloor[0], wrFloor[1], 0.12, 1, 0.62);
+  if (gy && WL === null) geyser(gy.x, gy.y0, gy.y1, t);
+  // the wrench in his hands is drawn before him so his mitts sit over the handle
+  if (wr) { wrench(wr.x, wr.y, wr.a); if (wr.x === TAP.x && tapOn) nut(); }
+  if (sit) dougSit(x, fy, {arms, face, tilt, sq}); else doug(x, fy, {arms: arms || ARMS0, face, tilt, sq, legs});
+  if (plug){ const [hx, hy] = plug; spray([hx + 6, hy - 16], L2W([8, -470 + 64], O, x, fy), t, 40);
+    const palm = circ(hx, hy + 4, 24, 18); fillPts(palm, SKIN, 1); sk(palm, 3); for (let i = 0; i < 3; i++) tube(quad([hx - 16 + i * 14, hy - 8], [hx - 14 + i * 14, hy - 20], [hx - 8 + i * 14, hy - 16], 4), 9, SKIN); }
+  if (tapFly) tapHead(tapFly.dx, tapFly.dy, tapFly.a);
+  if (WL !== null){ geyser(TAP.x, WL + 4, 720, t, 13, 26); flyer(flyX(t), WL - 48, -0.08 + 0.04 * Math.sin(t * 2), 0.9, true); flood(WL, t, [[x, 120], [flyX(t), 50]]); churn(TAP.x, WL, t);
+    if (thumbs){ const hw0 = L2W(arms[0][1], O, x, fy), hw = [hw0[0] + Math.sin(t * 44) * 3 * (1 - wilt), hw0[1]]; fist(hw, wilt); if (wilt < 0.3){ ctx.save(); ctx.globalAlpha = Math.floor(t * 12) % 2 ? 1 : 0.4; for (const sd of [-1, 1]) sk(seg([hw[0] + sd * 40, hw[1] - 40], [hw[0] + sd * 52, hw[1] - 52], 1), 2, false, 0.2); ctx.restore(); } }
+    if (t >= TBLUB){ const hd = L2W([0, -470], O, x, fy); for (let k = 0; k < 4; k++){ const u = ((t - TBLUB) * 1.6 + k * 0.25) % 1; const b = circ(hd[0] - 10 + k * 12, WL - 2 - u * 10, 5 + k * 1.5, (5 + k * 1.5) * 0.8, Math.PI, Math.PI * 2.04, 10); ctx.save(); ctx.globalAlpha = 1 - u; fillPts(b, FOAM, 0.6); sk(b, 1.6, true, 0.2); ctx.restore(); }
+      word('blub', hd[0] + 150, WL + 34, 0.1, 40, t, TBLUB); } }
+  ceilingRain(t, rainK * (cam[3] < 3 ? 1 : 0.5));
+  // sound words at their source
+  if (t >= TCRANK && t < TCRANK + 0.6) word('errk', TAP.x - 70, TAP.nut - 40, -0.15, 30, t, TCRANK);
+  if (t >= TPULL + 0.4 && t < TSNAP) { ctx.save(); ctx.globalAlpha = Math.floor(t * 12) % 2 ? 1 : 0.4; for (const a of [-2.6, -2.0, -1.4]) sk(seg([TAP.x + Math.cos(a) * 60, TAP.nut - 50 + Math.sin(a) * 60], [TAP.x + Math.cos(a) * 80, TAP.nut - 50 + Math.sin(a) * 80], 1), 2.2, false, 0.2); ctx.restore(); }
+  if (t >= TSNAP && t < TSNAP + 0.7) word('SNAP!', TAP.x - 150, TAP.nut - 150, -0.12, 70, t, TSNAP);
+  if (t >= TSIT && t < TSIT + 0.6) word('CLANG', 400, 1680, 0.08, 46, t, TSIT);
+  if (t >= TPLUG && t < TBLOW) word('PSSSHH', TAP.x - 110, TAP.nut - 60, -0.1, 34, t, TPLUG);
+  if (t >= TBLOW && t < TFLOOD) word('FWOOSH!', TAP.x - 30, 900, -0.1, 50, t, TBLOW);
+  if (t >= TREAL + 0.1 && t < TEND){ const hd = L2W([0, -470], O, x, fy); ctx.save(); ctx.translate(hd[0] + 130, hd[1] - 70); ctx.rotate(0.35); const s = 1 + 0.3 * Math.exp(-(t - TREAL - 0.1) * 12); ctx.scale(s, s); ctx.textAlign = 'center'; ctx.font = '96px Hand'; ctx.lineJoin = 'round'; ctx.strokeStyle = INK; ctx.lineWidth = 10; ctx.strokeText('!', 0, 0); ctx.fillStyle = '#ffd36b'; ctx.fillText('!', 0, 0); ctx.restore(); }
+
+  ctx.setTransform(2, 0, 0, 2, 0, 0);
+  ctx.save(); ctx.globalAlpha = 0.06; for (let i = 0; i < 400; i++){ ctx.fillStyle = i % 2 ? '#000' : '#fff'; ctx.fillRect(hash(i, 3) * W, hash(i, 5) * H, 2, 2); } ctx.restore();
+  ctx.save(); ctx.textAlign = 'center'; ctx.lineJoin = 'round';
+  const CAP = ['bro fixed the leaky tap', 'himself to save $80 \u{1F62D}'];
+  CAP.forEach((ln, i) => { const y = 200 + i * 86; ctx.font = "72px Hand, 'Noto Color Emoji'";
+    ctx.strokeStyle = '#1d1b1a'; ctx.lineWidth = 10; ctx.strokeText(ln, W / 2, y); ctx.fillStyle = '#fffdf4'; ctx.fillText(ln, W / 2, y); });
+  ctx.restore();
+  const f = ss((t0 - (DUR - 0.8)) / 0.8);
+  if (f > 0){ ctx.fillStyle = `rgba(0,0,0,${f})`; ctx.fillRect(0, 0, W, H); }
+}
+window.R = t => { render(t); return 1; };
+document.fonts.load('40px Hand').then(() => { window.READY = 1; R(0); });
+</script></body></html>

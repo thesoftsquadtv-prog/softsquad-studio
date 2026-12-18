@@ -754,6 +754,23 @@ def _():
      endcard("Did yours<br>happen? ☕","Drop your number 👇",numbers=False),
     ])
 
+@ep(42,"ep42-what-if-family-questions","What If You Could See Everyone's Family-Questions Dread? 😬 #shorts",
+ "what if you could see how much everyone is dreading the family questions this christmas? 😬 which one are you? 👇\n\nbe honest: which question are you dreading most? drop it below 💬\n\n#thesoftsquad #christmas #family #christmasdinner #relatable #whatif #animation #shorts",
+ ["family questions","christmas dinner","christmas","family","what if","relatable","the soft squad","animation"])
+def _():
+    L="😬 family-questions dread"
+    return build([
+     wif_hook("What if you could see<br>everyone's dread of the<br>family questions? 😬",
+        {"Milo":("90%",GRN),"Kemi":("0%",AMB),"Juno":("20%",PUR),"Amara":("60%",RED),"Toffee":("0%",TOF)},
+        prop=card("<small>Christmas dinner</small>😬 “so... are you<br>seeing anyone?”",40),prop_w=600,tchip=(20,30)),
+     reveal("Milo","Milo: ready for it?",L,"90%",GRN,90,sub="*his aunt already texted:<br>“bringing anyone this year?”*",moods=[[0,"scroll"]]),
+     reveal("Amara","Amara: prepared?",L,"60%",RED,60,sub="*bought gifts for everyone.<br>a distraction plan*",moods=[[0,"gifts"]]),
+     reveal("Juno","Juno: any plan?",L,"20%",PUR,20,sub="*the plan: one good book<br>and a quiet corner*",moods=[[0,"read"]]),
+     reveal("Kemi","Kemi: nothing to dodge?",L,"0%",AMB,0,sub="*new job, new flat... then:<br>“so... anyone special?”*",moods=[[0,"spark"],[2.0,"forced"]],swap=(2.0,"100%",AMB,100),dur=4.8),
+     reveal("Toffee","Toffee: worried?",L,"0%",TOF,0,sub="*nobody ever asks<br>the cat anything*",moods=[[0,"coma"]]),
+     endcard("Your dread<br>level? 😬","Drop your % 👇",numbers=False),
+    ])
+
 if __name__=="__main__":
     n=int(sys.argv[1]); e=EPS[n]
     sys.argv=[sys.argv[0]]+sys.argv[2:]
