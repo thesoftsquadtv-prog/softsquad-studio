@@ -771,6 +771,23 @@ def _():
      endcard("Your dread<br>level? 😬","Drop your % 👇",numbers=False),
     ])
 
+@ep(43,"ep43-what-if-work-motivation","What If You Could See Everyone's Last-Week-Before-Christmas Motivation? 💻 #shorts",
+ "what if you could see everyone's work motivation in the last week before christmas? 💻 which one are you? 👇\n\nhow many days until YOUR break? drop the number below 💬\n\n#thesoftsquad #christmas #outofoffice #workmotivation #relatable #whatif #animation #shorts",
+ ["work motivation","last week before christmas","out of office","christmas break","what if","relatable","the soft squad","animation"])
+def _():
+    L="💻 work motivation"
+    return build([
+     wif_hook("What if you could see<br>everyone's motivation<br>this last work week? 💻",
+        {"Milo":("3%",GRN),"Kemi":("100%",AMB),"Juno":("15%",PUR),"Amara":("25%",RED),"Toffee":("0%",TOF)},
+        prop=card("<small>work calendar · this week</small>💻 4 days until<br>the Christmas break",40),prop_w=600,tchip=(20,30)),
+     reveal("Milo","Milo: ready for Monday?",L,"3%",GRN,3,sub="*his brain clocked off Friday.<br>the rest of him agrees*",moods=[[0,"doze"]]),
+     reveal("Amara","Amara: winding down?",L,"25%",RED,25,sub="*38 messages in the team chat.<br>replying “noted!” to all*",moods=[[0,"scroll"]]),
+     reveal("Juno","Juno: still working?",L,"15%",PUR,15,sub="*already in holiday mode.<br>one good book, zero emails*",moods=[[0,"read"]]),
+     reveal("Kemi","Kemi: holding up?",L,"50%",AMB,50,sub="*dreading the week... then:<br>“Thursday is a half day!”*",moods=[[0,"forced"],[2.0,"gasp"]],swap=(2.0,"100%",AMB,100),dur=4.8),
+     reveal("Toffee","Toffee: any deadlines?",L,"0%",TOF,0,sub="*hasn't worked a single day<br>all year. found a box*",moods=[[0,"box"]]),
+     endcard("Your work<br>motivation? 💻","Drop your % 👇",numbers=False),
+    ])
+
 if __name__=="__main__":
     n=int(sys.argv[1]); e=EPS[n]
     sys.argv=[sys.argv[0]]+sys.argv[2:]

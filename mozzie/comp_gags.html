@@ -1,0 +1,163 @@
+<!doctype html><html><head><style>@font-face{font-family:Hand;src:url(PatrickHand.ttf)}body{margin:0;background:#000}</style></head>
+<body><canvas id=c width=3840 height=2160></canvas>
+<script>const W = 1920, H = 1080, FPS = 24;</script>
+<script src="helpers2.js"></script><script>
+// I Am Dougie — Sunday compilation pieces (16:9): MODE 'intro' (the "GREATEST WINS" banner gag), 'outro' (THE END sign gag),
+// 'card' (hand-drawn title card between episodes, text in window.CARD), 'bg' (paper background with the frame for the vertical episodes).
+const MODE = new URLSearchParams(location.search).get('m') || 'intro';
+const fh = (a, b) => { const h = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return h - Math.floor(h); };
+const bounce = (t, t0, amp, k = 7) => t > t0 ? amp * Math.exp(-(t - t0) * k) * Math.cos((t - t0) * 22) : 0;
+function paper(){ ctx.fillStyle = '#ece6cf'; ctx.fillRect(-200, -200, W + 400, H + 400);
+  ctx.save(); ctx.globalAlpha = 0.13; for (let i = 0; i < 120; i++){ const x = fh(i, 41) * 2100 - 100, y = fh(i, 43) * 1200 - 60; ctx.strokeStyle = '#8a8068'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 26, y - 30); ctx.stroke(); } ctx.restore();
+  ctx.save(); ctx.globalAlpha = 0.07; for (let i = 0; i < 900; i++){ ctx.fillStyle = i % 2 ? '#5a503c' : '#fffaf0'; ctx.fillRect(fh(i, 3) * W, fh(i, 5) * H, 2, 2); } ctx.restore(); }
+function grain(frame){ ctx.save(); ctx.globalAlpha = 0.05; for (let i = 0; i < 500; i++){ ctx.fillStyle = i % 2 ? '#000' : '#fff'; ctx.fillRect(fh(i + frame, 3) * W, fh(i, 5 + frame) * H, 2, 2); } ctx.restore(); }
+function star(x, y, r, a){ const p = []; for (let i = 0; i <= 10; i++){ const an = a + i / 10 * Math.PI * 2 - Math.PI / 2, rr = i % 2 ? r * 0.45 : r; p.push([x + Math.cos(an) * rr, y + Math.sin(an) * rr]); } fillPts(p, '#ffd36b', 1); sk(p, 2, true, 0.3); }
+function word(txt, x, y, a, sz, t, t0, col = '#ffd36b'){ ctx.save(); ctx.translate(x, y); ctx.rotate(a); const s = 1 + 0.25 * Math.exp(-(t - t0) * 10); ctx.scale(s, s); ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.font = sz + "px Hand, 'Noto Color Emoji'"; ctx.strokeStyle = INK; ctx.lineWidth = sz * 0.11; ctx.strokeText(txt, 0, 0); ctx.fillStyle = col; ctx.fillText(txt, 0, 0); ctx.restore(); }
+function bang(x, y, t, t0){ ctx.save(); ctx.translate(x, y); ctx.rotate(0.3); const s = 1 + 0.3 * Math.exp(-(t - t0) * 12); ctx.scale(s, s); ctx.textAlign = 'center'; ctx.font = '96px Hand'; ctx.lineJoin = 'round'; ctx.strokeStyle = INK; ctx.lineWidth = 10; ctx.strokeText('!', 0, 0); ctx.fillStyle = '#ffd36b'; ctx.fillText('!', 0, 0); ctx.restore(); }
+function caption(lines, y = 96, sz = 64, cx = W / 2){ ctx.save(); ctx.textAlign = 'center'; ctx.lineJoin = 'round';
+  lines.forEach((ln, i) => { const yy = y + i * (sz + 12); ctx.font = sz + "px Hand, 'Noto Color Emoji'"; ctx.strokeStyle = INK; ctx.lineWidth = 10; ctx.strokeText(ln, cx, yy); ctx.fillStyle = '#fffdf4'; ctx.fillText(ln, cx, yy); }); ctx.restore(); }
+function fist(h, wilt = 0){ const [x, y] = h; const f = circ(x + 2, y + 4, 25, 28); fillPts(f, SKIN, 1); sk(f, 3, true);
+  for (let i = 0; i < 3; i++){ const yy = y - 6 + i * 12; sk(quad([x + 4, yy], [x + 22, yy + 3], [x + 26, yy + 8], 4), 1.8, false, 0.4); }
+  tube(quad([x - 12, y - 12], [x - 16 - wilt * 24, y - 30 + wilt * 22], [x - 8 - wilt * 34, y - 42 + wilt * 38], 6), 16, SKIN); }
+const ARMS0 = [[[-96, -280], [-90, -200]], [[100, -280], [96, -196]]];
+function doug(x, fy, o){ ctx.save(); ctx.translate(x, fy); ctx.rotate(o.tilt || 0); ctx.scale(1 - (o.sq || 0) * 0.45, 1 + (o.sq || 0));
+  stick({neck: [0, -390], hip: [6, -150], legs: o.legs || [[[-40, -80], [-54, 0]], [[50, -80], [50, 0]]], arms: o.arms || ARMS0});
+  head(0, -470, 84, o.face); ctx.restore(); }
+const L2W = (p, o, x0, y0) => { const c = Math.cos(o.tilt || 0), s = Math.sin(o.tilt || 0), sx = 1 - (o.sq || 0) * 0.45, sy = 1 + (o.sq || 0); const x = p[0] * sx, y = p[1] * sy; return [x0 + x * c - y * s, y0 + x * s + y * c]; };
+const W2L = (p, o, x0, y0) => { const c = Math.cos(o.tilt || 0), s = Math.sin(o.tilt || 0), sx = 1 - (o.sq || 0) * 0.45, sy = 1 + (o.sq || 0); const dx = p[0] - x0, dy = p[1] - y0; return [(dx * c + dy * s) / sx, (-dx * s + dy * c) / sy]; };
+function floorLine(){ fillPts([[-200, 1000], [W + 200, 1000], [W + 200, H + 200], [-200, H + 200]], '#d9cfae', 1); sk(seg([-200, 1000], [W + 200, 1000], 16), 3); }
+
+// ================= INTRO: "DOUGIE'S GREATEST WINS" =================
+// Dougie (right) beside a banner rig: two posts, a header board "DOUGIE'S GREATEST [WINS]" (WINS is its own plank, hung on two nails right above him),
+// a rolled banner under it with a pull cord. He yanks the cord: the banner unrolls... completely blank. "!" Crickets. The WINS plank drops off
+// (gravity-timed) onto his head — BONK — and the board behind it reads LOSSES. Dizzy, shaky thumbs-up, the card title lands.
+const BX0 = 300, BX1 = 1500, HB0 = 170, HB1 = 290;       // banner posts / header board top+bottom
+const PLK = {x0: 1250, x1: 1490};                          // the WINS plank on the header (right end)
+const DX = 1380, FY = 1000;                                  // Dougie (head top ≈ FY - 554)
+const TPULL = 1.3, TOPEN = 1.55, TBLANK = 2.4, TCRICK = 2.9, TTINK = 4.3;
+const FALL0 = HB0, HEADTOP = FY - 554;
+const TFALL = Math.sqrt(2 * (HEADTOP + 12 - (HB1 + 4)) / 2200);   // plank bottom from the board to his head top at g = 2200 px/s²
+const TBONK = TTINK + 0.12 + TFALL, TTHUMB = TBONK + 1.3, TWILT = TBONK + 2.6, TEND_I = TBONK + 3.6;
+function header(t, plankOn){
+  for (const x of [BX0, BX1]){ const p = [[x - 14, 120], [x + 14, 120], [x + 16, FY], [x - 16, FY]]; fillPts(p, '#b98a5a', 1); sk(polyl(...p, p[0]), 3); }
+  const hb = [[BX0 - 30, HB0], [BX1 + 30, HB0], [BX1 + 30, HB1], [BX0 - 30, HB1]]; fillPts(hb, '#e9d9a8', 1); sk(polyl(...hb, hb[0]), 3.4);
+  for (let i = 0; i < 3; i++) sk(seg([BX0 - 20, HB0 + 30 + i * 32], [BX1 + 20, HB0 + 30 + i * 32], 10), 1, false, 0.5);
+  ctx.save(); ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.font = "78px Hand"; ctx.fillStyle = INK; ctx.fillText("DOUGIE'S GREATEST", BX0 + 10, (HB0 + HB1) / 2 + 4);
+  // behind the plank: LOSSES, painted in red
+  ctx.fillStyle = '#c8423a'; ctx.font = "78px Hand, 'Noto Color Emoji'"; ctx.fillText('LOSSES', PLK.x0 + 14, (HB0 + HB1) / 2 + 4); ctx.restore();
+  for (const x of [PLK.x0 + 30, PLK.x1 - 30]) fillPts(circ(x, HB0 + 14, 5, 5), '#6a6a6a', 1);
+  if (plankOn) plank(PLK.x0, HB0 + 6, 0, 0, t); }
+function plank(x0, y0, a, dx, t, at){ ctx.save(); const cx = (PLK.x0 + PLK.x1) / 2; if (at) ctx.translate(at[0], at[1]); else ctx.translate(cx + dx, y0 + 52); ctx.rotate(a);
+  const p = [[PLK.x0 - cx - 6, -52], [PLK.x1 - cx + 6, -52], [PLK.x1 - cx + 6, 54], [PLK.x0 - cx - 6, 54]]; fillPts(p, '#f4e6b8', 1); sk(polyl(...p, p[0]), 3.2);
+  sk(seg([PLK.x0 - cx + 6, -20], [PLK.x1 - cx - 6, -20], 6), 1, false, 0.5); sk(seg([PLK.x0 - cx + 6, 18], [PLK.x1 - cx - 6, 18], 6), 1, false, 0.5);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '84px Hand'; ctx.fillStyle = '#2f7a46'; ctx.fillText('WINS', 0, 4); ctx.restore(); }
+function banner(u, t){ // u: 0 rolled .. 1 unrolled; the roll travels down
+  const y0 = HB1 + 26, y1 = lerp(y0 + 40, 900, u), xl = BX0 + 30, xr = BX1 - 30;
+  sk(seg([xl + 40, HB1], [xl + 40, y0], 2), 2); sk(seg([xr - 40, HB1], [xr - 40, y0], 2), 2);
+  const sh = [[xl, y0], [xr, y0], [xr, y1], [xl, y1]]; fillPts(sh, '#fbf7ea', 1); sk(polyl(...sh, sh[0]), 3);
+  if (u > 0.3){ ctx.save(); ctx.globalAlpha = 0.25; for (let i = 0; i < 4; i++) sk(seg([xl + 20, y0 + 120 + i * 130], [xr - 20, y0 + 124 + i * 130], 10), 1, false, 0.6); ctx.restore(); }
+  const roll = [[xl - 14, y1 - 26], [xr + 14, y1 - 26], [xr + 14, y1 + 26], [xl - 14, y1 + 26]]; fillPts(roll, '#efe6cc', 1); sk(polyl(...roll, roll[0]), 3.2);
+  for (const x of [xl - 14, xr + 14]) { const e = circ(x, y1, 12, 26); fillPts(e, '#e3d7b4', 1); sk(e, 2.4, true); }
+  return y1; }
+function intro(t0){ const frame = Math.round(t0 * FPS), t = Math.floor(t0 * 12) / 12; BOIL = Math.floor(t * 6) % 3; SALT = 0;
+  paper(); floorLine();
+  let u = ss((t - TOPEN) / 0.6), plankOn = t < TTINK + 0.12, sq = 0, tilt = 0;
+  let face = {eyes: 'tired', mouth: 'smile', brow: -0.6, t, look: [-1, -0.4]}, arms = [[[-96, -280], [-90, -200]], [[120, -300], [150, -380]]], thumbs = false, wilt = 0;
+  header(t, plankOn);
+  // the pull cord hangs from the roll's right end; he holds its toggle, yanks down at TPULL
+  const yRoll = banner(u, t);
+  const cordX = BX1 - 22, TOGY = 690; let tog = [cordX, TOGY];
+  if (t < TPULL){ const hw = [cordX, TOGY]; arms = [ARMS0[0], [lerp2([60, -330], W2L(hw, {}, DX, FY), 0.5), W2L(hw, {}, DX, FY)]]; tog = hw; face.look = [-1, 0.6]; }
+  else if (t < TOPEN + 0.6){ const k = ss((t - TPULL) / 0.25); const hw = [cordX + 6, lerp(TOGY, TOGY + 70, k)]; tog = hw; arms = [ARMS0[0], [lerp2([60, -330], W2L(hw, {}, DX, FY), 0.5), W2L(hw, {}, DX, FY)]]; face = {eyes: 'tired', mouth: 'grit', brow: -0.4, t, look: [-1, 0]}; }
+  else { const kb = ss((t - TOPEN - 0.6) / 0.35); tog = [cordX + 8 * Math.sin(t * 8) * Math.exp(-(t - TOPEN - 0.6) * 2), lerp(TOGY + 70, HB1 + 60, kb)]; arms = [ARMS0[0], [[110, -300], [120, -230]]]; }
+  fillPts(circ(cordX, HB1 + 8, 9, 9), '#8a8a8a', 1); sk(circ(cordX, HB1 + 8, 9, 9), 2, true); sk(seg([cordX, HB1 + 14], tog, 6), 2); { const tg = circ(tog[0], tog[1] + 10, 9, 16); fillPts(tg, '#c8423a', 1); sk(tg, 2.4, true); }
+  // the reveal: blank. Proud → turns to look → "!" → crickets
+  if (t >= TBLANK){ face = {eyes: 'wide', mouth: 'o', brow: 0.8, t, look: [-1, -0.3]}; arms = [ARMS0[0], [[110, -300], [120, -230]]]; }
+  if (t >= TCRICK) face = {eyes: 'tired', mouth: 'wobble', brow: 0.4, t, look: [-1, -0.2]};
+  // the plank slips off its nails (tink) and falls straight down onto his head
+  let pdy = 0, pa = 0;
+  if (!plankOn){ const tf = t - (TTINK + 0.12); pdy = Math.min(0.5 * 2200 * tf * tf, HEADTOP + 12 - (HB1 + 4)); pa = Math.min(tf, TFALL) * 0.25;
+    if (t >= TBONK){ const tb = t - TBONK; pdy = HEADTOP + 12 - (HB1 + 4) + 30 * Math.min(1, tb / 0.1) - 18 * Math.max(0, Math.sin(Math.min(tb, 0.45) * 7)); pa = TFALL * 0.25 + Math.min(tb * 3, 0.9); } }
+  if (t >= TTINK && t < TBONK){ face = {eyes: 'wide', mouth: 'o', brow: 1, t, look: [0.3, -1]}; }
+  if (t >= TBONK){ sq = -0.12 * Math.exp(-(t - TBONK) * 6) + 0.05 * bounce(t, TBONK, 1); face = {eyes: 'cross', mouth: 'wobble', brow: 0.6, t}; arms = [[[-110, -280], [-130, -220]], [[110, -300], [120, -230]]]; }
+  if (t >= TTHUMB){ thumbs = true; arms = [[[-110, -280], [-130, -220]], [[150, -330], [180, -380]]]; face = {eyes: 'cross', mouth: 'smile', brow: 0.4, t}; wilt = ss((t - TWILT) / 0.5); }
+  doug(DX, FY, {arms, face, tilt, sq});
+  if (thumbs){ const hw0 = L2W([180, -380], {sq}, DX, FY), hw = [hw0[0] + Math.sin(t * 44) * 3 * (1 - wilt), hw0[1]]; fist(hw, wilt); }
+  if (!plankOn){ // plank drawn over him; after the bonk it slides off his head and lands flat behind his feet
+    if (t < TBONK + 0.45) plank(PLK.x0, HB0 + 6 + pdy, pa, t >= TBONK ? 150 * ss((t - TBONK) / 0.45) : 0, t);
+    else { const k = ss((t - TBONK - 0.45) / 0.3), c0 = [(PLK.x0 + PLK.x1) / 2 + 150, HB0 + 6 + HEADTOP + 12 - (HB1 + 4) + 30 + 52];
+      if (k > 0.6){ ctx.save(); ctx.filter = 'blur(4px)'; fillPts(circ(1650, FY + 44, 140 * k, 16), '#000', 0.18 * k); ctx.restore(); }
+      ctx.save(); const cx = lerp(c0[0], 1650, k), cy = lerp(c0[1], FY + 34, k * k); ctx.translate(cx, cy); ctx.scale(1, lerp(1, 0.34, ss((k - 0.6) / 0.4))); ctx.translate(-cx, -cy); plank(0, 0, lerp(TFALL * 0.25 + 0.9, 0.03, k), 0, t, [cx, cy]); ctx.restore(); } }
+  if (t >= TTINK && t < TTINK + 0.5) word('tink', BX1 + 90, HB0 + 20, 0.1, 40, t, TTINK);
+  if (t >= TCRICK && t < TTINK){ ctx.save(); ctx.globalAlpha = Math.floor(t * 4) % 2 ? 1 : 0.5; word('cri... cri...', 760, 960, -0.04, 46, t, TCRICK, '#e8e2c8'); ctx.restore(); }
+  if (t >= TBLANK && t < TCRICK) bang(DX + 125, FY - 560, t, TBLANK);
+  if (t >= TBONK && t < TBONK + 0.7) word('BONK!', DX - 230, HEADTOP + 10, -0.15, 74, t, TBONK);
+  if (t >= TBONK + 0.3){ for (let i = 0; i < 3; i++){ const a = t * 5 + i * 2.1; star(DX + Math.cos(a) * 110, HEADTOP + 20 + Math.sin(a) * 26, 16, a); } }
+  // caption + fade
+  caption(t < TBONK ? ['welcome to my greatest wins \u{1F60E}'] : ['ok... my greatest losses then \u{1F62D}'], 1066 - 30, 60, 800);
+  grain(frame);
+  const f = ss((t0 - (TEND_I - 0.5)) / 0.5); if (f > 0){ ctx.fillStyle = `rgba(236,230,207,${f})`; ctx.fillRect(0, 0, W, H); } }
+const lerp2 = (a, b, k) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k)];
+
+// ================= OUTRO: THE END sign =================
+// "see you next sunday": Dougie waves beside a little wooden THE END sign on a stake, leans his elbow on it all cool... the stake snaps (crk),
+// the sign falls over away from him and lands on its edge (clack); with nothing to lean on he topples and drops onto his butt (THUD), dizzy,
+// then a shaky thumbs-up that wilts.
+const SX = 860, ODX = 1210, TLEAN = 1.6, TSNAP = 3.0, TFALLEN = 3.4, TSIT = 3.55, TOTH = 4.6, TOWILT = 6.0, TEND_O = 7.2;
+function signDraw(clipBreak){ ctx.save(); if (clipBreak){ ctx.beginPath(); ctx.rect(-400, -600, 800, 600 - 74); ctx.clip(); }
+  const st = [[-10, 0], [10, 0], [10, -160], [-10, -160]]; fillPts(st, '#b98a5a', 1); sk(polyl(...st, st[0]), 3);
+  const b = [[-150, -160], [150, -160], [150, -300], [-150, -300]]; fillPts(b, '#e9d9a8', 1); sk(polyl(...b, b[0]), 3.4);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '80px Hand'; ctx.fillStyle = INK; ctx.fillText('THE END', 0, -226); ctx.restore(); }
+function dougSit(x, fy, o){ ctx.save(); ctx.translate(x, fy); ctx.rotate(o.tilt || 0); ctx.scale(1 - (o.sq || 0) * 0.45, 1 + (o.sq || 0));
+  stick({neck: [0, -300], hip: [8, -62], legs: [[[-80, -60], [-170, -14]], [[96, -60], [186, -14]]], arms: o.arms || ARMS0});
+  head(0, -380, 84, o.face); ctx.restore(); }
+function outro(t0){ const frame = Math.round(t0 * FPS), t = Math.floor(t0 * 12) / 12; BOIL = Math.floor(t * 6) % 3; SALT = 0;
+  paper(); floorLine();
+  let face = {eyes: 'tired', mouth: 'smile', brow: -0.6, t, look: [0, 0]}, tilt = 0, sq = 0, wilt = 0, x = ODX, sit = false;
+  let arms = [[[-96, -280], [-90, -200]], [[150, -340], [180 + 30 * Math.sin(t * 10), -470]]];   // waving
+  // sign: upright until the snap, then the top piece pivots left about the break and settles on the board's edge
+  let a = 0, piv = [SX, FY - 74];
+  if (t >= TSNAP){ const k = Math.min(1, ((t - TSNAP) / (TFALLEN - TSNAP)) ** 2); a = -0.8 * k; piv = [SX - 20 * k, lerp(FY - 74, FY - 2, k)]; if (t >= TFALLEN) a += -0.06 * Math.exp(-(t - TFALLEN) * 8) * Math.cos((t - TFALLEN) * 30); }
+  if (t < TSNAP) { ctx.save(); ctx.translate(SX, FY); signDraw(false); ctx.restore(); }
+  else { const st = [[SX - 10, FY], [SX + 10, FY], [SX + 10, FY - 64], [SX + 2, FY - 78], [SX - 6, FY - 66], [SX - 10, FY - 70]]; fillPts(st, '#b98a5a', 1); sk(polyl(...st, st[0]), 3);
+    ctx.save(); ctx.translate(piv[0], piv[1]); ctx.rotate(a); ctx.translate(0, 74); signDraw(true); ctx.restore(); }
+  if (t >= TLEAN && t < TSNAP){ tilt = -0.14 * ss((t - TLEAN) / 0.3); const top = [SX + 150, FY - 440];
+    const el = W2L([SX + 132, FY - 306], {tilt}, x, FY); arms = [[lerp2([-60, -330], el, 0.55), el], [[110, -300], [110, -220]]]; face = {eyes: 'tired', mouth: 'smile', brow: -0.8, t, look: [-1, 0]}; }
+  if (t >= TSNAP && t < TSIT){ const k = ss((t - TSNAP) / (TSIT - TSNAP)); tilt = lerp(-0.14, -0.45, k); face = {eyes: 'wide', mouth: 'o', brow: 1, t, look: [-1, 1]};
+    arms = [[[-150, -360], [-230, -470]], [[150, -360], [230, -480]]]; }
+  if (t >= TSIT){ sit = true; x = ODX - 40; tilt = 0; sq = 0.06 * bounce(t, TSIT, 1); face = {eyes: 'cross', mouth: 'wobble', brow: 0.6, t}; arms = [[[-140, -200], [-190, -120]], [[150, -200], [196, -120]]]; }
+  let thumbs = false;
+  if (t >= TOTH){ thumbs = true; arms = [[[-140, -200], [-190, -120]], [[150, -240], [190, -300]]]; face = {eyes: 'cross', mouth: 'smile', brow: 0.4, t}; wilt = ss((t - TOWILT) / 0.5); }
+  if (sit) dougSit(x, FY + 20, {arms, face, sq}); else doug(x, FY, {arms, face, tilt, sq});
+  if (thumbs){ const hw0 = [x + 190, FY + 20 - 300], hw = [hw0[0] + Math.sin(t * 44) * 3 * (1 - wilt), hw0[1]]; fist(hw, wilt); }
+  if (t >= TSIT + 0.3){ for (let i = 0; i < 3; i++){ const an = t * 5 + i * 2.1; star(x + Math.cos(an) * 110, FY + 20 - 470 + Math.sin(an) * 26, 16, an); } }
+  if (t >= TSNAP && t < TSNAP + 0.5) word('crk', SX + 44, FY - 76, 0.1, 44, t, TSNAP);
+  if (t >= TFALLEN && t < TFALLEN + 0.35) word('clack', SX - 330, FY - 150, -0.1, 44, t, TFALLEN);
+  if (t >= TSIT && t < TSIT + 0.7) word('THUD', x + 330, FY + 50, -0.1, 70, t, TSIT);
+  caption(['see you next sunday \u{1F62D}', 'which one was the worst? \u{1F447}'], 110, 62);
+  grain(frame);
+  const f = ss((t0 - (TEND_O - 0.6)) / 0.6); if (f > 0){ ctx.fillStyle = `rgba(0,0,0,${f})`; ctx.fillRect(0, 0, W, H); } }
+
+// ================= CARD =================
+function card(t0){ const frame = Math.round(t0 * FPS), t = Math.floor(t0 * 12) / 12; BOIL = Math.floor(t * 6) % 3; SALT = 0;
+  paper(); const C = window.CARD || {n: 1, a: 'bro trained 3 hours', b: 'for a mosquito \u{1F62D}'};
+  ctx.save(); ctx.translate(W / 2, 430); ctx.rotate(-0.03 + 0.01 * Math.sin(t * 3));
+  const b = [[-560, -150], [560, -150], [560, 150], [-560, 150]]; fillPts(b, '#fbf7ea', 1); sk(polyl(...b, b[0]), 4);
+  fillPts(circ(-560, -150, 16, 16), '#c8423a', 1); fillPts(circ(560, -150, 16, 16), '#c8423a', 1);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = "88px Hand, 'Noto Color Emoji'"; ctx.fillStyle = INK; ctx.fillText(C.a, 0, -50); ctx.fillText(C.b, 0, 56); ctx.restore();
+  ctx.save(); ctx.textAlign = 'center'; ctx.font = '60px Hand'; ctx.lineJoin = 'round'; ctx.strokeStyle = INK; ctx.lineWidth = 8; const s = 1 + 0.2 * Math.exp(-t * 8); ctx.translate(W / 2, 170); ctx.scale(s, s); ctx.strokeText('episode ' + C.n, 0, 0); ctx.fillStyle = '#ffd36b'; ctx.fillText('episode ' + C.n, 0, 0); ctx.restore();
+  // Dougie's head pops up from the bottom edge, peeking at the card
+  const k = ss((t - 0.2) / 0.4); { const sx = W / 2 + 520, sy = 1180 - 200 * k + 150; const sh = [[sx - 150, sy + 140], ...quad([sx - 150, sy + 140], [sx - 140, sy - 40], [sx, sy - 50], 10), ...quad([sx, sy - 50], [sx + 140, sy - 40], [sx + 150, sy + 140], 10)]; fillPts(sh, SHIRT, 1); sk(sh, 3.2); tube(seg([sx, sy - 90], [sx, sy - 40], 3), 50, SKIN); } head(W / 2 + 520, 1180 - 200 * k, 84, {eyes: 'tired', mouth: 'wobble', brow: 0.3, t, look: [-1, -1]});
+  grain(frame);
+  const f = Math.max(1 - ss(t0 / 0.25), ss((t0 - 2.75) / 0.25)); if (f > 0){ ctx.fillStyle = `rgba(236,230,207,${f})`; ctx.fillRect(0, 0, W, H); } }
+
+// ================= BG for the episodes =================
+function bg(){ paper(); const w = 607, x0 = (W - w) / 2;
+  ctx.save(); ctx.globalAlpha = 0.5; for (let i = 0; i < 14; i++){ star(fh(i, 9) < 0.5 ? 60 + fh(i, 11) * 520 : W - 60 - fh(i, 11) * 520, 60 + fh(i, 13) * 960, 10 + fh(i, 15) * 14, fh(i, 17) * 6); } ctx.restore();
+  ctx.save(); ctx.globalAlpha = 0.85; ctx.font = '64px Hand'; ctx.fillStyle = '#5a5038'; ctx.textAlign = 'center'; ctx.fillText('I Am Dougie', 330, 1010); ctx.restore();
+  fillPts([[x0 - 18, -10], [x0 + w + 18, -10], [x0 + w + 18, H + 10], [x0 - 18, H + 10]], '#1d1b1a', 1); }
+
+window.R = t => { ctx.setTransform(2, 0, 0, 2, 0, 0); if (MODE === 'intro') intro(t); else if (MODE === 'outro') outro(t); else if (MODE === 'card') card(t); else bg(); return 1; };
+window.DURS = {intro: TEND_I, outro: TEND_O, card: 3.0, bg: 0.1};
+document.fonts.load("40px Hand").then(() => { window.READY = 1; R(0); });
+</script></body></html>

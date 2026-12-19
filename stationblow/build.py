@@ -1,0 +1,30 @@
+# stationblow.html = font head from oncall + xmasstation (common.js + scene.js + xmas.js, storm removed) + blow.js (+ snowCap and the blizzard layer from bookblow/)
+import os
+H=os.path.dirname(os.path.abspath(__file__))
+rd=lambda p:open(os.path.join(H,p)).read()
+o=rd('../oncall/oncall.html');head=o[:o.find('<canvas')]
+sc=rd('../xmasstation/scene.js');xm=rd('../xmasstation/xmas.js');bb=rd('../bookblow/scene.js');bl=rd('blow.js')
+def rep(s,a,b):
+    assert a in s,a[:60]; return s.replace(a,b)
+sc=rep(sc,"const FLASH=[[0.39,0.40,985,1],[12.24,0.42,0,0]];","const FLASH=[];")
+sc=rep(sc,"const sigGreen=t=>t>9.6&&t<19.6;","const sigGreen=t=>false;")
+sc=rep(sc,"[TREES,q]=off();treesPaint(q);","[TREES,q]=off();treesPaint(q);treesSnow(q);")
+sc=rep(sc,"[BLDC,q]=off();buildingPaint(q);canopyPaint(q);","[BLDC,q]=off();buildingPaint(q);stationSnow(q);canopyPaint(q);snowCap(q,26,CAN.y0,W-26,CAN.y0,12,13);")
+sc=rep(sc,"[PLATF,q]=off();platformPaint(q);","[PLATF,q]=off();platformPaint(q);platformSnow(q);")
+sc=rep(sc,"A();smoke(t);","A();")
+sc=rep(sc,"+0.025*(gust(t)-0.55))","+0.12*(wind(t)-0.6))")
+sc=rep(sc,"A();lightPools(t);glassFX(t);canopyLights(t);clock();lanterns(t);signal(t);wet(t);drips(t);wreath(t);rain(t,false);rain(t,true);",
+          "A();pools(t);glassFX(t);canopyLights(t);clock();lanterns(t);signal(t);wreath(t);haze(t);smokeBlow(t);snow(t,false);spindrift(t);snow(t,true);veils(t);")
+sc=rep(sc,"X.shadowColor='rgba(255,210,160,.5)';X.shadowBlur=28;","X.shadowColor='rgba(30,40,70,.95)';X.shadowBlur=26;")
+sc=rep(sc,"const bl=Math.max(0,(t-4.6)*1.6);if(bl>0)X.filter=`blur(${bl}px)`;","")
+sc=rep(sc,"Math.max(0,Math.min(1,(6.2-t)/1.5))","Math.max(0,Math.min(1,(5.9-t)/0.5))")
+sc=rep(sc,"['the last train is late.','come in, the stove is lit.']","['the last train isn\u2019t coming.','stay by the stove tonight']")
+i=bb.index("const SNOW_A=");j=bb.index("function snowPaint(q)");bl=rep(bl,"//@@SNOWCAP@@",bb[i:j])
+i=bb.index("const R0=rng(91);");blz=bb[i:]
+blz=rep(blz,"[[LAMP.x+20,LAMP.y+120,340,1],[DW.x+DW.w/2,GND-100,320,0.7],[490,1340,380,0.5]]","[[260,1180,260,1],[820,1180,260,1],[540,1300,220,0.5]]")
+blz=rep(blz,"if(f.z>0.72&&!front&&((f.ph*13.7)%1)<0.3){const len=0.6*","if(f.z>0.62&&!front&&((f.ph*13.7)%1)<0.4){const len=0.8*")
+blz=rep(blz,"const al=a*(0.45+0.55*wn);","const al=Math.min(0.85,a*1.35*(0.45+0.55*wn));")
+blz=rep(blz,"g.addColorStop(1,`rgba(200,208,228,${0.06+0.06*wn})`);","g.addColorStop(1,'rgba(200,208,228,0)');")
+bl=rep(bl,"//@@BLIZZARD@@",blz)
+open(os.path.join(H,'stationblow.html'),'w').write(head+'<canvas id="c" width="1440" height="2560"></canvas>\n<script>\n'+rd('../xmasstation/common.js')+'\n'+sc+'\n'+xm+'\n'+bl+'\n</script></body></html>')
+print('ok')
