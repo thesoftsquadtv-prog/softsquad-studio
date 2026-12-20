@@ -788,6 +788,23 @@ def _():
      endcard("Your work<br>motivation? 💻","Drop your % 👇",numbers=False),
     ])
 
+@ep(44,"ep44-what-if-going-home","What If You Could See How Ready Everyone Is to Go Home for Christmas? 🧳 #shorts",
+ "what if you could see how ready everyone is to go home for christmas? 🧳 which one are you? 👇\n\nbe honest: have you started packing yet? drop your % below 💬\n\n#thesoftsquad #christmas #goinghome #holidaytravel #relatable #whatif #animation #shorts",
+ ["going home for christmas","holiday travel","packing","christmas","what if","relatable","the soft squad","animation"])
+def _():
+    L="🧳 ready to go home"
+    return build([
+     wif_hook("What if you could see<br>how ready everyone is<br>to go home? 🧳",
+        {"Milo":("5%",GRN),"Kemi":("100%",AMB),"Juno":("60%",PUR),"Amara":("120%",RED),"Toffee":("0%",TOF)},
+        prop=card("<small>this week</small>🧳 4 days<br>to Christmas",40),prop_w=560,tchip=(-20,30)),
+     reveal("Milo","Milo: all packed?",L,"5%",GRN,5,sub="*flies home tomorrow.<br>hasn't started packing*",moods=[[0,"forced"]]),
+     reveal("Amara","Amara: over-prepared?",L,"120%",RED,100,sub="*gifts for the whole family,<br>wrapped since November*",moods=[[0,"gifts"]]),
+     reveal("Juno","Juno: nearly there?",L,"60%",PUR,60,sub="*packing break:<br>“just one more chapter”*",moods=[[0,"read"]]),
+     reveal("Kemi","Kemi: staying put?",L,"0%",AMB,0,sub="*staying in this year... then:<br>“mum booked your flight!”*",moods=[[0,"mug"],[2.0,"gasp"]],swap=(2.0,"100%",AMB,100),dur=4.8),
+     reveal("Toffee","Toffee: travelling too?",L,"0%",TOF,0,sub="*not going anywhere.<br>napping until New Year*",moods=[[0,"coma"]]),
+     endcard("Going home<br>this year? 🧳","Drop your % 👇",numbers=False),
+    ])
+
 if __name__=="__main__":
     n=int(sys.argv[1]); e=EPS[n]
     sys.argv=[sys.argv[0]]+sys.argv[2:]
