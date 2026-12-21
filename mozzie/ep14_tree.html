@@ -1,0 +1,235 @@
+<!doctype html><html><head><style>@font-face{font-family:Hand;src:url(PatrickHand.ttf)}body{margin:0;background:#000}</style></head>
+<body><canvas id=c width=2160 height=3840></canvas>
+<script>const W = 1080, H = 1920, FPS = 24, DUR = 12.6;</script>
+<script src="helpers2.js"></script><script>
+// I Am Dougie ep10 "The Fairy Lights": smug Dougie with a huge tangled ball of Christmas lights. He finds the plug end and YANKS —
+// fight cloud (wire loops + bulbs flying, his feet kicking under it). He comes out wound head to toe in the lights, plug in his
+// mitt, smug. CU: plug into the wall socket, click. He LIGHTS UP like a tree: hands on hips, proud. Through the window behind him,
+// the street's windows + lamp go out one by one (bzzt), then his own bulbs flicker and die: pitch dark, only his eyes. "!"
+// One bulb on his chest flickers back on (plink), lighting his sweaty face from below: shaky thumbs-up... thumb wilts, the bulb dies.
+
+// I Am Dougie ep14 "The Cheapest Tree": smug Dougie beside the scrawniest tree in the shop ($60 crossed out → $5).
+// ONE bauble on a branch tip: the branch droops to the floor (boing). The star on top: the whole trunk bends over in an arc and the
+// star lands on his head (BONK). Cut: the tree taped to a garden cane, bump on his head, ta-daa. A sneeze builds... ACHOO —
+// every needle falls off at once (shhhf), a green heap round the pot, bare twigs + star. "!", shaky thumbs-up, the drooping
+// branch snaps, the bauble rolls to his foot (tink), the thumb wilts.
+const FY = 1560, DX = 600, HEAD = -470, R0 = 84;
+const FLOOR = 1430;
+const WN = {x0: 740, x1: 900, y0: 690, y1: 950};
+const BC = ['#e2553f', '#ffd36b', '#5fbf6a', '#6fa8dc', '#e58ad0'];
+function fh(a, b){ const h = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return h - Math.floor(h); }   // steady (non-boiling) hash for props
+// ---------- the view through the window: a little snowy street; its lights go out one by one (out: [w0,w1,w2,w3,lamp,eaves] 0/1) ----------
+function street(t, out, dimAll){
+  const {x0, x1, y0, y1} = WN;
+  ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, x1 - x0, y1 - y0); ctx.clip();
+  fillPts([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], '#2c3654', 1);
+  // two houses across the street (dark shapes, snowy roofs), the far one smaller
+  const hs = [[x0 + 8, 860, 70, 58], [x0 + 86, 845, 66, 70]];
+  hs.forEach(([hx, hy, w, h], i) => {
+    fillPts([[hx, hy], [hx + w, hy], [hx + w, y1], [hx, y1]], i ? '#1d2440' : '#222a48', 1);
+    const rf = [[hx - 6, hy + 2], [hx + w / 2, hy - 30], [hx + w + 6, hy + 2]]; fillPts(rf, '#e8ecf6', 1); sk(polyl(...rf), 2, false, 0.4);
+    sk(polyl([hx, hy], [hx, y1]), 1.6, false, 0.3); sk(polyl([hx + w, hy], [hx + w, y1]), 1.6, false, 0.3);
+    for (let k = 0; k < 2; k++){ const wx = hx + 10 + k * (w - 34), wy = hy + 16; const lit = !out[i * 2 + k];
+      fillPts([[wx, wy], [wx + 13, wy], [wx + 13, wy + 16], [wx, wy + 16]], lit ? '#ffd36b' : '#141a30', 1); if (lit) sk(seg([wx + 6.5, wy], [wx + 6.5, wy + 16], 2), 1.2, false, 0.2); sk(polyl([wx, wy], [wx + 13, wy], [wx + 13, wy + 16], [wx, wy + 16], [wx, wy]), 1.4, false, 0.3); }
+    // little Christmas bulbs along the eaves
+    if (!out[5]) for (let k = 0; k < 6; k++){ const u = (k + 0.5) / 6, bx = lerp(hx - 4, hx + w + 4, u), by = hy + 4 + Math.sin(u * Math.PI) * 4; fillPts(circ(bx, by, 2.6, 2.6), BC[(k + i) % 5], 1); }
+  });
+  // street lamp on the right with its glow on the snow
+  const lx = x1 - 22; sk(seg([lx, 960], [lx, 800], 4), 3); sk(quad([lx, 800], [lx - 4, 786], [lx - 16, 788]), 2.6);
+  fillPts(circ(lx - 16, 794, 8, 6), out[4] ? '#3a405a' : '#ffe7a8', 1); sk(circ(lx - 16, 794, 8, 6), 1.8, true, 0.3);
+  if (!out[4]){ ctx.save(); const g = ctx.createRadialGradient(lx - 16, 800, 2, lx - 16, 800, 90); g.addColorStop(0, 'rgba(255,231,168,.55)'); g.addColorStop(1, 'rgba(255,231,168,0)'); ctx.fillStyle = g; ctx.fillRect(lx - 110, 700, 200, 260); ctx.restore(); }
+  // snow on the ground + falling flakes
+  fillPts([[x0, y1 - 26], [x1, y1 - 30], [x1, y1], [x0, y1]], '#e8ecf6', 1);
+  for (let k = 0; k < 18; k++){ const x = x0 + 10 + fh(k, 81) * (x1 - x0 - 20), y = y0 + 10 + ((fh(k, 82) * 300 + t * 40) % (y1 - y0 - 20)); fillPts(circ(x, y, 3, 3), '#e8ecf6', 0.9); }
+  if (dimAll) fillPts([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], '#0a0e20', dimAll);
+  ctx.restore();
+  sk(polyl([x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]), 4); sk(seg([(x0 + x1) / 2, y0], [(x0 + x1) / 2, y1], 6), 3.4); sk(seg([x0, (y0 + y1) / 2], [x1, (y0 + y1) / 2], 6), 3.4);
+}
+// ---------- living room ----------
+function roomBG(t, out, streetDim){
+  ctx.fillStyle = '#ece2c8'; ctx.fillRect(-400, -400, W + 800, H + 800);
+  ctx.save(); ctx.globalAlpha = 0.13; for (let i = 0; i < 70; i++){ const x = fh(i, 41) * 1400 - 150, y = fh(i, 43) * 1300 - 150; ctx.strokeStyle = '#8a8068'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 26, y - 30); ctx.stroke(); } ctx.restore();
+  fillPts([[-400, FLOOR], [1480, FLOOR], [1480, 2400], [-400, 2400]], '#c9b48c', 1);
+  for (let i = -8; i <= 8; i++) sk(seg([540 + i * 90, FLOOR], [540 + i * 260, 2300], 6), 1.5, false, 1.1);
+  sk(seg([-400, FLOOR], [1480, FLOOR], 14), 3);
+  fillPts([[-400, FLOOR - 26], [1480, FLOOR - 26], [1480, FLOOR], [-400, FLOOR]], '#ddd2b3', 1); sk(seg([-400, FLOOR - 26], [1480, FLOOR - 26], 14), 2.2);
+  street(t, out, streetDim);
+  fillPts([[WN.x0 - 16, WN.y1], [WN.x1 + 16, WN.y1], [WN.x1 + 16, WN.y1 + 18], [WN.x0 - 16, WN.y1 + 18]], '#ddd2b3', 1); sk(polyl([WN.x0 - 16, WN.y1], [WN.x1 + 16, WN.y1], [WN.x1 + 16, WN.y1 + 18], [WN.x0 - 16, WN.y1 + 18], [WN.x0 - 16, WN.y1]), 2.6);
+}
+
+// ---------- the tree ----------
+const TB = [400, FLOOR - 22], LT = 470;            // trunk base (top of the soil) + trunk length
+const TOPHEAD = [DX, FY + HEAD - R0 + 6];          // top of his head (contact point)
+function trunkAt(s, th){ const ph = th * s / LT; if (th < 1e-4) return {p: [TB[0], TB[1] - s], ph: 0};
+  const R = LT / th; return {p: [TB[0] + R * (1 - Math.cos(ph)), TB[1] - R * Math.sin(ph)], ph}; }
+// solve the bend angle at which the tip lands on his head
+let THMAX = 0; { let best = 1e9; for (let th = 0.2; th < 2.4; th += 0.002){ const q = trunkAt(LT, th).p, d = Math.hypot(q[0] - TOPHEAD[0], q[1] - TOPHEAD[1]); if (d < best){ best = d; THMAX = th; } } window.TIPERR = best; }
+// branches: [s (along trunk), side, length, tufts]; branch 1 carries the bauble
+const BR = [[0.30, -1, 112], [0.40, 1, 96], [0.53, -1, 92], [0.64, 1, 74], [0.76, -1, 62], [0.86, 1, 46]];
+const BAUB = 1;
+function branchPts(j, th, droop){ const [u, sd, L] = BR[j]; const {p, ph} = trunkAt(u * LT, th);
+  const T = [Math.sin(ph), -Math.cos(ph)], Nn = [Math.cos(ph) * sd, Math.sin(ph) * sd];
+  let a = 1.05; const dir = [T[0] * Math.cos(a) + Nn[0] * Math.sin(a), T[1] * Math.cos(a) + Nn[1] * Math.sin(a)];
+  // droop: rotate the direction downward round the base (toward the outside), with a sag in the middle
+  const ang0 = Math.atan2(dir[1], dir[0]), ang = ang0 + sd * droop * 1.85;
+  const e = [p[0] + Math.cos(ang) * L, p[1] + Math.sin(ang) * L], m = [p[0] + Math.cos(ang0 + sd * droop * 0.7) * L * 0.55, p[1] + Math.sin(ang0 + sd * droop * 0.7) * L * 0.55 - 8 * (1 - droop)];
+  return {b: p, m, e, ang}; }
+// needle tufts (computed per frame from the geometry): [x, y, angle]
+function tufts(th, droop){ const out = [];
+  BR.forEach((_, j) => { const B = branchPts(j, th, j === BAUB ? droop : 0); for (const u of [0.25, 0.5, 0.75, 1.0]){ const q = quad(B.b, B.m, B.e, 4)[Math.round(u * 4)]; out.push([q[0], q[1], B.ang]); } });
+  for (const s of [0.16, 0.36, 0.47, 0.58, 0.7, 0.8, 0.93]){ const {p, ph} = trunkAt(s * LT, th); out.push([p[0], p[1], -Math.PI / 2 + ph]); }
+  return out; }
+function tuft(x, y, a, sc = 1, flat = 1){ ctx.save(); ctx.translate(x, y); ctx.scale(1, flat); ctx.rotate(a); ctx.lineCap = 'round';
+  for (let k = -3; k <= 3; k++){ const aa = k * 0.32; ctx.strokeStyle = k % 2 ? '#2f6a3d' : '#3f8a4f'; ctx.lineWidth = 4.2 * sc; ctx.beginPath(); ctx.moveTo(-4 * sc, 0); ctx.lineTo(Math.cos(aa) * 22 * sc, Math.sin(aa) * 22 * sc); ctx.stroke(); }
+  ctx.restore(); }
+function star(x, y, a, s = 1){ const st = []; for (let k = 0; k <= 10; k++){ const q = -Math.PI / 2 + k * Math.PI / 5 + a, r = (k % 2 ? 12 : 29) * s; st.push([x + Math.cos(q) * r, y + Math.sin(q) * r]); } fillPts(st, '#ffd36b', 1); sk(st, 2.8, true, 0.4); fillPts(circ(x - 5 * s, y - 6 * s, 4 * s, 3 * s), '#fffbe6', 0.8); }
+function bauble(x, y, sw = 0){ // hangs from (x,y) by a thread
+  const bx = x + Math.sin(sw) * 22, by = y + Math.cos(sw) * 22; sk(seg([x, y], [bx, by], 3), 1.6, false, 0.2);
+  fillPts([[bx - 6, by - 2], [bx + 6, by - 2], [bx + 6, by + 6], [bx - 6, by + 6]], '#c9b26a', 1); sk(polyl([bx - 6, by - 2], [bx + 6, by - 2], [bx + 6, by + 6], [bx - 6, by + 6], [bx - 6, by - 2]), 1.6, false, 0.2);
+  const c = [bx, by + 26]; fillPts(circ(c[0], c[1], 21, 21), '#e2553f', 1); fillPts(circ(c[0] + 6, c[1] + 7, 13, 11), '#b23a2b', 0.5); fillPts(circ(c[0] - 7, c[1] - 7, 5, 4), '#ffffff', 0.85); sk(circ(c[0], c[1], 21, 21), 2.6, true, 0.4); }
+function pot(){ const [x] = TB, y = FLOOR;
+  fillPts(circ(x, y + 50, 74, 10), '#6b5f4a', 0.25);
+  const P = [[x - 46, y - 24], [x + 46, y - 24], [x + 36, y + 48], [x - 36, y + 48]]; fillPts(P, '#b5683f', 1);
+  fillPts([[x + 14, y - 24], [x + 46, y - 24], [x + 36, y + 48], [x + 12, y + 48]], '#8f4f30', 0.45);
+  sk(polyl(...P, P[0]), 3); fillPts([[x - 50, y - 32], [x + 50, y - 32], [x + 50, y - 18], [x - 50, y - 18]], '#c47a4f', 1); sk(polyl([x - 50, y - 32], [x + 50, y - 32], [x + 50, y - 18], [x - 50, y - 18], [x - 50, y - 32]), 2.6);
+  fillPts(circ(x, y - 30, 44, 6), '#4a3526', 1); }
+function priceTag(){ const x = TB[0] - 62, y = FLOOR + 6; // a card on a stick pushed into the soil, leaning left
+  sk(seg([x + 12, y - 52], [x + 22, y - 30], 3), 2.4); ctx.save(); ctx.translate(x, y - 74); ctx.rotate(-0.16);
+  const c = [[-40, -26], [40, -26], [40, 26], [-40, 26]]; fillPts(c, '#fffdf4', 1); sk(polyl(...c, c[0]), 2.6, false, 0.3);
+  ctx.textAlign = 'center'; ctx.font = '25px Hand'; ctx.fillStyle = '#7a756a'; ctx.fillText('$60', 0, -4); sk(seg([-22, -12], [22, -6], 3), 2.6, false, 0.2);
+  ctx.font = '30px Hand'; ctx.fillStyle = '#d23a2a'; ctx.fillText('$5!', 2, 22); ctx.restore(); }
+// whole tree: trunk (bend th), branches, tufts (unless bare), star at the tip, bauble, optional cane + tape
+function tree(o){ const th = o.th || 0;
+  if (o.cane){ const cx = TB[0] + 16; tube(seg([cx, TB[1] + 10], [cx, TB[1] - LT + 40], 6), 13, '#d9bb5f'); for (let k = 1; k < 6; k++){ const y = TB[1] - k * (LT - 40) / 6; sk(seg([cx - 7, y], [cx + 7, y - 2], 2), 2.2, false, 0.2); } }
+  const tr = []; for (let i = 0; i <= 14; i++) tr.push(trunkAt(i / 14 * LT, th).p);
+  tube(tr.slice(0, 9), 13, '#7a5236'); tube(tr.slice(8), 8, '#7a5236');
+  BR.forEach((_, j) => { if (j === BAUB && o.snapped) return; const B = branchPts(j, th, j === BAUB ? o.droop : 0); sk(quad(B.b, B.m, B.e, 8), 3.4, false, 0.5); });
+  if (!o.bare) for (const [x, y, a] of tufts(th, o.droop)) tuft(x, y, a);
+  if (o.cane) for (const s of [0.25, 0.55, 0.85]){ const y = TB[1] - s * LT; const tp = [[TB[0] - 12, y - 9], [TB[0] + 22, y - 11], [TB[0] + 22, y + 9], [TB[0] - 12, y + 11]]; fillPts(tp, '#efe9d6', 1); sk(polyl(...tp, tp[0]), 2, false, 0.4); sk(seg([TB[0] + 22, y + 9], [TB[0] + 30, y + 16], 2), 1.8, false, 0.3); }
+  if (o.cane){ const y = TB[1] - 0.5 * LT; sk(polyl([TB[0] - 10, y - 4], [TB[0] - 3, y + 2], [TB[0] - 9, y + 8]), 2.2, false, 0.2); }
+  if (o.bauble && !o.snapped){ const B = branchPts(BAUB, th, o.droop); bauble(B.e[0], B.e[1], o.bsw || 0); }
+  if (o.star){ const tp = trunkAt(LT, th); star(tp.p[0] + Math.sin(tp.ph) * 18, tp.p[1] - Math.cos(tp.ph) * 18, tp.ph); } }
+// ---------- Dougie ----------
+const ARMS0 = [[[-138, -285], [-152, -200]], [[138, -285], [152, -200]]];
+const LEGS0 = [[[-40, -80], [-54, 0]], [[50, -80], [50, 0]]];
+const HIPS = [[[-170, -300], [-84, -232]], [[170, -300], [84, -232]]];
+function doug(x, fy, o){
+  ctx.save(); ctx.translate(x, fy); ctx.rotate(o.tilt || 0); ctx.scale(1 - (o.sq || 0) * 0.45, 1 + (o.sq || 0));
+  stick({neck: [0, -390], hip: [6, -150], legs: o.legs || LEGS0, arms: o.arms || ARMS0});
+  head(0, HEAD, R0, o.face);
+  if (o.bump){ const by = HEAD - R0 + 12; const b = circ(24, by, 28, 30, Math.PI, Math.PI * 2.0, 20); b.push([60, by + 14], [-12, by + 14]); fillPts(b, SKIN, 1); fillPts(circ(24, by - 10, 18, 14), '#e98f7a', 0.55); sk(circ(24, by, 28, 30, Math.PI * 1.0, Math.PI * 2.0, 18), 3, false, 0.3); fillPts(circ(16, by - 20, 6, 3.5), '#ffffff', 0.7); }
+  ctx.restore();
+}
+const L2W = (p, o, x0, y0) => { const c = Math.cos(o.tilt || 0), s = Math.sin(o.tilt || 0), sx = 1 - (o.sq || 0) * 0.45, sy = 1 + (o.sq || 0); const x = p[0] * sx, y = p[1] * sy; return [x0 + x * c - y * s, y0 + x * s + y * c]; };
+const lerp2 = (a, b, k) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k)];
+const lerpPose = (A, B, k) => A.map((pr, i) => [lerp2(pr[0], B[i][0], k), lerp2(pr[1], B[i][1], k)]);
+function fist(h, wilt = 0){ const [x, y] = h; const f = circ(x + 2, y + 4, 25, 28); fillPts(f, SKIN, 1); sk(f, 3, true);
+  for (let i = 0; i < 3; i++){ const yy = y - 6 + i * 12; sk(quad([x + 4, yy], [x + 22, yy + 3], [x + 26, yy + 8], 4), 1.8, false, 0.4); }
+  tube(quad([x - 12, y - 12], [x - 16 - wilt * 24, y - 30 + wilt * 22], [x - 8 - wilt * 34, y - 42 + wilt * 38], 6), 16, SKIN); }
+function word(txt, x, y, a, sz, t, t0, col = '#ffd36b'){ ctx.save(); ctx.translate(x, y); ctx.rotate(a); const s = 1 + 0.25 * Math.exp(-(t - t0) * 10); ctx.scale(s, s); ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.font = sz + 'px Hand'; ctx.strokeStyle = INK; ctx.lineWidth = sz * 0.11; ctx.strokeText(txt, 0, 0); ctx.fillStyle = col; ctx.fillText(txt, 0, 0); ctx.restore(); }
+function bang(x, y, a, t, t0){ ctx.save(); ctx.translate(x, y); ctx.rotate(a); const s = 1 + 0.3 * Math.exp(-(t - t0) * 12); ctx.scale(s, s); ctx.textAlign = 'center'; ctx.font = '96px Hand'; ctx.lineJoin = 'round'; ctx.strokeStyle = INK; ctx.lineWidth = 10; ctx.strokeText('!', 0, 0); ctx.fillStyle = '#ffd36b'; ctx.fillText('!', 0, 0); ctx.restore(); }
+
+
+// ---------- the film ----------
+const bounce = (t, t0, amp, k = 7) => t > t0 ? amp * Math.exp(-(t - t0) * k) * Math.cos((t - t0) * 22) : 0;
+const WIDE = [560, 1240, 1.55], MED = [580, 1220, 1.8];
+const TB1 = 1.1, THANG = 1.75, TBACK = 2.0, TSTAR = 2.7, TPUT = 3.3, TBEND = 3.6, TBD = 0.55, TCUT = 5.2, TAH = 6.1, TCHOO = 7.0, TFALL = 7.08, TMED = 8.3, TTHUMB = 9.3, TSNAP = 10.2, TWILT = 11.1;
+const TBONK = TBEND + TBD;
+const SHOTS = [[0, ...WIDE], [TMED, ...MED]];
+const BAUBREACH = [[[-150, -300], [-100, -372]], HIPS[1]];
+const STARREACH = [[[-160, -440], [-196, -596]], HIPS[1]];
+// needles: positions at the moment they fall (tree upright, on the cane), land spots on the floor round the pot
+const NEED = tufts(0, 1).map(([x, y, a], i) => ({x, y, a, d: fh(i, 7) * 0.3, lx: Math.max(250, x - 50 - fh(i, 8) * 170), ly: FLOOR + 30 + fh(i, 9) * 80, la: fh(i, 10) * 6.28}));
+const G = 2600;
+function render(t0){
+  const frame = Math.round(t0 * FPS); const t = Math.floor(t0 * 12) / 12;   // on twos
+  BOIL = Math.floor(t * 6) % 3; SALT = 0;
+  let cam = SHOTS[0]; for (const s of SHOTS) if (t >= s[0]) cam = s;
+  let arms = HIPS, sq = 0, tilt = 0, thumbs = false, wilt = 0, bump = false, legs = LEGS0;
+  let face = {eyes: 'tired', mouth: 'smile', brow: -0.6, t, look: [-1, 0.2]};
+  // tree state
+  let th = 0, droop = 0, bsw = 0, hasB = false, hasStar = false, cane = false, bare = false, snapped = false, inFront = false;
+  let held = null;   // 'bauble' | 'star'
+  // A: smug, hands on hips. B: hangs ONE bauble on a branch tip; the branch droops (boing)
+  if (t >= TB1 && t < THANG){ const k = ss((t - TB1) / 0.45); arms = lerpPose(HIPS, BAUBREACH, k); held = 'bauble'; face = {eyes: 'tired', mouth: 'smile', brow: -0.7, t, look: [-1, 0.2]}; }
+  if (t >= THANG){ hasB = true; const u = t - THANG; droop = Math.min(1, ss(u / 0.35)) + bounce(t, THANG + 0.35, 0.12, 6); bsw = bounce(t, THANG + 0.35, 0.5, 5); }
+  if (t >= THANG && t < TBACK + 0.4){ const k = ss((t - THANG) / 0.3); arms = lerpPose(BAUBREACH, HIPS, k); face = {eyes: 'open', mouth: 'flat', brow: 0.3, t, look: [-1, 0.6]}; }
+  if (t >= TBACK + 0.2 && t < TSTAR){ face = {eyes: 'tired', mouth: 'flat', brow: 0.4, t, look: [-1, 0.5]}; }
+  // C: the star on top (reaches up); lets go; the trunk bends over in an arc and the star lands on his head
+  if (t >= TSTAR && t < TPUT + 0.35){ const k = ss((t - TSTAR) / 0.45); arms = lerpPose(HIPS, STARREACH, k); held = t < TPUT ? 'star' : null; face = {eyes: 'tired', mouth: 'smile', brow: -0.7, t, look: [-0.8, -1]}; if (t >= TPUT){ arms = lerpPose(STARREACH, HIPS, ss((t - TPUT) / 0.3)); } }
+  if (t >= TPUT) hasStar = true;
+  if (t >= TPUT && t < TBEND){ face = {eyes: 'tired', mouth: 'smile', brow: -0.8, t, look: [-0.6, -0.8]}; th = 0.05 * ss((t - TPUT) / 0.3); }
+  if (t >= TBEND){ const u = Math.min(1, (t - TBEND) / TBD); th = THMAX * u * u; inFront = false; face = {eyes: 'wide', mouth: 'o', brow: 1, t, look: [-0.6, -1]}; }
+  if (t >= TBONK){ th = THMAX; sq = bounce(t, TBONK, 0.09, 6); face = {eyes: 'spiral', mouth: 'wobble', brow: 0.6, t, look: [0, 0]}; }
+  // D: cut — taped to a garden cane, upright; bump on his head; ta-daa
+  if (t >= TCUT){ th = 0; cane = true; inFront = false; bump = true; face = {eyes: 'tired', mouth: 'smile', brow: -0.6, t, look: [-1, 0]}; sq = bounce(t, TCUT, 0.04); }
+  // E: the sneeze builds (head back), ACHOO toward the tree (leans in), every needle drops
+  if (t >= TAH && t < TCHOO){ const k = ss((t - TAH) / 0.8); tilt = 0.07 * k; face = {eyes: 'squint', mouth: 'o', brow: 0.8, t, look: [0, -0.6]}; }
+  if (t >= TCHOO && t < TMED){ tilt = -0.13 * (1 - ss((t - TCHOO - 0.35) / 0.5)); face = {eyes: 'closed', mouth: 'o', brow: 0.9, t, look: [0, 0]}; }
+  if (t >= TCHOO + 0.55 && t < TMED){ face = {eyes: 'open', mouth: 'flat', brow: 0.3, t, look: [-1, 0.4]}; }
+  if (t >= TFALL) bare = true;
+  // F: MED — "!" at the bare tree; shaky thumbs-up; the drooping branch snaps, the bauble rolls to his foot; the thumb wilts
+  if (t >= TMED){ face = {eyes: 'wide', mouth: 'o', brow: 1, t, look: [-1, 0]}; }
+  if (t >= TTHUMB){ arms = lerpPose(HIPS, [HIPS[0], [[165, -300], [200, -400]]], ss((t - TTHUMB) / 0.3)); thumbs = t > TTHUMB + 0.25; wilt = 0.6 * ss((t - TWILT) / 0.4); face = {eyes: 'tired', mouth: 'wobble', brow: 0.8, t, look: [0.2, 0.3], sweat: 1}; }
+  if (t >= TSNAP){ snapped = true; face = {eyes: 'wide', mouth: 'wobble', brow: 0.9, t, look: [-0.6, 1], sweat: 1}; }
+  if (t >= TSNAP + 0.9){ face = {eyes: 'tired', mouth: 'wobble', brow: 0.9, t, look: [0, 0.2], sweat: 1}; }
+  const o = {sq, tilt};
+  const cx = cam[1], cy = cam[2];
+  const shk = Math.max(win(t, TBONK, TBONK + 0.2, 0.03) * 0.4, win(t, TCHOO, TCHOO + 0.2, 0.03) * 0.3);
+  ctx.setTransform(2, 0, 0, 2, 0, 0);
+  ctx.translate(W / 2 + (fh(frame, 1) - 0.5) * 30 * shk, H / 2 + (fh(frame, 2) - 0.5) * 30 * shk);
+  ctx.scale(cam[3], cam[3]); ctx.translate(-cx, -cy);
+
+  roomBG(t, [0, 0, 0, 0, 0, 0], 0);
+  // fallen needles already on the floor (flat), drawn before the pot front edge
+  if (t >= TFALL) NEED.forEach((n, i) => { const tt = t - TFALL - n.d; if (tt <= 0) return; const tl = Math.sqrt(2 * (n.ly - n.y) / G); if (tt >= tl) tuft(n.lx, n.ly, n.la, 0.7, 0.42); });
+  const T = {th, droop, bsw, bauble: hasB, star: hasStar, cane, bare, snapped};
+  if (!inFront) tree(T);
+  pot(); priceTag();
+  // the snapped branch + bauble: the bauble drops to the floor and rolls to his foot
+  if (snapped){ const B = branchPts(BAUB, 0, 1); const u = t - TSNAP, tl = Math.sqrt(2 * (FLOOR + 70 - B.e[1] - 48) / G);
+    if (u < tl){ const y = B.e[1] + 0.5 * G * u * u; sk(quad([B.e[0] - 30, y - 70], [B.e[0] - 14, y - 40], [B.e[0], y], 6), 3.4, false, 0.4); bauble(B.e[0], y, 0); }
+    else { const k = ss((u - tl) / 0.7), x = lerp(B.e[0], DX - 98, k), y = lerp(FLOOR + 70 - 48, FY - 40, k); sk(seg([B.e[0] - 60, FLOOR + 56], [B.e[0] + 14, FLOOR + 64], 4), 3.4, false, 0.4); // the twig on the floor
+      ctx.save(); ctx.translate(x, y + 48 - 22); ctx.rotate((x - B.e[0]) / 21); ctx.translate(-x, -(y + 48 - 22)); bauble(x, y, 0); ctx.restore(); } }
+  doug(DX, FY, {arms, face, sq, tilt, legs, bump});
+  if (inFront) tree(T);
+  if (t >= TBEND && t < TCUT){ const tp = trunkAt(LT, th); star(tp.p[0] + Math.sin(tp.ph) * 18, tp.p[1] - Math.cos(tp.ph) * 18, tp.ph); }   // the star lands ON his head: drawn over it
+  const hw = L2W(arms[1][1], o, DX, FY), lh = L2W(arms[0][1], o, DX, FY);
+  if (held === 'bauble'){ bauble(lh[0] - 4, lh[1] + 14, 0.15); mitt(lh, L2W(arms[0][0], o, DX, FY), 0); }
+  if (held === 'star'){ star(lh[0] - 4, lh[1] - 30, -0.1); mitt(lh, L2W(arms[0][0], o, DX, FY), 0); }
+  if (thumbs) fist([hw[0] + (frame % 4 < 2 ? 3 : -3), hw[1] + (frame % 4 < 2 ? -2 : 2)], wilt);
+  // falling needles (in front of everything near the pot)
+  if (t >= TFALL) NEED.forEach((n, i) => { const tt = t - TFALL - n.d; if (tt <= 0){ return; } const tl = Math.sqrt(2 * (n.ly - n.y) / G); if (tt < tl){ const k = tt / tl; tuft(lerp(n.x, n.lx, Math.sqrt(k)) + Math.sin(tt * 14 + i) * 8, n.y + 0.5 * G * tt * tt, n.a + k * (n.la - n.a), 0.8); } });
+  // the needles still on the tree until their drop time (tree drawn bare from TFALL)
+  if (t >= TFALL) NEED.forEach(n => { if (t - TFALL - n.d <= 0) tuft(n.x, n.y, n.a); });
+  // ACHOO: a puff of soft lines + a few drops from his nose toward the tree
+  const hd = L2W([0, HEAD], o, DX, FY);
+  if (t >= TCHOO && t < TCHOO + 0.5){ const k = (t - TCHOO) / 0.5; const mx = hd[0] - 4, my = hd[1] + 54;
+    ctx.save(); ctx.lineCap = 'round'; for (let q = 0; q < 5; q++){ const a = Math.PI + (q - 2) * 0.16 - 0.08, len = 150 + 120 * k + q * 12; ctx.strokeStyle = `rgba(214,236,250,${0.75 * (1 - k)})`; ctx.lineWidth = 14 - q % 2 * 5; ctx.beginPath(); ctx.moveTo(mx - 10, my); ctx.lineTo(mx + Math.cos(a) * len * 0.75, my + Math.sin(a) * len * 0.75); ctx.stroke(); }
+    for (let q = 0; q < 14; q++){ const a = Math.PI + (fh(q, 61) - 0.5) * 0.7, d = 120 + fh(q, 62) * 120 + k * 90; fillPts(circ(mx + Math.cos(a) * d, my + Math.sin(a) * d, 4 + fh(q, 63) * 3, 4 + fh(q, 63) * 3), '#cfe9f7', 0.9 * (1 - k)); } ctx.restore();
+    for (let q = 0; q < 3; q++){ const yy = my - 70 + q * 50; sk(quad([TB[0] + 130, yy], [TB[0] + 90, yy - 10], [TB[0] + 40, yy + 6], 6), 2.4, false, 0.4); } }
+  // sound words
+  if (t >= THANG + 0.3 && t < THANG + 0.95) word('boing', TB[0] - 130, FLOOR - 200, 0.12, 46, t, THANG + 0.3);
+  if (t >= TBEND && t < TBONK) word('creeak...', TB[0] - 40, 830, -0.08, 44, t, TBEND, '#e9d9b0');
+  if (t >= TBONK && t < TBONK + 0.7) word('BONK!', TOPHEAD[0] + 110, TOPHEAD[1] - 50, 0.15, 70, t, TBONK);
+  if (t >= TCUT + 0.15 && t < TCUT + 0.8) word('ta-daa!', DX + 165, FY + HEAD + 40, 0.08, 54, t, TCUT + 0.15);
+  if (t >= TAH && t < TCHOO) word(t < TAH + 0.45 ? 'ah...' : 'ah... ah...', DX + 175, FY + HEAD + 50, 0.06, 46, t, t < TAH + 0.45 ? TAH : TAH + 0.45, '#e9d9b0');
+  if (t >= TCHOO && t < TCHOO + 0.45) word('ACHOO!', hd[0] + 70, hd[1] - 150, 0.1, 72, t, TCHOO);
+  if (t >= TFALL + 0.2 && t < TFALL + 1.0) word('shhhff', TB[0] - 20, FLOOR - 250, -0.12, 48, t, TFALL + 0.2, '#9fd08a');
+  if (t >= TMED && t < TTHUMB) bang(hd[0] + 105, hd[1] - 95, 0.25, t, TMED);
+  if (t >= TSNAP && t < TSNAP + 0.5) word('snap', TB[0] - 95, FLOOR - 170, 0.1, 40, t, TSNAP, '#e9d9b0');
+  { const B = branchPts(BAUB, 0, 1), tl = Math.sqrt(2 * (FLOOR + 70 - B.e[1] - 48) / G), tk = TSNAP + tl + 0.7; if (t >= tk && t < tk + 0.5) word('tink', DX - 160, FY - 60, -0.1, 38, t, tk, '#bfe0f2'); }
+
+  ctx.setTransform(2, 0, 0, 2, 0, 0);
+  ctx.save(); ctx.globalAlpha = 0.06; for (let i = 0; i < 400; i++){ ctx.fillStyle = i % 2 ? '#000' : '#fff'; ctx.fillRect(hash(i, 3) * W, hash(i, 5) * H, 2, 2); } ctx.restore();
+  ctx.save(); ctx.textAlign = 'center'; ctx.lineJoin = 'round';
+  const CAP = ['bro bought the cheapest christmas', 'tree to save $55 \u{1F62D}\u{1F384}'];
+  CAP.forEach((ln, i) => { const y = 200 + i * 86; ctx.font = "68px Hand, 'Noto Color Emoji'";
+    ctx.strokeStyle = '#1d1b1a'; ctx.lineWidth = 10; ctx.strokeText(ln, W / 2, y); ctx.fillStyle = '#fffdf4'; ctx.fillText(ln, W / 2, y); });
+  ctx.restore();
+  const f = ss((t0 - (DUR - 0.8)) / 0.8);
+  if (f > 0){ ctx.fillStyle = `rgba(0,0,0,${f})`; ctx.fillRect(0, 0, W, H); }
+}
+window.R = t => { render(t); return 1; };
+document.fonts.load('40px Hand').then(() => { window.READY = 1; R(0); });
+</script></body></html>

@@ -805,6 +805,23 @@ def _():
      endcard("Going home<br>this year? 🧳","Drop your % 👇",numbers=False),
     ])
 
+@ep(45,"ep45-what-if-budget-left","What If You Could See How Much Christmas Budget Everyone Has Left? 💸 #shorts",
+ "what if you could see how much christmas budget everyone has left? 💸 which one are you? 👇\n\nbe honest: how much of yours is left with 3 days to go? drop your % below 💬\n\n#thesoftsquad #christmas #christmasshopping #budget #relatable #whatif #animation #shorts",
+ ["christmas budget","christmas shopping","budget","christmas","what if","relatable","the soft squad","animation"])
+def _():
+    L="💸 budget left"
+    return build([
+     wif_hook("What if you could see<br>how much Christmas<br>budget is left? 💸",
+        {"Milo":("2%",GRN),"Kemi":("90%",AMB),"Juno":("70%",PUR),"Amara":("10%",RED),"Toffee":("100%",TOF)},
+        prop=card("<small>this week</small>💸 3 days<br>to Christmas",40),prop_w=560,tchip=(20,30)),
+     reveal("Milo","Milo: sticking to it?",L,"2%",GRN,2,sub="*“just small gifts this year.”<br>the receipt disagrees*",moods=[[0,"receipt"]]),
+     reveal("Amara","Amara: done shopping?",L,"10%",RED,10,sub="*a gift for everyone.<br>and two for herself*",moods=[[0,"gifts"]]),
+     reveal("Juno","Juno: going big?",L,"70%",PUR,70,sub="*one small gift each.<br>wrapped with love*",moods=[[0,"onegift"]]),
+     reveal("Kemi","Kemi: broke already?",L,"15%",AMB,15,sub="*nearly broke... then:<br>“Christmas bonus is in!”*",moods=[[0,"forced"],[2.0,"gasp"]],swap=(2.0,"90%",AMB,90),dur=4.8),
+     reveal("Toffee","Toffee: spent anything?",L,"100%",TOF,100,sub="*hasn't spent a thing.<br>the box was free*",moods=[[0,"box"]]),
+     endcard("Your budget<br>left? 💸","Drop your % 👇",numbers=False),
+    ])
+
 if __name__=="__main__":
     n=int(sys.argv[1]); e=EPS[n]
     sys.argv=[sys.argv[0]]+sys.argv[2:]
