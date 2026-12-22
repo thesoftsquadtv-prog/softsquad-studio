@@ -822,6 +822,23 @@ def _():
      endcard("Your budget<br>left? 💸","Drop your % 👇",numbers=False),
     ])
 
+@ep(46,"ep46-what-if-last-minute-panic","What If You Could See Everyone's Last-Minute Christmas Panic? 😱 #shorts",
+ "what if you could see everyone's last-minute christmas panic? 😱 which one are you? 👇\n\nbe honest: how many gifts do you still need to buy? drop the number below 💬\n\n#thesoftsquad #christmas #lastminute #christmasshopping #relatable #whatif #animation #shorts",
+ ["last minute christmas","christmas shopping","christmas eve","christmas","what if","relatable","the soft squad","animation"])
+def _():
+    L="😱 last-minute panic"
+    return build([
+     wif_hook("What if you could see<br>everyone's last-minute<br>Christmas panic? 😱",
+        {"Milo":("95%",GRN),"Kemi":("100%",AMB),"Juno":("20%",PUR),"Amara":("5%",RED),"Toffee":("0%",TOF)},
+        prop=card("<small>tomorrow</small>😱 Christmas Eve.<br>shops close at 4",40),prop_w=580,tchip=(20,30)),
+     reveal("Milo","Milo: gifts sorted?",L,"95%",GRN,95,sub="*asked the group chat:<br>“what do dads even want??”*",moods=[[0,"scroll"]]),
+     reveal("Amara","Amara: cutting it close?",L,"5%",RED,5,sub="*everything wrapped since<br>November. smug about it*",moods=[[0,"gifts"]]),
+     reveal("Juno","Juno: still shopping?",L,"20%",PUR,20,sub="*last gift on her list:<br>cocoa. for herself*",moods=[[0,"mug"]]),
+     reveal("Kemi","Kemi: all done?",L,"10%",AMB,10,sub="*all done... then:<br>“wait, Secret Santa?!”*",moods=[[0,"happy"],[2.0,"forced"]],swap=(2.0,"100%",AMB,100),dur=4.8),
+     reveal("Toffee","Toffee: panicking?",L,"0%",TOF,0,sub="*not panicking at all.<br>busy decorating himself*",moods=[[0,"lights"]]),
+     endcard("How many gifts<br>still to buy? 😱","Drop your number 👇",numbers=False),
+    ])
+
 if __name__=="__main__":
     n=int(sys.argv[1]); e=EPS[n]
     sys.argv=[sys.argv[0]]+sys.argv[2:]

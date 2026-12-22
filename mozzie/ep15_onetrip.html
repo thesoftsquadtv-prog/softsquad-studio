@@ -1,0 +1,305 @@
+<!doctype html><html><head><style>@font-face{font-family:Hand;src:url(PatrickHand.ttf)}body{margin:0;background:#000}</style></head>
+<body><canvas id=c width=2160 height=3840></canvas>
+<script>const W = 1080, H = 1920, FPS = 24, DUR = 12.8;</script>
+<script src="helpers2.js"></script><script>
+// I Am Dougie ep15 "One Trip": Dougie refuses to make two trips. Outside: he waddles up loaded with six shopping bags on
+// his arms, keys in his teeth, smug. Inside: the key scritches, the door swings open, he steps in — THUNK, the bags wedge
+// him in the doorframe. Three shoves, red face, CU strain — POP! He shoots into the hall and lands on his butt holding
+// only the torn handles. "ta-daa" (one trip!). The bag jam collapses: CRASH, oranges roll, the egg box lands and flips
+// one egg high into the air... "!" ... it lands on his head (crack). Shaky thumbs-up, wilt.
+const fh = (a, b) => { const h = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return h - Math.floor(h); };   // non-boiling hash
+const YOLK = '#f4b42e', YOLK_D = '#d98a17', WHITE = '#fbf7e6', SHELL = '#f6efd9';
+const DX0 = 390, DX1 = 690, DY0 = 810, DY1 = 1480;   // the front-door opening (seen from inside)
+const FLOOR = 1480;
+
+// ---------- props ----------
+function eggShape(x, y, s = 1, a = 0){ const p = []; for (let i = 0; i <= 30; i++){ const u = i / 30 * Math.PI * 2; const k = 1 + 0.1 * Math.sin(u); p.push([x + (Math.cos(u) * 21 * s) * Math.cos(a) - (Math.sin(u) * 27 * s * k) * Math.sin(a), y + (Math.cos(u) * 21 * s) * Math.sin(a) + (Math.sin(u) * 27 * s * k) * Math.cos(a) - 4 * s]); } return p; }
+function egg(x, y, s = 1, a = 0){ const p = eggShape(x, y, s, a); fillPts(p, '#f7f0dc', 1);
+  ctx.save(); ctx.beginPath(); p.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath(); ctx.clip(); fillPts(circ(x + 10 * s, y + 8 * s, 22 * s, 26 * s), '#e3d5b2', 0.6); for (let k = 0; k < 7; k++) fillPts(circ(x + (fh(k, 3) - 0.5) * 28 * s, y + (fh(k, 4) - 0.5) * 40 * s, 1.6, 1.6), '#c9ad84', 0.5); fillPts(circ(x - 7 * s, y - 13 * s, 4 * s, 6 * s), '#fbf3e0', 0.7); ctx.restore();
+  sk(p, 2.8 * Math.min(1.3, s), true, 0.5); }
+function glop(x, y, rx, ry, seed, col, a = 0.96){ const p = []; for (let i = 0; i <= 26; i++){ const u = i / 26 * Math.PI * 2; const k = 0.8 + 0.22 * Math.sin(u * 3 + seed) + 0.1 * Math.sin(u * 7 + seed * 2); p.push([x + Math.cos(u) * rx * k, y + Math.sin(u) * ry * k]); } fillPts(p, col, a); return p; }
+// egg on his face/head, head-local coords (r 84): goo over the crown, round yolk on the brow with gravity drips, shell bits
+function eggHead(k, drip){
+  if (k <= 0) return;
+  const goo = (x, y, rx, ry, sd) => { ctx.save(); ctx.filter = 'blur(1.2px)'; glop(x, y, rx * k, ry * k, sd, '#e6dcb8', 1); glop(x - 1, y - 2, rx * k * 0.9, ry * k * 0.84, sd, WHITE, 1); ctx.restore();
+    ctx.save(); ctx.strokeStyle = '#ffffff'; ctx.lineCap = 'round'; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.arc(x - rx * 0.25 * k, y - ry * 0.15 * k, Math.min(rx, ry) * 0.45 * k, 3.6, 4.6); ctx.stroke(); ctx.restore(); };
+  goo(0, -84, 62, 22, 1); goo(-50, -60, 26, 22, 2); goo(52, -56, 22, 26, 3);
+  for (const [x, y, l] of [[-56, -44, 30 + drip * 20], [60, -36, 22], [-14, -66, 18]]){ ctx.save(); ctx.filter = 'blur(1px)'; const d = quad([x - 6, y], [x - 7, y + l * 0.6], [x, y + l], 6).concat(quad([x, y + l], [x + 7, y + l * 0.6], [x + 6, y], 6)); fillPts(d, WHITE, k); fillPts(circ(x, y + l, 6.5, 6.5), WHITE, k); ctx.restore(); }
+  const yp = circ(14, -70, 30 * k, 24 * k); fillPts(yp, YOLK, 1); sk(yp, 2.4, true, 0.3);
+  for (const [x, l] of [[6, 26 + drip * 22], [28, 14]]){ const run = quad([x - 7, -50], [x - 8, -50 + l * 0.6], [x, -50 + l], 6).concat(quad([x, -50 + l], [x + 8, -50 + l * 0.6], [x + 7, -50], 6)); fillPts(run, YOLK, 1); fillPts(circ(x, -50 + l, 7.5, 7.5), YOLK, 1); sk(circ(x, -50 + l, 7.5, 7.5, 0.2, 2.9), 1.6, false, 0.2); }
+  fillPts(circ(22, -64, 14, 9), YOLK_D, 0.3); fillPts(circ(6, -78, 8, 5), '#fff6cc', 0.9);
+  for (const [x, y, a] of [[-34, -96, 0.3], [64, -70, 1.1], [-74, -40, 2.2]]){ ctx.save(); ctx.translate(x, y); ctx.rotate(a); const sh = quad([-9, 2], [0, -7], [9, 2], 5).concat(quad([9, 2], [0, -1], [-9, 2], 5)); fillPts(sh, SHELL, 1); ctx.strokeStyle = '#9c8a68'; ctx.lineWidth = 1.2; ctx.beginPath(); sh.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath(); ctx.stroke(); ctx.restore(); } }
+
+// shopping bags: 0 white plastic + blue stripe (baguette + leek), 1 brown paper (cereal box + bottle), 2 orange plastic (oranges),
+// 3 white plastic + green stripe (toilet rolls), 4 brown paper (tins + bread), 5 blue plastic (EGG BOX on top)
+const BAGC = [['#f4f1e6', '#5b8fd0'], ['#c8955c', null], ['#f19a3e', '#fff0d8'], ['#f4f1e6', '#5aa86a'], ['#c8955c', null], ['#6fa6dd', '#e9f2fb']];
+function contents(kind, x, y, w){   // things poking out of the top of a bag (y = rim)
+  if (kind === 0){ const b = circ(x - 10, y - 46, 12, 52); ctx.save(); ctx.translate(x - 10, y - 30); ctx.rotate(-0.25); ctx.translate(-(x - 10), -(y - 30)); fillPts(b, '#d9a55e', 1); for (let i = 0; i < 3; i++) sk(seg([x - 18, y - 80 + i * 22], [x - 2, y - 72 + i * 22], 2), 1.6, false, 0.3); sk(b, 2.4, true, 0.5); ctx.restore();
+    for (const [dx, a] of [[14, 0.25], [20, 0.5], [8, 0.05]]){ const l = [[x + dx, y + 4], [x + dx + Math.sin(a) * 50 - 7, y - 60], [x + dx + Math.sin(a) * 58, y - 70], [x + dx + Math.sin(a) * 50 + 7, y - 58]]; fillPts(l, '#6aa84f', 1); sk(polyl(...l), 2, false, 0.4); } }
+  if (kind === 1){ const bx = [[x - 26, y + 6], [x + 6, y + 6], [x + 6, y - 62], [x - 26, y - 62]]; fillPts(bx, '#d9493c', 1); fillPts([[x - 22, y - 48], [x + 2, y - 48], [x + 2, y - 30], [x - 22, y - 30]], '#ffd36b', 1); sk(polyl(...bx, bx[0]), 2.4);
+    const bt = [[x + 12, y + 4], [x + 28, y + 4], [x + 28, y - 34], [x + 23, y - 46], [x + 23, y - 58], [x + 17, y - 58], [x + 17, y - 46], [x + 12, y - 34]]; fillPts(bt, '#4f8a5b', 1); sk(polyl(...bt, bt[0]), 2.2); }
+  if (kind === 2){ for (const [dx, dy] of [[-16, -8], [8, -12], [-2, -26], [20, -2]]){ const o = circ(x + dx, y + dy, 17, 16); fillPts(o, '#f08a24', 1); sk(o, 2.2, true, 0.4); fillPts(circ(x + dx - 5, y + dy - 6, 4, 3), '#ffd08a', 0.9); } }
+  if (kind === 3){ for (const dx of [-14, 12]){ const r = [[x + dx - 13, y + 4], [x + dx + 13, y + 4], [x + dx + 13, y - 34], [x + dx - 13, y - 34]]; fillPts(r, '#fbfbf6', 1); sk(polyl(...r, r[0]), 2.2); sk(circ(x + dx, y - 34, 13, 4), 1.8, false, 0.3); fillPts(circ(x + dx, y - 34, 4, 1.5), '#b8b2a2', 1); } }
+  if (kind === 4){ const lf = circ(x + 8, y - 22, 26, 22, Math.PI, Math.PI * 2.04); lf.push([x + 34, y + 4], [x - 18, y + 4]); fillPts(lf, '#d8a868', 1); sk(lf, 2.4, true, 0.5);
+    const tn = [[x - 26, y + 4], [x - 4, y + 4], [x - 4, y - 30], [x - 26, y - 30]]; fillPts(tn, '#b9c2c9', 1); fillPts([[x - 26, y - 22], [x - 4, y - 22], [x - 4, y - 10], [x - 26, y - 10]], '#c9473a', 1); sk(polyl(...tn, tn[0]), 2.2); }
+  if (kind === 5) eggBox(x, y - 14, 0, 0); }
+function eggBox(x, y, a, open, missing = 0){   // grey card egg box, 2 x 3; open 0..1 lifts the lid back
+  ctx.save(); ctx.translate(x, y); ctx.rotate(a);
+  const base = [[-40, -10], [40, -10], [36, 14], [-36, 14]]; fillPts(base, '#bdb7a6', 1);
+  for (let i = 0; i < 3; i++) fillPts(circ(-26 + i * 26, 8, 11, 7), '#a8a190', 1);
+  if (open > 0){ for (let i = 0; i < 3; i++) if (!(missing && i === 1)) egg(-26 + i * 26, -12, 0.55); }
+  sk(polyl(...base, base[0]), 2.4);
+  const lid = open > 0 ? [[-40, -10], [40, -10], [42 - 4 * open, -10 - 34 * (1 - open) - 26 * open], [-42 + 4 * open, -10 - 34 * (1 - open) - 26 * open]] : [[-40, -10], [40, -10], [36, -34], [-36, -34]];
+  if (open > 0){ const lid2 = lid.map(p => [p[0], p[1] - (p[1] + 10) * 0.1]); fillPts(lid2.map(p => [p[0], -10 - (p[1] + 10) * -0.0 - 0]), '#cfc9b8', 0); }
+  if (open <= 0){ fillPts(lid, '#cfc9b8', 1); for (const dx of [-24, 0, 24]) sk(quad([dx - 10, -14], [dx, -38], [dx + 10, -14], 4), 1.8, false, 0.3); sk(polyl(...lid, lid[0]), 2.4); }
+  else { const fl = [[-40, -10], [40, -10], [40, -10 - 38 * open], [-40, -10 - 38 * open]].map(p => [p[0], p[1] + (p[1] + 10) * 0.6 * open * 0]); const lb = [[-40, 14], [40, 14], [40, 14 + 30 * open], [-40, 14 + 30 * open]]; fillPts(lb, '#cfc9b8', 1); sk(polyl(...lb, lb[0]), 2.2); for (const dx of [-24, 0, 24]) sk(circ(dx, 14 + 15 * open, 9, 8 * open + 1), 1.6, false, 0.3); }
+  ctx.restore(); }
+function bag(x, y, kind, o = {}){   // x,y = where the handles hang over the arm; o: {w, h, a, sq, noHandles, torn}
+  const w = (o.w || 76) * (1 - (o.sq || 0)), h = o.h || 104, [col, stripe] = BAGC[kind];
+  ctx.save(); ctx.translate(x, y); ctx.rotate(o.a || 0);
+  const rim = 26;
+  if (!o.empty) contents(kind, 0, rim + 6, w);
+  const paper = kind === 1 || kind === 4;
+  const body = paper ? [[-w * 0.46, rim], [w * 0.46, rim], [w * 0.5, rim + h], [-w * 0.5, rim + h]]
+    : quad([-w * 0.44, rim], [-w * 0.62, rim + h * 0.6], [-w * 0.38, rim + h], 8).concat(quad([-w * 0.38, rim + h], [0, rim + h + 10], [w * 0.38, rim + h], 6), quad([w * 0.38, rim + h], [w * 0.62, rim + h * 0.6], [w * 0.44, rim], 8));
+  fillPts(body, col, 1);
+  ctx.save(); ctx.beginPath(); body.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.clip();
+  if (stripe) fillPts([[-w, rim + h * 0.38], [w, rim + h * 0.38], [w, rim + h * 0.5], [-w, rim + h * 0.5]], stripe, 1);
+  fillPts([[w * 0.15, rim], [w, rim], [w, rim + h + 20], [w * 0.15, rim + h + 20]], '#000', 0.1);
+  if (!paper) for (const fx of [-0.2, 0.18]) sk(quad([w * fx, rim + 8], [w * fx + 8, rim + h * 0.5], [w * fx - 2, rim + h - 10], 5), 1.4, false, 0.3);
+  else { sk(seg([-w * 0.3, rim + 4], [-w * 0.34, rim + h - 4], 3), 1.2, false, 0.2); }
+  ctx.restore();
+  sk(body, 2.6, true, 0.5);
+  if (!o.noHandles){ const hc = paper ? '#a8773f' : col;
+    for (const sd of [-1, 1]){ const hp = quad([sd * w * 0.3, rim + 2], [sd * w * 0.32, -8], [sd * 5, -14], 6); ctx.save(); ctx.lineCap = 'round'; ctx.strokeStyle = INK; ctx.lineWidth = 9; ctx.beginPath(); hp.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke(); ctx.strokeStyle = hc; ctx.lineWidth = 4.5; ctx.stroke(); ctx.restore(); } }
+  ctx.restore(); }
+// torn handle loops hanging from a mitt (world point), swinging a little
+function tornHandles(hx, hy, t, n = 3, s = 1){
+  for (let i = 0; i < n; i++){ const col = [BAGC[0][0], BAGC[2][0], BAGC[5][0]][i], a = Math.sin(t * 5 + i * 1.7) * 0.15 + (i - 1) * 0.25, L = (54 + i * 10) * s;
+    const p0 = [hx + (i - 1) * 6 * s, hy + 8 * s]; const lp = quad([p0[0] - 10 * s, p0[1]], [p0[0] + Math.sin(a) * L - 14 * s, p0[1] + L], [p0[0] + Math.sin(a) * L + 4 * s, p0[1] + L * 1.05], 6).concat(quad([p0[0] + Math.sin(a) * L + 4 * s, p0[1] + L * 1.05], [p0[0] + Math.sin(a) * L + 22 * s, p0[1] + L * 0.9], [p0[0] + 10 * s, p0[1]], 6));
+    ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = INK; ctx.lineWidth = 9 * s; ctx.beginPath(); lp.forEach((q, j) => j ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.stroke(); ctx.strokeStyle = col; ctx.lineWidth = 4.5 * s; ctx.stroke(); ctx.restore();
+    // ragged torn ends at the bottom of each loop
+    const e = lp[6]; for (const dx of [-8, 0, 8]) sk(seg([e[0] + dx * s, e[1]], [e[0] + dx * s + 3, e[1] + 10 * s], 1), 1.6, false, 0.3); } }
+function keys(x, y, a){   // a key ring with two keys dangling (from his teeth or lying on the floor)
+  ctx.save(); ctx.translate(x, y); ctx.rotate(a);
+  sk(circ(0, 12, 11, 11), 3.2, true, 0.3);
+  for (const [ang, col] of [[0.35, '#e0b84a'], [-0.3, '#c9ccd1']]){ ctx.save(); ctx.translate(0, 22); ctx.rotate(ang);
+    const k = [[-5, 0], [5, 0], [5, 30], [9, 34], [5, 38], [9, 42], [5, 46], [-5, 46]]; fillPts(circ(0, -4, 10, 10), col, 1); sk(circ(0, -4, 10, 10), 2.2, true, 0.3); fillPts(k, col, 1); sk(polyl(...k, k[0]), 2.2, false, 0.3); ctx.restore(); }
+  ctx.restore(); }
+
+// ---------- sets ----------
+function outsideFront(t){   // the street side: brick terrace front at dusk, warm window, snow on the pavement
+  const sky = ctx.createLinearGradient(0, 0, 0, 900); sky.addColorStop(0, '#2c3556'); sky.addColorStop(1, '#8a7c9a'); ctx.fillStyle = sky; ctx.fillRect(-200, -200, 1500, 1200);
+  fillPts([[-200, 700], [1300, 700], [1300, 1500], [-200, 1500]], '#a8604a', 1);
+  for (let r = 0; r < 26; r++){ const y = 712 + r * 30; sk(seg([-200, y], [1300, y], 12), 1.2, false, 0.4); for (let c = 0; c < 18; c++){ const x = -200 + c * 90 + (r % 2) * 45; sk(seg([x, y], [x, y + 30], 1), 1, false, 0.2); } }
+  fillPts([[-200, 700], [1300, 700], [1300, 720], [-200, 720]], '#7a4434', 1);
+  // window with warm light + a little tree inside, snowy sill
+  const wn = [[640, 880], [960, 880], [960, 1220], [640, 1220]]; const g = ctx.createLinearGradient(0, 880, 0, 1220); g.addColorStop(0, '#ffd690'); g.addColorStop(1, '#f2a85a'); ctx.fillStyle = g; ctx.beginPath(); wn.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.fill();
+  const tr = [[800, 1010], [850, 1200], [750, 1200]]; fillPts(tr, '#4f7a4a', 1); sk(polyl(...tr, tr[0]), 2.4); for (const [bx, by, c] of [[790, 1100, '#e0473a'], [818, 1150, '#ffd36b'], [772, 1170, '#5b8fd0']]) fillPts(circ(bx, by, 7, 7), c, 1);
+  fillPts([[620, 860], [980, 860], [980, 880], [620, 880]], '#efe6d6', 1); sk(polyl([620, 860], [980, 860], [980, 880], [620, 880], [620, 860]), 2.4);
+  for (const x of [800]) sk(seg([x, 880], [x, 1220], 4), 6); sk(seg([640, 1050], [960, 1050], 4), 6); sk(polyl(...wn, wn[0]), 3.4);
+  const sill = [[620, 1220], [980, 1220], [990, 1246], [610, 1246]]; fillPts(sill, '#efe6d6', 1); sk(polyl(...sill, sill[0]), 2.4);
+  fillPts(quad([616, 1222], [800, 1196], [984, 1222], 10), '#f4f7fb', 1);
+  // the edge of the front door at the right (where he's heading)
+  fillPts([[1010, 760], [1300, 760], [1300, 1500], [1010, 1500]], '#efe6d6', 1); fillPts([[1036, 790], [1300, 790], [1300, 1500], [1036, 1500]], '#3f6b57', 1); sk(polyl([1010, 1500], [1010, 760], [1300, 760]), 3); sk(polyl([1036, 1500], [1036, 790], [1300, 790]), 3);
+  // pavement with snow
+  fillPts([[-200, 1500], [1300, 1500], [1300, 2300], [-200, 2300]], '#dfe6f0', 1); fillPts([[-200, 1500], [1300, 1500], [1300, 1530], [-200, 1530]], '#b9c3d4', 1); sk(seg([-200, 1500], [1300, 1500], 12), 2.6);
+  ctx.save(); ctx.filter = 'blur(14px)'; fillPts(circ(800, 1560, 220, 26), '#ffd690', 0.2); ctx.restore();
+  for (let i = 0; i < 70; i++){ const x = fh(i, 1) * 1300 - 100, sp = 60 + fh(i, 2) * 60, y = ((fh(i, 3) * 2000 + t * sp) % 2000) - 100; fillPts(circ(x + Math.sin(t * 2 + i) * 8, y, 3 + fh(i, 4) * 3, 3 + fh(i, 4) * 3), '#ffffff', 0.85); } }
+
+function outsideView(t){   // what you see through the open door: dusk sky, snowy street, far houses, falling snow
+  const sky = ctx.createLinearGradient(0, DY0, 0, 1380); sky.addColorStop(0, '#2c3556'); sky.addColorStop(1, '#9a86a0'); ctx.fillStyle = sky; ctx.fillRect(DX0, DY0, DX1 - DX0, DY1 - DY0);
+  fillPts([[DX0, 1200], [460, 1160], [460, 1120], [520, 1090], [580, 1120], [580, 1180], [640, 1150], [700, 1180], [700, 1390], [DX0, 1390]], '#3b4258', 1);
+  for (const [x, y] of [[420, 1250], [500, 1210], [600, 1240], [660, 1290]]) fillPts([[x, y], [x + 22, y], [x + 22, y + 28], [x, y + 28]], '#ffcf7a', 0.9);
+  fillPts([[DX0, 1370], [DX1, 1365], [DX1, DY1], [DX0, DY1]], '#dfe6f0', 1); fillPts([[DX0, 1440], [DX1, 1440], [DX1, DY1], [DX0, DY1]], '#c9d2e0', 1);
+  for (let i = 0; i < 26; i++){ const x = DX0 + fh(i, 7) * 300, y = DY0 + ((fh(i, 8) * 700 + t * (50 + fh(i, 9) * 40)) % 680); fillPts(circ(x, y, 3, 3), '#fff', 0.8); } }
+
+function hallBack(t){   // the hall wall with the door opening punched out, then the floor
+  ctx.save(); ctx.beginPath(); ctx.rect(-300, -300, 1700, FLOOR + 300); ctx.rect(DX0, DY0, DX1 - DX0, DY1 - DY0); ctx.clip('evenodd');
+  ctx.fillStyle = '#efe3c8'; ctx.fillRect(-300, -300, 1700, FLOOR + 300);
+  ctx.globalAlpha = 0.18; for (let x = -280; x < 1400; x += 64) { ctx.fillStyle = '#d8c7a4'; ctx.fillRect(x, -300, 22, FLOOR + 300); } ctx.globalAlpha = 1;
+  ctx.save(); ctx.filter = 'blur(30px)'; fillPts(circ(880, 1040, 240, 200), '#ffd38a', 0.28); ctx.restore();
+  fillPts([[-300, 1436], [1400, 1436], [1400, FLOOR], [-300, FLOOR]], '#fbf8ef', 1); sk(seg([-300, 1436], [DX0 - 30, 1436], 8), 2.2); sk(seg([DX1 + 30, 1436], [1400, 1436], 8), 2.2);
+  ctx.restore();
+  // architrave round the opening
+  const ar = [[DX0 - 30, DY1], [DX0 - 30, DY0 - 30], [DX1 + 30, DY0 - 30], [DX1 + 30, DY1], [DX1, DY1], [DX1, DY0], [DX0, DY0], [DX0, DY1]]; fillPts(ar, '#fbf8ef', 1); sk(polyl(...ar, ar[0]), 3);
+  // floorboards converging to the vanishing point
+  fillPts([[-300, FLOOR], [1400, FLOOR], [1400, 2400], [-300, 2400]], '#b9875a', 1);
+  for (let i = -10; i <= 10; i++){ const x0 = 540 + i * 70; const dx = (x0 - 540) * 2.6; sk(seg([x0, FLOOR], [540 + dx, 2400], 4), 1.6, false, 0.3); }
+  for (const y of [1560, 1680, 1850, 2080]) { ctx.save(); ctx.globalAlpha = 0.5; sk(seg([-300, y], [1400, y], 10), 1.2, false, 0.4); ctx.restore(); }
+  sk(seg([-300, FLOOR], [1400, FLOOR], 12), 2.6);
+  // threshold strip + doormat
+  fillPts([[DX0, FLOOR], [DX1, FLOOR], [DX1 + 8, FLOOR + 10], [DX0 - 8, FLOOR + 10]], '#d6b46a', 1);
+  const mat = [[410, 1500], [670, 1500], [700, 1580], [380, 1580]]; fillPts(mat, '#8c6a43', 1); fillPts([[422, 1508], [658, 1508], [684, 1572], [396, 1572]], '#a5825a', 1); sk(polyl(...mat, mat[0]), 2.6);
+  ctx.save(); ctx.font = '30px Hand'; ctx.textAlign = 'center'; ctx.fillStyle = '#5a3f22'; ctx.fillText('WELCOME', 540, 1550); ctx.restore();
+  // coat hooks + coat + scarf on the left, radiator + framed picture on the right
+  fillPts([[90, 980], [260, 980], [260, 1000], [90, 1000]], '#8a6a4a', 1); sk(polyl([90, 980], [260, 980], [260, 1000], [90, 1000], [90, 980]), 2.2);
+  const coat = [[120, 990], [190, 990], [214, 1290], [100, 1300]]; fillPts(coat, '#5c6f8a', 1); sk(polyl(...coat, coat[0]), 2.6); sk(seg([155, 1000], [158, 1290], 4), 1.6, false, 0.3);
+  const scarf = [[200, 992], [228, 992], [236, 1200], [214, 1210]]; fillPts(scarf, '#c94b3a', 1); for (let i = 0; i < 5; i++) sk(seg([204, 1030 + i * 36], [232, 1034 + i * 36], 2), 1.4, false, 0.2); sk(polyl(...scarf, scarf[0]), 2.4);
+  const rad = [[790, 1260], [970, 1260], [970, 1410], [790, 1410]]; fillPts(rad, '#f6f4ee', 1); for (let i = 1; i < 9; i++) sk(seg([790 + i * 20, 1266], [790 + i * 20, 1404], 2), 1.6, false, 0.3); sk(polyl(...rad, rad[0]), 2.6);
+  const pic = [[810, 1020], [950, 1020], [950, 1150], [810, 1150]]; fillPts(pic, '#c9a06a', 1); fillPts([[826, 1036], [934, 1036], [934, 1134], [826, 1134]], '#9fc3d8', 1); fillPts([[826, 1100], [870, 1064], [900, 1090], [934, 1070], [934, 1134], [826, 1134]], '#6a9a5a', 1); sk(polyl(...pic, pic[0]), 2.6); sk(quad([840, 1020], [880, 990], [920, 1020], 6), 1.6); }
+// the door leaf (hinged on the left jamb, swinging in toward us and back against the left wall); k 0 shut .. 1 open
+function doorLeaf(k, sil){
+  const fx = lerp(DX1, 300, k), up = 52 * Math.sin(Math.min(1, k) * Math.PI * 0.5) * (k > 0.5 ? 1 : k * 2);
+  const M = (u, v) => { const x = lerp(DX0, fx, u), top = DY0 - up * u, bot = DY1 + up * u; return [x, lerp(top, bot, v)]; };
+  const leaf = [M(0, 0), M(1, 0), M(1, 1), M(0, 1)]; fillPts(leaf, '#3f6b57', 1);
+  const panel = (u0, v0, u1, v1, col, a = 1) => { const p = [M(u0, v0), M(u1, v0), M(u1, v1), M(u0, v1)]; fillPts(p, col, a); sk(polyl(...p, p[0]), 2, false, 0.4); return p; };
+  const g1 = panel(0.1, 0.06, 0.46, 0.4, '#cbd8e2'), g2 = panel(0.54, 0.06, 0.9, 0.4, '#cbd8e2');
+  if (sil > 0) for (const g of [g1, g2]){ ctx.save(); ctx.beginPath(); g.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.clip(); ctx.filter = 'blur(10px)';
+    fillPts(circ(540, 900, 70, 74), '#4a5260', 0.75 * sil); fillPts([[330, 1010], [750, 1010], [770, 1140], [310, 1140]], '#4a5260', 0.7 * sil); fillPts(circ(540, 1060, 120, 90), '#4a5260', 0.75 * sil); ctx.filter = 'none'; ctx.restore(); }
+  panel(0.1, 0.5, 0.46, 0.92, '#386050'); panel(0.54, 0.5, 0.9, 0.92, '#386050');
+  if (k < 0.6){ const lb = panel(0.34, 0.44, 0.66, 0.47, '#caa550'); const kb = M(0.9, 0.52), lp2 = M(0.9, 0.47); const pl = [[lp2[0] - 9, lp2[1] - 20], [lp2[0] + 9, lp2[1] - 20], [lp2[0] + 9, lp2[1] + 14], [lp2[0] - 9, lp2[1] + 14]]; fillPts(pl, '#caa550', 1); sk(polyl(...pl, pl[0]), 2, false, 0.3); fillPts(circ(lp2[0], lp2[1] - 6, 3.5, 3.5), INK, 1); fillPts([[lp2[0] - 1.8, lp2[1] - 5], [lp2[0] + 1.8, lp2[1] - 5], [lp2[0] + 2.5, lp2[1] + 4], [lp2[0] - 2.5, lp2[1] + 4]], INK, 1); fillPts(circ(kb[0], kb[1], 13 * (1 - k * 0.6), 13), '#d8b45a', 1); sk(circ(kb[0], kb[1], 13 * (1 - k * 0.6), 13), 2.2, true, 0.3); }
+  if (k > 0.5) fillPts(leaf, '#000', 0.12 * (k - 0.5) * 2);
+  sk(polyl(...leaf, leaf[0]), 3); }
+
+// ---------- Dougie ----------
+const ARMSB = [[[-165, -335], [-245, -305]], [[165, -335], [245, -305]]];   // arms out to the sides, bags hung along them
+const BAGL = [[-0.55, 0], [-1, 0], [-1, 0.6]];   // [side*, along]: on the upper arm, at the elbow, on the forearm
+function armPt(arm, side, which){ const S = [side * 44, -366], E = arm[0], Hd = arm[1];
+  if (which === 0) return lerp2(S, E, 0.6); if (which === 1) return E; return lerp2(E, Hd, 0.62); }
+function doug(x, fy, o){
+  const s = o.s || 1;
+  ctx.save(); ctx.translate(x, fy); ctx.scale(s, s); ctx.rotate(o.tilt || 0); ctx.scale(1 - (o.sq || 0) * 0.45, 1 + (o.sq || 0));
+  stick({neck: [0, -390], hip: [6, -150], legs: o.legs || [[[-40, -80], [-54, 0]], [[50, -80], [50, 0]]], arms: o.arms || ARMSB});
+  head(0, -470, 84, o.face);
+  if (o.keys) keys(2, -470 + 50, Math.sin((o.t || 0) * 9) * 0.15);
+  if (o.bags){ const arms = o.arms || ARMSB; [[0, -1, [0, 1, 2]], [1, 1, [3, 4, 5]]].forEach(([ai, side, kinds]) => { [2, 1, 0].forEach(wh => { const p = armPt(arms[ai], side, wh); const kd = kinds[wh];
+    bag(p[0], p[1], kd, {a: (o.sway || 0) * Math.sin((o.t || 0) * 7 + kd) + side * 0.04, sq: wh === 0 ? (o.squash || 0) : 0}); }); }); }
+  ctx.restore(); }
+const lerp2 = (a, b, k) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k)];
+function dougSit(x, fy, o){ const s = o.s || 1; ctx.save(); ctx.translate(x, fy); ctx.scale(s, s); ctx.rotate(o.tilt || 0); ctx.scale(1 - (o.sq || 0) * 0.45, 1 + (o.sq || 0));
+  stick({neck: [0, -300], hip: [8, -62], legs: [[[-80, -60], [-170, -14]], [[96, -60], [186, -14]]], arms: o.arms});
+  head(0, -380, 84, o.face);
+  if (o.egg > 0){ ctx.save(); ctx.translate(0, -380); eggHead(o.egg, o.drip || 0); ctx.restore(); }
+  ctx.restore(); }
+function fist(h, wilt = 0, s = 1){ const [x, y] = h; ctx.save(); ctx.translate(x, y); ctx.scale(s, s); const f = circ(2, 4, 25, 28); fillPts(f, SKIN, 1); sk(f, 3, true);
+  for (let i = 0; i < 3; i++){ const yy = -6 + i * 12; sk(quad([4, yy], [22, yy + 3], [26, yy + 8], 4), 1.8, false, 0.4); }
+  tube(quad([-12, -12], [-16 - wilt * 24, -30 + wilt * 22], [-8 - wilt * 34, -42 + wilt * 38], 6), 16, SKIN); ctx.restore(); }
+function word(txt, x, y, a, sz, t, t0, col = '#ffd36b'){ ctx.save(); ctx.translate(x, y); ctx.rotate(a); const s = 1 + 0.25 * Math.exp(-(t - t0) * 10); ctx.scale(s, s); ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.font = sz + 'px Hand'; ctx.strokeStyle = INK; ctx.lineWidth = sz * 0.11; ctx.strokeText(txt, 0, 0); ctx.fillStyle = col; ctx.fillText(txt, 0, 0); ctx.restore(); }
+function bang(x, y, t, t0, rot = 0.3){ ctx.save(); ctx.translate(x, y); ctx.rotate(rot); const s = 1 + 0.3 * Math.exp(-(t - t0) * 12); ctx.scale(s, s); ctx.textAlign = 'center'; ctx.font = '96px Hand'; ctx.lineJoin = 'round'; ctx.strokeStyle = INK; ctx.lineWidth = 10; ctx.strokeText('!', 0, 0); ctx.fillStyle = '#ffd36b'; ctx.fillText('!', 0, 0); ctx.restore(); }
+const bounce = (t, t0, amp, k = 7) => t > t0 ? amp * Math.exp(-(t - t0) * k) * Math.cos((t - t0) * 22) : 0;
+
+// ---------- the film ----------
+const TIN = 1.6, TS1 = 1.85, TS2 = 2.15, TCLICK = 2.45, TOPEN = 2.5, TSTEP = 3.2, TSTUCK = 3.42, SHOVES = [4.0, 4.45, 4.85], TCU = 5.15, TPOP = 5.75, TLAND = 6.05, TKEYS = 6.3, TTADA = 6.4,
+      TFALL = 7.0, TCRASH = 7.22, TE0 = 7.3, TE1 = 8.5, TTH = 9.1, TWILT = 10.7;
+const SITX = 540, SITY = 1770, SITS = 1.14;
+const SHOTS = [[0, 470, 1150, 1.08], [TIN, 540, 1170, 1.08], [TCU, 0, 0, 2.3, 'face'], [TPOP, 540, 1320, 1.1]];
+// the wedged bags in the doorway after he pops out, and where each lands on the hall floor [jx, jy, ja, fx, fy, fa]
+const JAM = [[455, 1300, -0.1, 380, 1600, -1.3, 0], [520, 1250, 0.05, 470, 1630, 1.4, 2], [600, 1290, -0.05, 610, 1590, -1.2, 3], [660, 1320, 0.12, 735, 1625, 1.3, 4], [430, 1210, 0.2, 300, 1640, 1.1, 1], [560, 1180, -0.15, 650, 1650, 0, 5]];
+const EGGBOX = [830, 1640];
+function eggPos(t){ const u = (t - TE0) / (TE1 - TE0); const a = 1800, b = -385 - a; const hx = SITX + 6, hy = SITY - 380 * SITS - 98 * SITS;
+  return [lerp(EGGBOX[0], hx, u), EGGBOX[1] - 40 + (a * u * u + b * u) * ((hy - (EGGBOX[1] - 40)) / -385), u * 9]; }
+function render(t0){
+  const frame = Math.round(t0 * FPS); const t = Math.floor(t0 * 12) / 12;   // on twos
+  BOIL = Math.floor(t * 6) % 3; SALT = 0;
+  let cam = SHOTS[0]; for (const s of SHOTS) if (t >= s[0]) cam = s;
+  let x = 540, fy = DY1, s = 1, sq = 0, arms = null, legs = null, face = {eyes: 'tired', mouth: 'flat', brow: -0.6, t, look: [0.4, 0]}, hasKeys = true, bagsOn = true, sway = 0.08, squash = 0;
+  let sit = false, sitArms = null, eggK = 0, drip = 0, thumbs = false, wilt = 0, door = 0, sil = 0, shake = 0, stuck = false;
+  // A: outside — he waddles up with every bag at once, keys in his teeth
+  if (t < TIN){ const k = Math.min(1, t / 1.15); x = lerp(150, 470, k); fy = 1500; const p = t * Math.PI * 2 * 2.1, wk = 1 - ss((t - 1.05) / 0.15);
+    fy -= Math.abs(Math.sin(p)) * 12 * wk; legs = [[[-40 + 8 * Math.sin(p) * wk, -80], [-54 + 30 * Math.sin(p) * wk, -Math.max(0, Math.sin(p)) * 22 * wk]], [[50 - 8 * Math.sin(p) * wk, -80], [50 - 30 * Math.sin(p) * wk, -Math.max(0, -Math.sin(p)) * 22 * wk]]];
+    face = {eyes: 'tired', mouth: 'flat', brow: -0.6, t, look: [1, 0]}; sway = 0.1; }
+  // B: inside — the silhouette in the frosted glass, the key scritching, click, the door swings open
+  if (t >= TIN && t < TSTEP){ sil = 1 - ss((t - TOPEN) / 0.15); door = ss((t - TOPEN) / 0.35); face = {eyes: 'tired', mouth: 'flat', brow: -0.6, t, look: [0, 0.3]}; sway = 0.03; }
+  // C: he steps in — THUNK, the bags wedge in the frame
+  if (t >= TSTEP && t < TPOP){ door = 1; const k = ss((t - TSTEP) / (TSTUCK - TSTEP)); fy = DY1 + 16 * k; s = 1 + 0.03 * k; stuck = t >= TSTUCK;
+    if (stuck){ arms = [[[-170, -330], [-250, -320]], [[170, -330], [250, -320]]]; squash = 0.22; sq = bounce(t, TSTUCK, 0.05); face = {eyes: 'wide', mouth: 'grit', brow: 1, t, look: [0, 0]};
+      let last = null; for (const sh of SHOVES) if (t >= sh) last = sh;
+      if (last){ const n = SHOVES.indexOf(last); sq = -0.05 * Math.exp(-(t - last) * 6) + bounce(t, last + 0.12, 0.04); fy = DY1 + 16 + 10 * Math.exp(-(t - last) * 5);
+        face = {eyes: n ? 'squint' : 'wide', mouth: 'grit', brow: 1, t, look: [0, 0], red: ss((t - SHOVES[0]) / 1.3), redA: 0.3, sweat: n >= 1 ? 0.8 : 0}; shake = Math.max(shake, win(t, last, last + 0.15, 0.03) * 0.5); }
+      if (t >= TCU) face = {eyes: 'squint', mouth: 'grit', brow: 1, t, look: [0, 0], red: 1, redA: 0.3, sweat: 1}; }
+    if (t < TSTUCK) face = {eyes: 'tired', mouth: 'flat', brow: -0.6, t, look: [0, 0.3]}; sway = 0.02; }
+  // D: POP — he shoots into the hall and lands on his butt with only the torn handles
+  if (t >= TPOP){ door = 1; bagsOn = false; hasKeys = false;
+    if (t < TLAND){ const k = ss((t - TPOP) / (TLAND - TPOP)); x = SITX; fy = lerp(DY1 + 16, SITY, k) - 120 * Math.sin(Math.PI * k); s = lerp(1.03, SITS, k);
+      arms = [[[-130, -420], [-170, -520]], [[130, -420], [170, -520]]]; legs = [[[-60, -90], [-80, -10]], [[60, -90], [80, -10]]]; face = {eyes: 'wide', mouth: 'o', brow: 1, t, look: [0, 0], red: 1 - k, redA: 0.3}; }
+    else { sit = true; sq = bounce(t, TLAND, 0.07); shake = Math.max(shake, win(t, TLAND, TLAND + 0.25, 0.03) * 0.6);
+      sitArms = [[[-120, -250], [-150, -170]], [[120, -250], [150, -170]]]; face = {eyes: 'cross', mouth: 'flat', brow: 0.6, t, look: [0, 0]};
+      if (t >= TTADA){ const k = ss((t - TTADA) / 0.25); sitArms = [[[-150 * k - 120 * (1 - k), -330], [-210 * k - 150 * (1 - k), lerp(-170, -470, k)]], [[150 * k + 120 * (1 - k), -330], [210 * k + 150 * (1 - k), lerp(-170, -470, k)]]];
+        face = {eyes: 'tired', mouth: 'smile', brow: -0.6, t, look: [0, -0.3]}; }
+      if (t >= TE0 + 0.15){ const ep = eggPos(Math.min(t, TE1)); face = {eyes: 'wide', mouth: 'o', brow: 1, t, look: [clamp((ep[0] - SITX) / 120, -1, 1), clamp((ep[1] - (SITY - 380 * SITS)) / 200, -1, 1)]};
+        sitArms = [[[-150, -330], [-200, -420]], [[150, -330], [200, -420]]]; }
+      if (t >= TE1){ eggK = ss((t - TE1) / 0.08); drip = ss((t - TE1 - 0.3) / 1.6); sq = bounce(t, TE1, 0.06); face = {eyes: 'closed', mouth: 'wobble', brow: 0.8, t, look: [0, 0]}; }
+      if (t >= TTH){ face = {eyes: 'tired', mouth: 'wobble', brow: 0.8, t, look: [0.2, 0]}; sitArms = [[[-150, -240], [-172, -340]], [[130, -200], [170, -130]]]; thumbs = true; wilt = 0.6 * ss((t - TWILT) / 0.4); } } }
+  shake = Math.max(shake, win(t, TSTUCK, TSTUCK + 0.2, 0.03) * 0.5, win(t, TPOP, TPOP + 0.2, 0.03) * 0.7, win(t, TCRASH, TCRASH + 0.3, 0.03) * 0.6);
+
+  // ---- camera ----
+  let cx = cam[1], cy = cam[2];
+  if (cam[4] === 'face'){ cx = x; cy = fy - 470 * s + 30; }
+  ctx.setTransform(2, 0, 0, 2, 0, 0);
+  ctx.translate(W / 2 + (hash(frame, 1) - 0.5) * 30 * shake, H / 2 + (hash(frame, 2) - 0.5) * 30 * shake);
+  ctx.scale(cam[3], cam[3]); ctx.translate(-cx, -cy);
+
+  if (t < TIN){
+    outsideFront(t);
+    fillPts(circ(x, 1504, 150, 20), '#7a8aa6', 0.4);
+    doug(x, fy, {arms: ARMSB, legs, face, keys: true, bags: true, sway, t});
+    if (t > 0.9 && t < 1.5) word('jingle', x + 30, fy - 300, 0.12, 34, t, 0.9);
+  } else {
+    // behind the wall plane: the street, him in the doorway, the bag jam
+    if (door > 0.01) outsideView(t);
+    if (!bagsOn && t < TFALL){ ctx.save(); ctx.beginPath(); ctx.rect(DX0, DY0, DX1 - DX0, DY1 - DY0); ctx.clip(); for (const j of JAM) bag(j[0], j[1] - 60, j[6], {a: j[2] + Math.sin(t * 30) * 0.02 * (t < TPOP + 0.3 ? 1 : 0), noHandles: true, sq: 0.12}); ctx.restore(); }
+    if (t >= TOPEN && t < TPOP){ fillPts(circ(x, fy + 4, 140, 16), '#5c4a36', 0.25);
+      doug(x, fy, {s, sq, arms, face, keys: hasKeys, bags: true, sway, squash, t}); }
+    hallBack(t);
+    // squashed bag bulges where the far bags press against the jambs
+    if (stuck){ for (const sd of [-1, 1]){ const jx = sd < 0 ? DX0 : DX1; for (const [y0, y1, d, c] of [[1120, 1290, 40, sd < 0 ? BAGC[1][0] : BAGC[4][0]], [1250, 1400, 32, sd < 0 ? BAGC[2][0] : BAGC[5][0]]]){ const b = quad([jx, y0], [jx - sd * (d + 6 * Math.sin(t * 20 + y0)), (y0 + y1) / 2], [jx, y1], 8); fillPts(b, c, 1); sk(b, 2.6); sk(quad([jx - sd * 4, y0 + 30], [jx - sd * d * 0.5, (y0 + y1) / 2], [jx - sd * 4, y1 - 30], 6), 1.4, false, 0.3); } } }
+    doorLeaf(door, sil);
+    // the hall: the jam topples onto the floor and spills
+    if (t >= TFALL){ for (const j of JAM){ const k = ss((t - TFALL - (j[6] % 3) * 0.04) / 0.22); const bx = lerp(j[0], j[3], k), by = lerp(j[1] - 60, j[4] - 70, k) - 60 * Math.sin(Math.PI * k), ba = lerp(j[2], j[5], k);
+      if (j[6] === 5){ if (k < 1) bag(bx, by, 5, {a: ba, noHandles: true}); else bag(bx, by, 5, {a: ba, noHandles: true, empty: true}); }
+      else bag(bx, by, j[6], {a: ba, noHandles: true, empty: k >= 1 && j[6] !== 1}); }
+      if (t >= TCRASH){ const u = t - TCRASH;
+        // oranges rolling out across the floor
+        for (let i = 0; i < 4; i++){ const dir = i % 2 ? 1 : -1, d = (120 + i * 70) * (1 - Math.exp(-u * 2.2)), ox = 470 + dir * d, oy = 1660 + i * 18; const o = circ(ox, oy, 17, 16); fillPts(o, '#f08a24', 1); sk(o, 2.2, true, 0.4); const ra = d / 17; fillPts(circ(ox + Math.cos(ra) * 7, oy + Math.sin(ra) * 6, 4, 3), '#ffd08a', 0.9); }
+        // a tin rolling right, a toilet roll unrolling left
+        { const d = 150 * (1 - Math.exp(-u * 1.8)); const tx = 760 + d, ty = 1660; const tn = circ(tx, ty, 16, 22); fillPts([[tx - 26, ty - 22], [tx, ty - 22], [tx, ty + 22], [tx - 26, ty + 22]], '#b9c2c9', 1); fillPts([[tx - 26, ty - 8], [tx, ty - 8], [tx, ty + 8], [tx - 26, ty + 8]], '#c9473a', 1); fillPts(tn, '#d5dbe0', 1); sk(tn, 2.2); sk(polyl([tx, ty - 22], [tx - 26, ty - 22], [tx - 26, ty + 22], [tx, ty + 22]), 2.2); }
+        { const d = 170 * (1 - Math.exp(-u * 1.6)); const rx = 330 - d, ry = 1690; {const sh = quad([330, ry + 18], [330 - d * 0.5, ry + 26], [rx, ry + 22], 8).concat(quad([rx, ry + 8], [330 - d * 0.5, ry + 12], [330, ry + 6], 8)); fillPts(sh, '#fbfbf6', 1); sk(sh, 1.6, true, 0.4); for (let q = 1; q < 6; q++){ const xx = lerp(330, rx, q / 6); sk(seg([xx, ry + 8], [xx, ry + 22], 2), 1, false, 0.1); } }
+          const rb = [[rx - 22, ry - 20], [rx + 22, ry - 20], [rx + 22, ry + 22], [rx - 22, ry + 22]]; fillPts(rb, '#fbfbf6', 1); fillPts([[rx + 6, ry - 20], [rx + 22, ry - 20], [rx + 22, ry + 22], [rx + 6, ry + 22]], '#000', 0.08); sk(polyl(...rb, rb[0]), 2.2); const tp = circ(rx, ry - 20, 22, 8); fillPts(tp, '#ffffff', 1); sk(tp, 2); fillPts(circ(rx, ry - 20, 8, 3), '#9c8f78', 1); }
+        // the egg box on the floor, lid flipped open, one egg gone
+        eggBox(EGGBOX[0], EGGBOX[1], -0.12, ss(u / 0.1), t >= TE0);
+        // cereal box + bottle + baguette + leek lying about
+        { const bx = [[230, 1700], [300, 1690], [306, 1736], [236, 1746]]; fillPts(bx, '#d9493c', 1); fillPts([[246, 1706], [290, 1700], [292, 1722], [248, 1728]], '#ffd36b', 1); sk(polyl(...bx, bx[0]), 2.4);
+          ctx.save(); ctx.translate(840, 1600); ctx.rotate(1.35); const b = circ(0, 0, 12, 52); fillPts(b, '#d9a55e', 1); for (let i = 0; i < 3; i++) sk(seg([-8, -30 + i * 22], [8, -22 + i * 22], 2), 1.6, false, 0.3); sk(b, 2.4, true, 0.5); ctx.restore(); } } }
+    if (t >= TCRASH && t < TCRASH + 0.6) word('CRASH', 520, 1560, -0.08, 64, t, TCRASH, '#ff8a70');
+    // the flying egg (drawn before him so it lands ON his head from above)
+    // him in the hall
+    if (t >= TPOP){ const O = {s, sq};
+      if (!sit){ fillPts(circ(x, Math.min(SITY, fy) + 6, 120 * s, 16), '#5c4a36', 0.25); doug(x, fy, {s, sq, arms, legs, face, t}); const hw = [x + arms[0][1][0] * s, fy + arms[0][1][1] * s], hw2 = [x + arms[1][1][0] * s, fy + arms[1][1][1] * s]; tornHandles(hw[0], hw[1], t, 3, s); tornHandles(hw2[0], hw2[1], t, 3, s); }
+      else { fillPts(circ(SITX + 8, SITY + 4, 230, 22), '#5c4a36', 0.28); dougSit(SITX, SITY, {s: SITS, sq, arms: sitArms, face, egg: eggK, drip});
+        if (!thumbs){ for (const a of sitArms){ const hw = [SITX + a[1][0] * SITS, SITY + a[1][1] * SITS]; tornHandles(hw[0], hw[1], t, 3, SITS); } }
+        else { const a = sitArms[0]; const hw0 = [SITX + a[1][0] * SITS, SITY + a[1][1] * SITS], hw = [hw0[0] + Math.sin(t * 44) * 3 * (1 - wilt), hw0[1]]; fist(hw, wilt, SITS); tornHandles(hw[0] - 4, hw[1] + 16, t, 3, SITS);
+          const b = sitArms[1]; tornHandles(SITX + b[1][0] * SITS, SITY + b[1][1] * SITS, t, 3, SITS);
+          if (wilt < 0.3){ ctx.save(); ctx.globalAlpha = Math.floor(t * 12) % 2 ? 1 : 0.4; for (const sd of [-1, 1]) sk(seg([hw[0] + sd * 44, hw[1] - 44], [hw[0] + sd * 58, hw[1] - 58], 1), 2, false, 0.2); ctx.restore(); } } } }
+    // keys flying out of his mouth and landing on the floor
+    if (t >= TPOP){ const k = Math.min(1, (t - TPOP) / (TKEYS - TPOP)); const kx = lerp(x, 760, k), ky = t < TKEYS ? lerp(DY1 - 400, 1830, k) - 260 * Math.sin(Math.PI * k) : 1830; keys(kx, ky - 30, t < TKEYS ? k * 9 : 1.4); }
+    if (t >= TE0 && t < TE1){ const [ex, ey, ea] = eggPos(t); egg(ex, ey, 1.35, ea); if (t - TE0 < 0.4) sk(seg([ex, ey + 40], [ex, ey + 90], 2), 2, false, 0.2); }
+    // sound words at their source
+    if (t >= TS1 && t < TS1 + 0.3) word('scritch', 640, 1170, 0.1, 34, t, TS1);
+    if (t >= TS2 && t < TS2 + 0.3) word('scritch', 650, 1120, -0.1, 34, t, TS2);
+    if (t >= TCLICK && t < TCLICK + 0.35) word('click!', 660, 1150, 0.05, 40, t, TCLICK);
+    if (t >= TSTUCK && t < TSTUCK + 0.5) { word('THUNK', DX0 - 10, 1120, -0.2, 50, t, TSTUCK, '#ff8a70'); word('THUNK', DX1 + 10, 1120, 0.2, 50, t, TSTUCK, '#ff8a70'); }
+    if (t >= TSTUCK + 0.08 && t < SHOVES[0]){ const hd = [x, fy - 470 * s]; bang(hd[0] + 130, hd[1] - 100, t, TSTUCK + 0.08); }
+    for (const sh of SHOVES) if (t >= sh && t < sh + 0.35 && t < TCU){ word('hnng', x - 160 + (SHOVES.indexOf(sh) % 2) * 320, fy - 640, 0, 40, t, sh); word('creak', 540, DY0 - 50, 0.04, 30, t, sh, '#e9dcc4'); }
+    if (t >= TPOP && t < TPOP + 0.45) word('POP!', 540, 1060, -0.1, 80, t, TPOP, '#ff8a70');
+    if (t >= TLAND && t < TLAND + 0.45) word('THUD', 300, 1840, 0.12, 48, t, TLAND);
+    if (t >= TKEYS && t < TKEYS + 0.4) word('tink', 820, 1790, 0.1, 30, t, TKEYS);
+    if (t >= TTADA + 0.1 && t < TFALL) word('ta-daa', SITX + 120, SITY - 380 * SITS - 150, 0.1, 50, t, TTADA + 0.1);
+    if (t >= TE0 + 0.2 && t < TE0 + 0.8) bang(SITX + 150, SITY - 380 * SITS - 120, t, TE0 + 0.2);
+    if (t >= TE1 && t < TE1 + 0.45) word('crack', SITX + 150, SITY - 380 * SITS - 150, 0.15, 44, t, TE1);
+  }
+
+  ctx.setTransform(2, 0, 0, 2, 0, 0);
+  ctx.save(); ctx.globalAlpha = 0.06; for (let i = 0; i < 400; i++){ ctx.fillStyle = i % 2 ? '#000' : '#fff'; ctx.fillRect(hash(i, 3) * W, hash(i, 5) * H, 2, 2); } ctx.restore();
+  ctx.save(); ctx.textAlign = 'center'; ctx.lineJoin = 'round';
+  const CAP = ['bro carried 6 bags in one trip', 'to save 30 seconds \u{1F62D}\u{1F6CD}\u{FE0F}'];
+  CAP.forEach((ln, i) => { const y = 200 + i * 86; ctx.font = "70px Hand, 'Noto Color Emoji'";
+    ctx.strokeStyle = '#1d1b1a'; ctx.lineWidth = 10; ctx.strokeText(ln, W / 2, y); ctx.fillStyle = '#fffdf4'; ctx.fillText(ln, W / 2, y); });
+  ctx.restore();
+  const f = ss((t0 - (DUR - 0.8)) / 0.8);
+  if (f > 0){ ctx.fillStyle = `rgba(0,0,0,${f})`; ctx.fillRect(0, 0, W, H); }
+}
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+window.R = t => { render(t); return 1; };
+document.fonts.load('40px Hand').then(() => { window.READY = 1; R(0); });
+</script></body></html>
