@@ -839,6 +839,23 @@ def _():
      endcard("How many gifts<br>still to buy? 😱","Drop your number 👇",numbers=False),
     ])
 
+@ep(47,"ep47-what-if-christmas-eve","What If You Could See How Excited Everyone Is for Christmas Morning? 🎄 #shorts",
+ "what if you could see how excited everyone is for christmas morning? 🎄 which one are you? 👇\n\nbe honest: how excited are YOU right now? drop your % below 💬\n\n#thesoftsquad #christmas #christmaseve #christmasmorning #relatable #whatif #animation #shorts",
+ ["christmas eve","christmas morning","christmas","excited","what if","relatable","the soft squad","animation"])
+def _():
+    L="🎄 Christmas morning hype"
+    return build([
+     wif_hook("What if you could see<br>how excited everyone is<br>for tomorrow? 🎄",
+        {"Milo":("95%",GRN),"Kemi":("110%",AMB),"Juno":("40%",PUR),"Amara":("80%",RED),"Toffee":("100%",TOF)},
+        prop=card("<small>tonight</small>🎄 Christmas Eve.<br>one more sleep",40),prop_w=580,tchip=(20,30)),
+     reveal("Milo","Milo: too cool for this?",L,"95%",GRN,95,sub="*“too old to get excited.”<br>alarm set for 5am*",moods=[[0,"happy"]]),
+     reveal("Amara","Amara: settling in?",L,"80%",RED,80,sub="*Christmas film marathon.<br>film number four*",moods=[[0,"popcorn"]]),
+     reveal("Juno","Juno: counting down?",L,"40%",PUR,40,sub="*lo-fi on, eyes closed.<br>calmest one here*",moods=[[0,"vibe"]]),
+     snowy(reveal("Kemi","Kemi: staying calm?",L,"30%",AMB,30,sub="*very calm... then:<br>“it's SNOWING!!” ❄️*",moods=[[0,"deadpan"],[2.0,"gasp"]],swap=(2.0,"110%",AMB,100),dur=4.8),2.0),
+     reveal("Toffee","Toffee: excited too?",L,"100%",TOF,100,sub="*tomorrow = so much<br>wrapping paper to attack*",moods=[[0,"spark"]]),
+     endcard("How excited<br>are you? 🎄","Drop your % 👇",numbers=False),
+    ])
+
 if __name__=="__main__":
     n=int(sys.argv[1]); e=EPS[n]
     sys.argv=[sys.argv[0]]+sys.argv[2:]

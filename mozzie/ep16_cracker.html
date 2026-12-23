@@ -1,0 +1,224 @@
+<!doctype html><html><head><style>@font-face{font-family:Hand;src:url(PatrickHand.ttf)}body{margin:0;background:#000}</style></head>
+<body><canvas id=c width=2160 height=3840></canvas>
+<script>const W = 1080, H = 1920, FPS = 24, DUR = 11.2;</script>
+<script src="helpers2.js"></script><script>
+// I Am Dougie ep16 "The Cracker" (Christmas Eve): Dougie has a Christmas cracker and nobody to pull it with. He holds it at his
+// chest, smug, and pulls — twice — it just stretches and springs back (boing). "!" — he bites one end and pulls the other with
+// both mitts: CU strain, red face... BANG at the middle of the cracker, right by his face: he lands on his butt, sooty, hair
+// smoking, holding half a cracker. The paper crown and the joke slip flew up out of it: the crown floats down onto his head
+// (fwip), the slip flutters into his hand. CU slip: "TIP: pull it with a friend :)". He drops the half (tok), shaky thumbs-up,
+// wilt — the crown slides down over one eye.
+const fh = (a, b) => { const h = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return h - Math.floor(h); };   // non-boiling hash
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const FLOOR = 1430, X0 = 560, FY = 1580;
+const CRK = '#c8392f', CRK_D = '#9e2a23', GOLD = '#e9c25a', CROWN = '#7cc47a';
+
+// ---------- room (ep09's living room without the table: warm wall, night window with snow, little lit tree) ----------
+function roomBG(t){
+  ctx.fillStyle = '#ece2c8'; ctx.fillRect(-400, -400, W + 800, H + 800);
+  ctx.save(); ctx.globalAlpha = 0.13; for (let i = 0; i < 70; i++){ const x = fh(i, 41) * 1400 - 150, y = fh(i, 43) * 1300 - 150; ctx.strokeStyle = '#8a8068'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 26, y - 30); ctx.stroke(); } ctx.restore();
+  fillPts([[-400, FLOOR], [1480, FLOOR], [1480, 2400], [-400, 2400]], '#c9b48c', 1);
+  for (let i = -8; i <= 8; i++) sk(seg([540 + i * 90, FLOOR], [540 + i * 260, 2300], 6), 1.5, false, 1.1);
+  sk(seg([-400, FLOOR], [1480, FLOOR], 14), 3);
+  fillPts([[-400, FLOOR - 26], [1480, FLOOR - 26], [1480, FLOOR], [-400, FLOOR]], '#ddd2b3', 1); sk(seg([-400, FLOOR - 26], [1480, FLOOR - 26], 14), 2.2);
+  const wx0 = 730, wx1 = 900, wy0 = 870, wy1 = 1130;
+  fillPts([[wx0, wy0], [wx1, wy0], [wx1, wy1], [wx0, wy1]], '#2c3654', 1);
+  for (let k = 0; k < 18; k++){ const x = wx0 + 10 + fh(k, 81) * (wx1 - wx0 - 20), y = wy0 + 10 + ((fh(k, 82) * 300 + t * 40) % (wy1 - wy0 - 20)); fillPts(circ(x, y, 3, 3), '#e8ecf6', 0.9); }
+  fillPts([[wx0, wy1 - 26], [wx1, wy1 - 26], [wx1, wy1], [wx0, wy1]], '#e8ecf6', 1);
+  sk(polyl([wx0, wy0], [wx1, wy0], [wx1, wy1], [wx0, wy1], [wx0, wy0]), 4); sk(seg([(wx0 + wx1) / 2, wy0], [(wx0 + wx1) / 2, wy1], 6), 3.4); sk(seg([wx0, (wy0 + wy1) / 2], [wx1, (wy0 + wy1) / 2], 6), 3.4);
+  fillPts([[wx0 - 16, wy1], [wx1 + 16, wy1], [wx1 + 16, wy1 + 18], [wx0 - 16, wy1 + 18]], '#ddd2b3', 1); sk(polyl([wx0 - 16, wy1], [wx1 + 16, wy1], [wx1 + 16, wy1 + 18], [wx0 - 16, wy1 + 18], [wx0 - 16, wy1]), 2.6);
+  // the little tree, on the floor at the left (pot on the floor line)
+  const tx = 250, ty = FLOOR + 40; ctx.save(); ctx.translate(tx, ty); ctx.scale(0.84, 0.84); ctx.translate(-tx, -ty);
+  fillPts([[tx - 34, ty - 70], [tx + 34, ty - 70], [tx + 26, ty], [tx - 26, ty]], '#b5683f', 1); sk(polyl([tx - 34, ty - 70], [tx + 34, ty - 70], [tx + 26, ty], [tx - 26, ty], [tx - 34, ty - 70]), 2.8);
+  fillPts(circ(tx, ty + 2, 60, 9), '#6b5f4a', 0.25);
+  for (let k = 0; k < 4; k++){ const y0 = ty - 80 - k * 140, w = 116 - k * 24; const tr = [[tx - w, y0], [tx, y0 - 220 + k * 10], [tx + w, y0]]; fillPts(tr, k % 2 ? '#3f7a4c' : '#468556', 1); sk(polyl(...tr), 3.2); }
+  for (let k = 0; k < 14; k++){ const u = fh(k, 91), y = ty - 120 - u * 490, half = (1 - u) * 86 + 14, x = tx + (fh(k, 92) - 0.5) * 1.6 * half; fillPts(circ(x, y, 9, 9), ['#e2553f', '#ffd36b', '#6fa8dc'][k % 3], 1); sk(circ(x, y, 9, 9), 1.8, true, 0.3); }
+  const st = []; for (let k = 0; k <= 10; k++){ const a = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? 14 : 32; st.push([tx + Math.cos(a) * r, ty - 720 + Math.sin(a) * r]); } fillPts(st, '#ffd36b', 1); sk(st, 2.6, true, 0.4); ctx.restore();
+  // a framed picture on the wall between tree and window
+  const px0 = 470, py0 = 900; fillPts([[px0, py0], [px0 + 130, py0], [px0 + 130, py0 + 100], [px0, py0 + 100]], '#9c7047', 1); fillPts([[px0 + 12, py0 + 12], [px0 + 118, py0 + 12], [px0 + 118, py0 + 88], [px0 + 12, py0 + 88]], '#cfe0e6', 1);
+  fillPts([[px0 + 12, py0 + 88], [px0 + 50, py0 + 46], [px0 + 80, py0 + 70], [px0 + 100, py0 + 54], [px0 + 118, py0 + 70], [px0 + 118, py0 + 88]], '#8fb08a', 1); sk(polyl([px0, py0], [px0 + 130, py0], [px0 + 130, py0 + 100], [px0, py0 + 100], [px0, py0]), 3);
+}
+
+// ---------- the cracker ----------
+// local frame: x along the cracker. Body -75..75 (centre at 0); necks nL / nR long; flares 36 long. part: 'all' | 'L' | 'R' (halves after the bang)
+function cracker(cx, cy, a, nL, nR, part = 'all'){
+  ctx.save(); ctx.translate(cx, cy); ctx.rotate(a);
+  const BH = 20, NH = 8, FL = 36;
+  const flare = sd => { const x0 = sd * (75 + (sd < 0 ? nL : nR)), x1 = x0 + sd * FL; const f = [[x0, -NH], [x1, -BH - 4], [x1, BH + 4], [x0, NH]]; fillPts(f, CRK, 1);
+    for (let i = 0; i < 4; i++) sk(seg([x0 + sd * 6, -NH + 2 + i * 4], [x1 - sd * 2, -BH + 4 + i * 12], 2), 1.2, false, 0.2);
+    const edge = []; for (let i = 0; i <= 8; i++) edge.push([x1 + (i % 2 ? -sd * 5 : 0), -BH - 4 + i * (2 * BH + 8) / 8]); sk(polyl([x0, -NH], [x1, -BH - 4]), 2.4); sk(edge, 2.2, false, 0.3); sk(polyl([x1, BH + 4], [x0, NH]), 2.4);
+    fillPts([[x0, NH - 3], [x1, BH], [x1, BH + 4], [x0, NH]], CRK_D, 0.6); };
+  const neck = sd => { const x0 = sd * 75, x1 = sd * (75 + (sd < 0 ? nL : nR)); const n = [[x0, -NH - 2], [x1, -NH], [x1, NH], [x0, NH + 2]]; fillPts(n, CRK, 1); fillPts([[x0, 3], [x1, 3], [x1, NH], [x0, NH + 2]], CRK_D, 0.7);
+    for (let i = 1; i < 4; i++){ const xx = lerp(x0, x1, i / 4); sk(seg([xx - sd * 3, -NH], [xx + sd * 3, NH], 1), 1.3, false, 0.2); }
+    sk(seg([x0, -NH - 2], [x1, -NH], 3), 2.4); sk(seg([x0, NH + 2], [x1, NH], 3), 2.4); };
+  const body = (xa, xb, rag) => { const b = [[xa, -BH], [xb, -BH], [xb, BH], [xa, BH]]; if (rag){ const r = []; for (let i = 0; i <= 6; i++) r.push([rag + (i % 2 ? 7 : -3) * Math.sign(rag || 1) * (xa < 0 ? 1 : -1), -BH + i * BH / 3]); }
+    fillPts(b, CRK, 1); fillPts([[xa, 6], [xb, 6], [xb, BH], [xa, BH]], CRK_D, 0.55); fillPts([[xa, -BH + 3], [xb, -BH + 3], [xb, -BH + 8], [xa, -BH + 8]], '#ffffff', 0.25);
+    const g0 = Math.max(xa, -16), g1 = Math.min(xb, 16); if (g1 > g0) fillPts([[g0, -BH], [g1, -BH], [g1, BH], [g0, BH]], GOLD, 1);
+    for (const sx of [-48, 46]) if (sx > xa + 8 && sx < xb - 8){ const st = []; for (let k = 0; k <= 10; k++){ const aa = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? 4 : 9; st.push([sx + Math.cos(aa) * r, -2 + Math.sin(aa) * r]); } fillPts(st, GOLD, 1); }
+    sk(seg([xa, -BH], [xb, -BH], 5), 2.8); sk(seg([xa, BH], [xb, BH], 5), 2.8); };
+  const ragEdge = (x, sd) => { const r = []; for (let i = 0; i <= 8; i++) r.push([x + (i % 2 ? sd * 8 : 0) + Math.sin(i * 2.3) * 2, -BH + i * BH / 4]); fillPts(r.concat([[x - sd * 6, BH], [x - sd * 6, -BH]]), CRK, 1); sk(r, 2.2, false, 0.3);
+    fillPts(circ(x - sd * 2, 0, 5, BH - 4), '#5a2a22', 0.35); };
+  if (part === 'all'){ neck(-1); neck(1); flare(-1); flare(1); body(-75, 75); sk(seg([-75, -BH], [-75, BH], 2), 2.6); sk(seg([75, -BH], [75, BH], 2), 2.6); }
+  if (part === 'L'){ neck(-1); flare(-1); body(-75, 0); sk(seg([-75, -BH], [-75, BH], 2), 2.6); ragEdge(0, 1); }
+  if (part === 'R'){ neck(1); flare(1); body(0, 75); sk(seg([75, -BH], [75, BH], 2), 2.6); ragEdge(0, -1); }
+  ctx.restore(); }
+// paper crown (tissue, zigzag top), centred at x,y = middle of its bottom edge
+function crown(x, y, a, s = 1){ ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.scale(s, s);
+  const p = [[-74, 0]]; for (let i = 0; i <= 8; i++) p.push([-74 + i * 148 / 8, i % 2 ? -50 : -24]); p.push([74, 0]);
+  fillPts(p, CROWN, 1); fillPts([[-74, -6], [74, -6], [74, 0], [-74, 0]], '#5fa85e', 1);
+  for (let i = 0; i < 5; i++) sk(seg([-60 + i * 30, -6], [-56 + i * 30, -30], 2), 1.1, false, 0.2);
+  sk(polyl(...p, p[0]), 2.6, false, 0.6); ctx.restore(); }
+// the joke slip: a small paper strip; text only readable in the CU
+function slip(x, y, a, s = 1, text = true){ ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.scale(s, s);
+  const r = [[-80, -30], [80, -30], [80, 30], [-80, 30]]; fillPts(r, '#fbf8ee', 1); sk(polyl(...r, r[0]), 2.2, false, 0.4);
+  if (text){ ctx.fillStyle = '#3a3330'; ctx.textAlign = 'center'; ctx.font = '25px Hand'; ctx.fillText('TIP: pull it with', 0, -4); ctx.fillText('a friend :)', 0, 22); }
+  ctx.restore(); }
+
+// ---------- Dougie ----------
+function doug(x, fy, o){
+  const s = o.s || 1;
+  ctx.save(); ctx.translate(x, fy); ctx.scale(s, s); ctx.rotate(o.tilt || 0); ctx.scale(1 - (o.sq || 0) * 0.45, 1 + (o.sq || 0));
+  stick({neck: [0, -390], hip: [6, -150], legs: o.legs || [[[-40, -80], [-54, 0]], [[50, -80], [50, 0]]], arms: o.arms});
+  head(o.hx || 0, -470, 84, o.face);
+  if (o.after){ o.after(); for (const a of o.arms) mitt(a[1], a[0]); }
+  ctx.restore(); }
+function dougSit(x, fy, o){ const s = o.s || 1; ctx.save(); ctx.translate(x, fy); ctx.scale(s, s); ctx.scale(1 - (o.sq || 0) * 0.45, 1 + (o.sq || 0));
+  stick({neck: [0, -300], hip: [8, -62], legs: [[[-80, -60], [-170, -14]], [[96, -60], [186, -14]]], arms: o.arms});
+  head(0, -380, 84, o.face);
+  if (o.smoke > 0){ ctx.save(); ctx.filter = 'blur(3px)'; ctx.lineCap = 'round'; for (const [x0, ph] of [[-20, 0], [6, 1.7], [30, 3.1]]){ ctx.strokeStyle = `rgba(110,104,98,${0.5 * o.smoke})`; ctx.lineWidth = 9; ctx.beginPath();
+      for (let i = 0; i <= 12; i++){ const u = i / 12, yy = -380 - 84 * 1.3 - u * 130, xx = x0 + Math.sin(u * 5 + ph + (o.t || 0) * 3) * 10 * u; i ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy); } ctx.stroke(); } ctx.restore(); }
+  if (o.crown){ const c = o.crown; crown(c[0], -380 - 46 + c[1], c[2]); }
+  if (o.after){ o.after(); }
+  ctx.restore(); }
+function fist(h, wilt = 0, s = 1){ const [x, y] = h; ctx.save(); ctx.translate(x, y); ctx.scale(s, s); const f = circ(2, 4, 25, 28); fillPts(f, SKIN, 1); sk(f, 3, true);
+  for (let i = 0; i < 3; i++){ const yy = -6 + i * 12; sk(quad([4, yy], [22, yy + 3], [26, yy + 8], 4), 1.8, false, 0.4); }
+  tube(quad([-12, -12], [-15 - wilt * 20, -24 + wilt * 16], [-9 - wilt * 26, -32 + wilt * 28], 6), 14, SKIN); ctx.restore(); }
+function word(txt, x, y, a, sz, t, t0, col = '#ffd36b'){ ctx.save(); ctx.translate(x, y); ctx.rotate(a); const s = 1 + 0.25 * Math.exp(-(t - t0) * 10); ctx.scale(s, s); ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.font = sz + 'px Hand'; ctx.strokeStyle = INK; ctx.lineWidth = sz * 0.11; ctx.strokeText(txt, 0, 0); ctx.fillStyle = col; ctx.fillText(txt, 0, 0); ctx.restore(); }
+function bang(x, y, t, t0, rot = 0.3){ ctx.save(); ctx.translate(x, y); ctx.rotate(rot); const s = 1 + 0.3 * Math.exp(-(t - t0) * 12); ctx.scale(s, s); ctx.textAlign = 'center'; ctx.font = '96px Hand'; ctx.lineJoin = 'round'; ctx.strokeStyle = INK; ctx.lineWidth = 10; ctx.strokeText('!', 0, 0); ctx.fillStyle = '#ffd36b'; ctx.fillText('!', 0, 0); ctx.restore(); }
+const bounce = (t, t0, amp, k = 7) => t > t0 ? amp * Math.exp(-(t - t0) * k) * Math.cos((t - t0) * 22) : 0;
+// the bang: a small hot flash + scalloped smoke puffs centred ON the cracker's middle, gold paper bits flying out
+function burst(x, y, u){ if (u < 0 || u > 1) return; const k = ss(u / 0.25), fade = 1 - ss((u - 0.55) / 0.45);
+  if (u < 0.3){ const fl = []; for (let i = 0; i <= 16; i++){ const a = i / 16 * Math.PI * 2, r = (i % 2 ? 30 : 70) * (0.6 + k * 0.6); fl.push([x + Math.cos(a) * r, y + Math.sin(a) * r]); } fillPts(fl, '#fff1b0', 1 - u / 0.3); }
+  { const P = []; for (let i = 0; i < 9; i++){ const a = i / 9 * Math.PI * 2 + 0.3, d = 40 + 50 * k, r = (34 + fh(i, 7) * 18) * (0.5 + k * 0.6); P.push([x + Math.cos(a) * d, y + Math.sin(a) * d * 0.8 - u * 30, r]); }
+    const cr = 60 + 50 * k, cy0 = y - u * 30; ctx.save(); ctx.globalAlpha = fade;
+    for (const [px, py, r] of P) fillPts(circ(px, py, r, r * 0.9), '#d9d2c4', 1); fillPts(circ(x, cy0, cr, cr * 0.82), '#d9d2c4', 1);
+    for (const [px, py, r] of P) sk(circ(px, py, r, r * 0.9), 2.6, true, 0.6);
+    for (const [px, py, r] of P) fillPts(circ(px, py, r * 0.84, r * 0.76), '#d9d2c4', 1); fillPts(circ(x, cy0, cr, cr * 0.82), '#d9d2c4', 1);
+    ctx.save(); ctx.beginPath(); circ(x, cy0, cr, cr * 0.82).forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); for (const [px, py, r] of P){ circ(px, py, r * 0.84, r * 0.76).forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); } ctx.clip();
+    ctx.filter = 'blur(10px)'; fillPts([[x - 200, cy0 + cr * 0.35], [x + 200, cy0 + cr * 0.35], [x + 200, cy0 + 300], [x - 200, cy0 + 300]], '#a89f90', 0.6); ctx.filter = 'none'; ctx.restore(); ctx.restore(); }
+  for (let i = 0; i < 10; i++){ const a = fh(i, 31) * Math.PI * 2, d = 60 + 220 * ss(u / 0.6) * (0.5 + fh(i, 32)); const bx = x + Math.cos(a) * d, by = y + Math.sin(a) * d * 0.8 + u * u * 160;
+    ctx.save(); ctx.translate(bx, by); ctx.rotate(u * 9 + i); ctx.globalAlpha = fade; fillPts([[-7, -4], [7, -4], [7, 4], [-7, 4]], i % 2 ? GOLD : CRK, 1); ctx.restore(); } }
+
+// ---------- the film ----------
+const TP1 = 1.1, TP2 = 1.65, TIDEA = 2.25, TBITE = 2.6, TTEETH = 2.95, TCU = 3.25, TBANG = 3.95, TLAND = 4.3, TDROP = 4.55,
+      TCROWN = 5.8, TSLIP = 6.15, TCUS = 6.45, TWIDE2 = 7.65, TTOK = 7.8, TTH = 8.25, TWILT = 9.7;
+const SITX = 500, SITY = 1660, SITS = 1.1;
+const WIDE = [540, 1270, 1.4];
+const SHOTS = [[0, ...WIDE], [TCU, 0, 0, 2.0, 'face'], [TBANG, ...WIDE], [TCUS, 0, 0, 2.6, 'slip'], [TWIDE2, ...WIDE]];
+const HOLD = [[[-150, -335], [-92, -295]], [[150, -335], [92, -295]]];
+const PULL = [[[-185, -340], [-122, -302]], [[185, -340], [122, -302]]];
+const TEETH = [[[24, -320], [196, -404]], [[160, -330], [226, -410]]];   // both mitts on the right neck (left arm across the body)
+const BITE = [[[-120, -330], [-52, -398]], [[160, -335], [200, -414]]];  // lifting it up to his mouth
+const lerp2 = (a, b, k) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k)];
+const lerpPose = (A, B, k) => A.map((pr, i) => [lerp2(pr[0], B[i][0], k), lerp2(pr[1], B[i][1], k)]);
+// crown + slip flight (world coords): up out of the bang, then a slow zig-zag float down
+function crownPos(t){ const bx = X0 + 105, by = FY - 416; const hx = SITX, hy = SITY - 380 * SITS - 46 * SITS;
+  if (t < TBANG + 0.45){ const u = (t - TBANG) / 0.45; return [lerp(bx, bx + 40, u), lerp(by, 860, 1 - (1 - u) ** 2), u * 5]; }
+  const u = ss((t - TBANG - 0.45) / (TCROWN - TBANG - 0.45)); return [lerp(bx + 40, hx, u) + Math.sin(u * 9) * 70 * (1 - u), lerp(860, hy, u), Math.sin(u * 9) * 0.5 * (1 - u) + 0.12 * u]; }
+function slipPos(t){ const bx = X0 + 105, by = FY - 416; const hx = SITX - 60 * SITS, hy = SITY - 226 * SITS;
+  if (t < TBANG + 0.5){ const u = (t - TBANG) / 0.5; return [lerp(bx, bx - 90, u), lerp(by, 900, 1 - (1 - u) ** 2), u * 7]; }
+  const u = ss((t - TBANG - 0.5) / (TSLIP - TBANG - 0.5)); return [lerp(bx - 90, hx, u) + Math.sin(u * 11 + 1) * 60 * (1 - u), lerp(900, hy, u), Math.sin(u * 11) * 0.8 * (1 - u) - 0.1 * u]; }
+function render(t0){
+  const frame = Math.round(t0 * FPS); const t = Math.floor(t0 * 12) / 12;   // on twos
+  BOIL = Math.floor(t * 6) % 3; SALT = 0;
+  let cam = SHOTS[0]; for (const s of SHOTS) if (t >= s[0]) cam = s;
+  let x = X0, fy = FY, sq = 0, arms = HOLD, legs = null, tilt = 0, hx = 0, face = {eyes: 'tired', mouth: 'smile', brow: -0.6, t, look: [0.3, -0.2]};
+  let crk = null, shake = 0, sit = false, sitArms = null, half = true, smoke = 0, crownOn = null, thumbs = false, wilt = 0;
+  // A: smug, cracker held across his chest
+  if (t < TP1){ crk = [0, -295, 0, 26, 26]; sq = Math.sin(t * 3) * 0.008; }
+  // B: two pulls — it only stretches and springs back (boing)
+  if (t >= TP1 && t < TIDEA){ const last = t >= TP2 ? TP2 : TP1, n = t >= TP2 ? 1 : 0, u = t - last;
+    const pull = u < 0.3 ? ss(u / 0.12) : Math.max(0, 1 - (u - 0.3) / 0.08) ; const spring = bounce(t, last + 0.38, 1, 9);
+    arms = lerpPose(HOLD, PULL, pull + spring * 0.15); const st = 26 + 30 * pull * (1 + n * 0.3) + spring * 8; crk = [0, -298, 0, st, st];
+    tilt = -0.04 * pull; face = {eyes: 'squint', mouth: 'grit', brow: 1, t, look: [0, 0], red: 0.35 + n * 0.3 + pull * 0.2, redA: 0.3, sweat: n ? 0.7 : 0};
+    if (u > 0.38) face = {eyes: 'tired', mouth: 'flat', brow: 0.4, t, look: [0, 0.6], red: 0.3 + n * 0.3, redA: 0.3}; }
+  // C: "!" idea — he looks at it; lifts one end to his mouth and bites
+  if (t >= TIDEA && t < TTEETH){ const k = ss((t - TBITE) / (TTEETH - TBITE - 0.05)); arms = lerpPose(HOLD, BITE, k);
+    crk = [lerp(0, 105, k), lerp(-295, -416, k), lerp(0, 0, k), 26, 26]; face = {eyes: 'wide', mouth: k > 0.5 ? 'grit' : 'o', brow: 1, t, look: [0.4 * (1 - k), 0.5 * (1 - k)]};
+    if (k <= 0) face = {eyes: 'wide', mouth: 'smile', brow: 1, t, look: [0, 0.6]}; }
+  // D: teeth on the left neck, both mitts on the right neck — pull! (CU at TCU)
+  if (t >= TTEETH && t < TBANG){ const u = t - TTEETH, pull = ss(u / 0.25) + 0.5 * ss((u - 0.45) / 0.4);
+    arms = lerpPose(BITE, TEETH, ss(u / 0.12)).map(([e, h]) => [[e[0] + 18 * pull, e[1]], [h[0] + 26 * pull, h[1]]]);
+    crk = [105, -416, 0.04, 26, 30 + 30 * pull]; tilt = -0.05 * pull; hx = -6 * pull;
+    face = {eyes: 'squint', mouth: 'grit', brow: 1, t, look: [0, 0], red: 0.5 + 0.5 * ss(u / 0.8), redA: 0.32, sweat: ss((u - 0.3) / 0.3)};
+    shake = Math.max(shake, 0.25 * ss((u - 0.5) / 0.3)); }
+  // E: BANG — he lands on his butt, sooty, holding half the cracker; the crown + slip fly up out of it
+  if (t >= TBANG){ crk = null;
+    if (t < TLAND){ const k = ss((t - TBANG) / (TLAND - TBANG)); x = lerp(X0, SITX, k); fy = lerp(FY, SITY, k) - 90 * Math.sin(Math.PI * k);
+      arms = [[[-130, -420], [-170, -520]], [[130, -420], [175, -530]]]; legs = [[[-60, -90], [-80, -10]], [[60, -90], [80, -10]]]; tilt = -0.15 * k;
+      face = {eyes: 'wide', mouth: 'o', brow: 1, t, look: [0, 0], soot: k}; }
+    else { sit = true; sq = bounce(t, TLAND, 0.07); smoke = 1 - ss((t - 5.6) / 0.8); shake = Math.max(shake, win(t, TLAND, TLAND + 0.25, 0.03) * 0.6);
+      sitArms = [[[-125, -250], [-160, -175]], [[125, -250], [165, -175]]]; face = {eyes: 'cross', mouth: 'flat', brow: 0.6, t, look: [0, 0], soot: 1};
+      if (t >= 4.85) face = {eyes: 'wide', mouth: 'flat', brow: 1, t, look: [clamp((crownPos(Math.min(t, TCROWN))[0] - SITX) / 120, -1, 1), -0.9 + 0.9 * ss((t - 5.2) / 0.6)], soot: 1};
+      if (t >= TCROWN){ crownOn = [0, 0, 0.12]; face = {eyes: 'tired', mouth: 'flat', brow: 0.2, t, look: [-0.5, 0.5], soot: 1}; }
+      if (t >= TSLIP - 0.2){ const k = ss((t - TSLIP + 0.2) / 0.3); sitArms[0] = [[-125, -250], [lerp(-160, -110, k), lerp(-175, -212, k)]]; }
+      if (t >= TWIDE2){ const k = ss((t - TWIDE2) / 0.3); sitArms[0] = [[-125, -250], [lerp(-110, -150, k), lerp(-212, -185, k)]]; }
+      if (t >= TWIDE2){ face = {eyes: 'tired', mouth: 'wobble', brow: 0.8, t, look: [-0.4, 0.6], soot: 1}; }
+      if (t >= TTOK) half = false;
+      if (t >= TTH){ face = {eyes: 'tired', mouth: 'wobble', brow: 0.8, t, look: [0.2, 0], soot: 1}; sitArms[1] = [[150, -240], [172, -340]]; thumbs = true; wilt = 0.6 * ss((t - TWILT) / 0.4);
+        if (t >= TWILT){ const k = ss((t - TWILT) / 0.35); crownOn = [lerp(0, 10, k), lerp(0, 26, k), lerp(0.12, 0.45, k)]; } } } }
+  shake = Math.max(shake, win(t, TBANG, TBANG + 0.3, 0.03) * 0.9);
+
+  // ---- camera ----
+  let cx = cam[1], cy = cam[2];
+  if (cam[4] === 'face'){ cx = x + 80; cy = fy - 440; }
+  if (cam[4] === 'slip'){ cx = SITX - 60 * SITS; cy = SITY - 226 * SITS - 40; }
+  ctx.setTransform(2, 0, 0, 2, 0, 0);
+  ctx.translate(W / 2 + (hash(frame, 1) - 0.5) * 30 * shake, H / 2 + (hash(frame, 2) - 0.5) * 30 * shake);
+  ctx.scale(cam[3], cam[3]); ctx.translate(-cx, -cy);
+
+  roomBG(t);
+  // the cracker's left half, dropped from his mouth, lying on the floor
+  const LH = [SITX - 150, SITY + 40];
+  if (t >= TBANG){ const k = ss((t - TBANG - 0.05) / (TDROP - TBANG - 0.05)); const hx0 = X0 + 40, hy0 = FY - 416;
+    const px = lerp(hx0, LH[0], k), py = lerp(hy0, LH[1], k) - 160 * Math.sin(Math.PI * k); if (k >= 1) fillPts(circ(LH[0], LH[1] + 22, 90, 9), '#6b5f4a', 0.25); cracker(px, py, lerp(0.3, -0.12, k) + (1 - k) * 4, 26, 26, 'L'); }
+  if (!sit){ fillPts(circ(x, Math.min(fy, SITY) + 6, 130, 16), '#6b5f4a', 0.25);
+    doug(x, fy, {arms, legs, face, tilt, hx, sq, after: crk ? () => cracker(crk[0], crk[1], crk[2], crk[3], crk[4]) : (t >= TBANG ? () => { const h = arms[1][1]; cracker(h[0] + 10, h[1] - 8, -1.25, 26, 26, 'R'); } : null)}); }
+  else { fillPts(circ(SITX + 8, SITY + 4, 230, 22), '#6b5f4a', 0.28);
+    // the dropped right half on the floor by his foot after "tok"
+    if (!half){ fillPts(circ(SITX + 225, SITY + 36, 90, 8), '#6b5f4a', 0.22); cracker(SITX + 225, SITY + 16, 0.1, 26, 26, 'R'); }
+    dougSit(SITX, SITY, {s: SITS, sq, arms: sitArms, face, smoke, t, crown: crownOn, after: () => {
+      if (half){ const h = sitArms[1][1]; cracker(h[0] + 12, h[1] - 6, -1.25, 26, 26, 'R'); mitt(h, sitArms[1][0]); }
+      if (t >= TSLIP){ const h = sitArms[0][1]; slip(h[0] + 72, h[1] - 14, -0.08, 0.82, true); mitt(h, sitArms[0][0]); }
+      if (thumbs){ const h0 = sitArms[1][1], h = [h0[0] + Math.sin(t * 44) * 3 * (1 - wilt), h0[1]]; fist(h, wilt); } } });
+    if (thumbs && wilt < 0.3){ const h = [SITX + 172 * SITS, SITY - 340 * SITS]; ctx.save(); ctx.globalAlpha = Math.floor(t * 12) % 2 ? 1 : 0.4; for (const sd of [-1, 1]) sk(seg([h[0] + sd * 44, h[1] - 44], [h[0] + sd * 58, h[1] - 58], 1), 2, false, 0.2); ctx.restore(); } }
+  // the bang, on the cracker's middle (right beside his face)
+  burst(X0 + 105 + 6, FY - 416 - 4, (t - TBANG) / 0.7);
+  // crown + slip in the air
+  if (t >= TBANG + 0.2 && t < TCROWN){ const [cxp, cyp, ca] = crownPos(t); crown(cxp, cyp, ca, SITS); }
+  if (t >= TBANG + 0.2 && t < TSLIP){ const [sxp, syp, sa] = slipPos(t); slip(sxp, syp, sa, 0.82 * SITS, false); }
+  // sound words at their source
+  for (const tp of [TP1, TP2]) if (t >= tp && t < tp + 0.34) word('hnng', x - 160, fy - 430, -0.1, 40, t, tp);
+  for (const tp of [TP1, TP2]) if (t >= tp + 0.38 && t < tp + 0.62) word('boing', x + 170, fy - 310, 0.08, 34, t, tp + 0.38);
+  if (t >= TIDEA && t < TBITE) bang(x + 120, fy - 640, t, TIDEA);
+  if (t >= TTEETH && t < TTEETH + 0.3) word('chomp', x - 140, fy - 430, -0.12, 36, t, TTEETH);
+  if (t >= TCU && t < TBANG) word('hnnnng', x + 270, fy - 560, 0.05, 40, t, TCU);
+  if (t >= TBANG && t < TBANG + 0.5) word('BANG!', X0 + 250, FY - 290, -0.1, 84, t, TBANG, '#ff8a70');
+  if (t >= TLAND && t < TLAND + 0.4) word('THUD', SITX - 260, SITY + 100, 0.12, 46, t, TLAND);
+  if (t >= TDROP && t < TDROP + 0.35) word('tik', LH[0], LH[1] - 40, 0.1, 30, t, TDROP);
+  if (t >= TCROWN && t < TCROWN + 0.4) word('fwip', SITX + 140, SITY - 380 * SITS - 160, 0.1, 36, t, TCROWN);
+  if (t >= TTOK && t < TTOK + 0.35) word('tok', SITX + 235, SITY - 30, 0.1, 34, t, TTOK);
+
+  ctx.setTransform(2, 0, 0, 2, 0, 0);
+  ctx.save(); ctx.globalAlpha = 0.06; for (let i = 0; i < 400; i++){ ctx.fillStyle = i % 2 ? '#000' : '#fff'; ctx.fillRect(hash(i, 3) * W, hash(i, 5) * H, 2, 2); } ctx.restore();
+  ctx.save(); ctx.textAlign = 'center'; ctx.lineJoin = 'round';
+  const CAP = ['bro pulled the christmas cracker', 'by himself \u{1F62D}\u{1F384}'];
+  CAP.forEach((ln, i) => { const y = 200 + i * 86; ctx.font = "70px Hand, 'Noto Color Emoji'";
+    ctx.strokeStyle = '#1d1b1a'; ctx.lineWidth = 10; ctx.strokeText(ln, W / 2, y); ctx.fillStyle = '#fffdf4'; ctx.fillText(ln, W / 2, y); });
+  ctx.restore();
+  const f = ss((t0 - (DUR - 0.8)) / 0.8);
+  if (f > 0){ ctx.fillStyle = `rgba(0,0,0,${f})`; ctx.fillRect(0, 0, W, H); }
+}
+window.R = t => { render(t); return 1; };
+document.fonts.load('40px Hand').then(() => { window.READY = 1; R(0); });
+</script></body></html>
