@@ -1,0 +1,295 @@
+<!doctype html><html><head><style>@font-face{font-family:Hand;src:url(PatrickHand.ttf)}body{margin:0;background:#000}</style></head>
+<body><canvas id=c width=2160 height=3840></canvas>
+<script>const W = 1080, H = 1920, FPS = 24, DUR = 13.3;</script>
+<script src="helpers2.js"></script><script>
+// I Am Dougie ep17 "The Turkey" (Christmas Day): the recipe card says 180° for 4 hours. Dougie cranks the oven to MAX to save
+// 3 hours and watches through the glass as it goes golden... brown... black. DING. He opens the door: a black smoke cloud.
+// CU: he taps the charcoal turkey (tok, tok) — a chunk of crust breaks off: inside it is still FROZEN. "!" — sooty thumbs-up.
+const CT = 1250, FL = 1440, FY = 1492;
+const MW = {x0: 560, x1: 880, top: 952, bot: CT - 18, wx0: 580, wx1: 768, wy0: 982, wy1: 1196};   // countertop oven body + door window
+const DIAL = [824, 1088], DISP = [824, 1004];
+const TK = [300, CT - 28];          // the turkey's tray on the worktop (left of Dougie)
+const TKIN = [672, 1188];           // ... and on the oven rack
+const fh = (a, b) => { const h = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return h - Math.floor(h); };   // non-boiling hash
+const hex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
+const mix = (a, b, u) => { const A = hex(a), B = hex(b); return '#' + A.map((v, i) => Math.round(lerp(v, B[i], u)).toString(16).padStart(2, '0')).join(''); };
+const ramp = (stops, u) => { u = Math.max(0, Math.min(1, u)); for (let i = 1; i < stops.length; i++) if (u <= stops[i][0]) return mix(stops[i - 1][1], stops[i][1], (u - stops[i - 1][0]) / (stops[i][0] - stops[i - 1][0])); return stops[stops.length - 1][1]; };
+const SKINC = [[0, '#f0cdb4'], [0.4, '#d9913f'], [0.72, '#7a4020'], [1, '#2a201b']];
+
+// ---------- kitchen ----------
+function kitchen(t){
+  ctx.fillStyle = '#ece6cf'; ctx.fillRect(-300, -300, W + 600, H + 600);
+  ctx.save(); ctx.globalAlpha = 0.16; for (let i = 0; i < 60; i++){ const x = hash(i, 41) * 1300 - 100, y = hash(i, 43) * 900 - 100; ctx.strokeStyle = '#8a8068'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 26, y - 30); ctx.stroke(); } ctx.restore();
+  fillPts([[-300, -300], [1400, -300], [1400, 400], [-300, 400]], '#cdcbbd', 1); sk(seg([-300, 400], [1400, 400], 12), 3);
+  // window (morning) left
+  const wn = [[90, 500], [400, 500], [400, 850], [90, 850]];
+  fillPts(wn, '#cfe0dc', 1); fillPts(circ(320, 590, 32, 32), '#f8f0c6', 0.9);
+  for (const [cx, cy] of [[170, 630], [228, 612], [290, 640]]) fillPts(circ(cx, cy, 40, 17), '#eef3ef', 0.9);
+  sk(polyl(...wn, wn[0]), 3.4); sk(seg([245, 500], [245, 850], 5), 2.4); sk(seg([90, 675], [400, 675], 5), 2.4);
+  fillPts([[76, 850], [414, 850], [422, 874], [68, 874]], '#e0d8be', 1); sk(polyl([76, 850], [414, 850], [422, 874], [68, 874], [76, 850]), 2.6);
+  // upper cabinets right, kept ≥ 40 px inside the frame
+  for (const x0 of [620, 800]){ const c = [[x0, 420], [x0 + 160, 420], [x0 + 160, 760], [x0, 760]]; fillPts(c, '#d9cba4', 1); sk(polyl(...c, c[0]), 3); sk(polyl([x0 + 18, 440], [x0 + 142, 440], [x0 + 142, 740], [x0 + 18, 740], [x0 + 18, 440]), 1.6); sk(seg([x0 + (x0 === 620 ? 140 : 22), 690], [x0 + (x0 === 620 ? 140 : 22), 730], 2), 3.4); }
+  // tiled backsplash
+  fillPts([[-300, 1000], [1400, 1000], [1400, CT - 40], [-300, CT - 40]], '#e4e2d6', 1);
+  ctx.save(); ctx.globalAlpha = 0.6; for (let r = 0; r < 5; r++){ const y = 1000 + r * 42; sk(seg([-300, y], [1400, y], 14), 1.3, false, 1); for (let c = 0; c < 26; c++){ const x = -300 + c * 70 + (r % 2) * 35; sk(seg([x, y], [x, Math.min(y + 42, CT - 40)], 1), 1.2, false, 0.8); } } ctx.restore();
+  sk(seg([-300, 1000], [1400, 1000], 12), 2.6);
+}
+function counter(){
+  const top = [[-300, CT - 40], [1400, CT - 40], [1400, CT], [-300, CT]]; fillPts(top, '#d8c7a0', 1); sk(seg([-300, CT - 40], [1400, CT - 40], 14), 3); sk(seg([-300, CT], [1400, CT], 14), 3.2);
+  fillPts([[-300, CT], [1400, CT], [1400, CT + 22], [-300, CT + 22]], '#b9a57c', 1); sk(seg([-300, CT + 22], [1400, CT + 22], 14), 2.4);
+  fillPts([[-300, CT + 22], [1400, CT + 22], [1400, FL], [-300, FL]], '#c7b088', 1);
+  for (const x of [40, 330, 620, 910]){ sk(polyl([x, CT + 40], [x + 260, CT + 40], [x + 260, FL - 30], [x, FL - 30], [x, CT + 40]), 2.6); sk(seg([x + 100, CT + 70], [x + 160, CT + 70], 2), 4.4, false, 0.3); }
+  fillPts([[-300, FL - 22], [1400, FL - 22], [1400, FL], [-300, FL]], '#8f7d5e', 1); sk(seg([-300, FL - 22], [1400, FL - 22], 14), 2);
+  hatch(-300, CT + 22, 1400, CT + 50, 22, 0.18);
+  // floor tiles converging toward the counter
+  fillPts([[-300, FL], [1400, FL], [1400, 2400], [-300, 2400]], '#d6cdb2', 1); sk(seg([-300, FL], [1400, FL], 14), 3);
+  for (let i = -7; i <= 8; i++) sk(seg([540 + i * 120, FL], [540 + i * 260, 2300], 6), 1.3, false, 1);
+  for (const y of [1520, 1640, 1820]) sk(seg([-300, y], [1400, y], 12), 1.3, false, 1);
+}
+// recipe card taped to the wall above the worktop: the instructions he is about to ignore
+function card(){
+  const c = [[178, 870], [322, 866], [326, 974], [182, 978]]; fillPts(circ(254, 980, 70, 5), '#6b5f4a', 0.15);
+  fillPts(c, '#fbf6e6', 1); sk(polyl(...c, c[0]), 2.6);
+  for (const [x, y, a] of [[206, 866, -0.3], [300, 864, 0.25]]){ ctx.save(); ctx.translate(x, y); ctx.rotate(a); fillPts([[-14, -5], [14, -5], [14, 5], [-14, 5]], '#e9e2c2', 0.9); ctx.restore(); }   // two strips of tape
+  ctx.save(); ctx.textAlign = 'center'; ctx.fillStyle = '#7a3b22'; ctx.font = '19px Hand'; ctx.fillText('ROAST TURKEY', 252, 898);
+  sk(seg([200, 906], [304, 905], 4), 1.2, false, 0.3);
+  ctx.fillStyle = '#3e372e'; ctx.font = '22px Hand'; ctx.fillText('180\u00b0', 252, 932); ctx.font = '22px Hand'; ctx.fillText('for 4 hours', 252, 958); ctx.restore();
+}
+
+// ---------- the turkey (tray bottom at (x, y), scale s; burn 0 raw → 1 charcoal; crack 0..1 = the frozen inside showing) ----------
+function bodyPts(x, y, s){ const p = []; for (let i = 0; i <= 36; i++){ const a = i / 36 * Math.PI * 2; const k = 1 + 0.05 * Math.sin(a * 5 + 1) + (Math.sin(a) < 0 ? 0.06 * Math.sin(a * 2) : 0); p.push([x - 8 * s + Math.cos(a) * 80 * s * k, y - 60 * s + Math.sin(a) * (Math.sin(a) < 0 ? 50 : 30) * s * k]); } return p; }
+const CRACK = (x, y, s) => [[-86, -84], [-74, -102], [-56, -98], [-42, -108], [-30, -94], [-32, -74], [-48, -66], [-62, -70], [-78, -64], [-90, -72]].map(([a, b]) => [x + a * s, y + b * s]);
+function leg(x, y, s, dx, dy, a, col, burn){
+  ctx.save(); ctx.translate(x + dx * s, y + dy * s); ctx.rotate(a);
+  const th = circ(0, 0, 30 * s, 21 * s); fillPts(th, col, 1); sk(th, 2.6, true, 0.4);
+  const dr = quad([18 * s, -6 * s], [40 * s, -12 * s], [56 * s, -16 * s], 6); tube(dr, 22 * s, col);
+  const bone = circ(62 * s, -17 * s, 7 * s, 9 * s); fillPts(bone, ramp([[0, '#f6efe0'], [0.7, '#cfbfa2'], [1, '#4a3d33']], burn), 1); sk(bone, 1.8, true, 0.2);
+  // paper frill on the bone: a white cap with a zig-zag rim (browns then chars at the edges)
+  const fr = [[66 * s, -28 * s], [84 * s, -30 * s], [86 * s, -4 * s], [68 * s, -4 * s]]; const fz = []; for (let i = 0; i <= 6; i++) fz.push([84 * s + (i % 2 ? 6 * s : 0), lerp(-30, -4, i / 6) * s]);
+  const frill = [[66 * s, -28 * s], ...fz, [68 * s, -4 * s]]; fillPts(frill, ramp([[0, '#ffffff'], [0.6, '#efe2c4'], [1, '#3b322c']], burn), 1); sk(polyl(...frill, frill[0]), 1.8, false, 0.2);
+  ctx.restore(); }
+function turkey(x, y, s, burn, crack = 0, smoke = 0, t = 0){
+  ctx.save(); ctx.translate(x, 0); ctx.scale(-1, 1); ctx.translate(-x, 0);   // mirrored: legs point left, the broken flank faces him
+  // roasting tin
+  const tin = [[x - 104 * s, y - 34 * s], [x + 104 * s, y - 34 * s], [x + 90 * s, y], [x - 90 * s, y]];
+  fillPts(circ(x, y + 2, 110 * s, 8 * s), '#5c513f', 0.25);
+  const col = ramp(SKINC, burn), colD = ramp([[0, '#d9ab8e'], [0.4, '#a9622a'], [0.72, '#4d2812'], [1, '#17110e']], burn);
+  // far leg first (behind the body), then the body, then the near leg
+  leg(x, y, s, 40, -64, -0.55, colD, burn);
+  const b = bodyPts(x, y, s); fillPts(b, col, 1);
+  ctx.save(); ctx.beginPath(); b.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.clip();
+  fillPts(circ(x + 10 * s, y - 20 * s, 96 * s, 34 * s), colD, 0.75);                         // shaded underside
+  if (burn < 0.8) fillPts(circ(x - 30 * s, y - 92 * s, 30 * s, 9 * s), '#fff6e8', 0.45 * (1 - burn));   // skin sheen
+  if (burn > 0.55){ for (let i = 0; i < 9; i++){ const cx = x + (fh(i, 3) - 0.5) * 130 * s, cy = y - 50 * s - fh(i, 4) * 50 * s; sk(polyl([cx, cy], [cx + 10 * s, cy - 4 * s], [cx + 16 * s, cy + 4 * s]), 1.6, false, 0.2); }   // charred cracks
+    ctx.save(); ctx.globalAlpha = (burn - 0.55) * 1.6; for (let i = 0; i < 26; i++){ ctx.fillStyle = i % 3 ? '#5b534d' : '#8a7f74'; ctx.fillRect(x + (fh(i, 8) - 0.5) * 150 * s, y - 30 * s - fh(i, 9) * 76 * s, 3 * s, 2 * s); } ctx.restore(); }   // ash flecks
+  ctx.restore();
+  sk(b, 3, true, 0.5);
+  // tucked wing on the left
+  const wg = quad([x - 72 * s, y - 62 * s], [x - 96 * s, y - 40 * s], [x - 64 * s, y - 28 * s], 8); fillPts(wg.concat([[x - 52 * s, y - 50 * s]]), colD, 1); sk(wg, 2.2, false, 0.3);
+  leg(x, y, s, 54, -46, -0.42, col, burn);
+  // the frozen inside, where the crust broke off: pale icy meat, frosty rim, a little icicle
+  if (crack > 0){ const C = CRACK(x, y, s); fillPts(C, '#2a201b', 1);
+    ctx.save(); ctx.beginPath(); C.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.clip();
+    fillPts(circ(x - 60 * s, y - 86 * s, 44 * s, 28 * s), '#eef3f8', crack);   // frozen pale meat under the frost
+    { ctx.save(); ctx.filter = 'blur(' + (6 * s) + 'px)'; fillPts(circ(x - 58 * s, y - 84 * s, 16 * s, 9 * s), '#e9cfd4', 0.6 * crack); fillPts(circ(x - 48 * s, y - 70 * s, 34 * s, 10 * s), '#b5cde0', 0.5 * crack); ctx.restore(); }
+    { const C2 = CRACK(x, y, s); ctx.save(); ctx.filter = 'blur(' + (3 * s) + 'px)'; ctx.strokeStyle = `rgba(250,253,255,${0.95 * crack})`; ctx.lineWidth = 12 * s; ctx.lineJoin = 'round'; ctx.beginPath(); C2.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.stroke(); ctx.restore(); }   // thick frost band inside the rim
+    for (let i = 0; i < 40; i++){ const fx = x - 60 * s + (fh(i, 51) - 0.5) * 70 * s, fy = y - 86 * s + (fh(i, 52) - 0.5) * 40 * s, r = (0.8 + fh(i, 53) * 1.8) * s; fillPts(circ(fx, fy, r, r * 0.8), '#ffffff', 0.85 * crack); }   // frost speckle
+    ctx.restore(); sk(polyl(...C, C[0]), 2.4, false, 0.3);
+    // frost along the broken rim + an icicle hanging from its lower edge
+    { const fr = C.map(([ax, ay], i) => [ax + (fh(i, 41) - 0.5) * 3 * s, ay + (fh(i, 42) - 0.5) * 3 * s]); ctx.save(); ctx.globalAlpha = 0.9 * crack; ctx.strokeStyle = '#f4faff'; ctx.lineWidth = 2.6 * s; ctx.lineJoin = 'round'; ctx.beginPath(); fr.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.stroke(); ctx.restore(); }   // a frosty inner rim
+  }
+  fillPts(tin, '#8b8e93', 1); fillPts([[x - 104 * s, y - 34 * s], [x + 104 * s, y - 34 * s], [x + 102 * s, y - 27 * s], [x - 102 * s, y - 27 * s]], '#c3c6ca', 1);
+  fillPts([[x - 84 * s, y - 12 * s], [x + 84 * s, y - 12 * s], [x + 90 * s, y], [x - 90 * s, y]], '#62656a', 0.6);
+  sk(polyl(...tin, tin[0]), 3, false, 0.5);
+  for (const sd of [-1, 1]) sk(circ(x + sd * 110 * s, y - 26 * s, 9 * s, 6 * s, sd > 0 ? -1.6 : 1.6, sd > 0 ? 1.6 : 4.7), 2.4, false, 0.2);   // tin handles
+  ctx.restore();
+  // cooking instructions printed on a sticker on the front of the tin (the bit he ignores)
+  { const lb = [[x - 54 * s, y - 29 * s], [x + 54 * s, y - 29 * s], [x + 51 * s, y - 5 * s], [x - 51 * s, y - 5 * s]]; fillPts(lb, mix('#fbf6e6', '#6a5e52', burn * 0.55), 1); sk(polyl(...lb, lb[0]), 1.8, false, 0.2);
+    ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = mix('#7a3b22', '#2a1f1a', burn * 0.5); ctx.font = (9 * s) + 'px Hand'; ctx.fillText('ROAST TURKEY', x, y - 23 * s);
+    ctx.fillStyle = mix('#3e372e', '#1a1512', burn * 0.5); ctx.font = (12 * s) + 'px Hand'; ctx.fillText('180\u00b0 for 4 hours', x, y - 12 * s); ctx.restore(); }
+  if (smoke > 0) smokeWisps(x - 10 * s, y - 100 * s, t, smoke, 260 * s, 0.7 * s);
+}
+// a broken-off flake of charred crust
+function chunk(x, y, a, sq){ ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.scale(1, sq); const p = [[-18, -10], [-2, -15], [14, -10], [19, 2], [8, 11], [-10, 10], [-19, 2]]; fillPts(p, '#2a201b', 1); fillPts([[-12, -8], [0, -11], [10, -7], [4, -2], [-8, -3]], '#eef6fc', 0.95); sk(polyl(...p, p[0]), 2.4, false, 0.2); ctx.restore(); }
+// smoke: one blurred gradient stroke per strand (never stacked circles)
+function smokeWisps(x, y, t, a, h = 520, w = 1){ if (a <= 0) return; ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.filter = 'blur(7px)';
+  for (let s2 = 0; s2 < 2; s2++){ const p = []; for (let k = 0; k <= 30; k++){ const u = k / 30; p.push([x + s2 * 22 * w + Math.sin(t * 2.4 + u * 5 + s2 * 3) * 14 * u + u * 30 * w, y - u * h]); }
+    const g = ctx.createLinearGradient(0, y, 0, y - h); g.addColorStop(0, 'rgba(70,66,62,0)'); g.addColorStop(0.15, `rgba(70,66,62,${0.6 * a})`); g.addColorStop(0.8, `rgba(110,104,96,${0.4 * a})`); g.addColorStop(1, 'rgba(110,104,96,0)');
+    ctx.strokeStyle = g; ctx.lineWidth = (24 + s2 * 10) * w; ctx.beginPath(); p.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.stroke(); }
+  ctx.restore(); }
+// icy mist curling off the frozen inside (pale blue, soft, low — reads cold, not smoke)
+function coldMist(x, y, t, a){ if (a <= 0) return; ctx.save(); ctx.filter = 'blur(6px)'; for (let k = 0; k < 3; k++){ const u = ((t * 0.5 + k / 3) % 1), px = x - 10 + k * 14 + Math.sin(t * 2 + k) * 8, py = y - u * 60; fillPts(circ(px, py, 14 + u * 10, 8 + u * 5), '#dfeefa', a * 0.6 * Math.sin(u * Math.PI)); } ctx.restore(); }
+
+// ---------- the oven (side-hinged door like the old microwave kit, temperature dial) ----------
+function oven(t, s){   // s: {on, door 0..1, disp, burn, haze}
+  const {x0, x1, top, bot, wx0, wx1, wy0, wy1} = MW;
+  fillPts(circ((x0 + x1) / 2, bot + 6, 175, 10), '#5c513f', 0.3);
+  const body = [[x0, top], [x1, top], [x1, bot], [x0, bot]]; fillPts(body, '#3f4246', 1);
+  fillPts([[x0, top], [x1, top], [x1, top + 14], [x0, top + 14]], '#fff', 0.12);
+  const cav = [[wx0, wy0], [wx1, wy0], [wx1, wy1], [wx0, wy1]];
+  const lit = s.on || s.door > 0.05;
+  fillPts(cav, s.on ? '#f2a54c' : lit ? '#c9b48a' : '#2a2b2c', 1);
+  if (s.on){ ctx.save(); ctx.beginPath(); cav.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.clip(); const g = ctx.createRadialGradient((wx0 + wx1) / 2, wy0 + 40, 10, (wx0 + wx1) / 2, wy0 + 40, 220); g.addColorStop(0, '#ffd890'); g.addColorStop(1, '#d9762e'); ctx.fillStyle = g; ctx.fillRect(wx0, wy0, wx1 - wx0, wy1 - wy0); ctx.restore(); }
+  // heating elements (top + bottom): zig-zag rods glowing red-orange when on
+  for (const ey of [wy0 + 14, wy1 - 10]){ const z = []; for (let i = 0; i <= 10; i++) z.push([lerp(wx0 + 14, wx1 - 14, i / 10), ey + (i % 2 ? 5 : -5)]); ctx.save(); if (s.on){ ctx.shadowColor = '#ff6a2a'; ctx.shadowBlur = 14; } ctx.strokeStyle = s.on ? '#ff5a24' : '#55585c'; ctx.lineWidth = 5; ctx.lineJoin = 'round'; ctx.beginPath(); z.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke(); ctx.restore(); }
+  sk(seg([wx0 + 6, wy1 - 22], [wx1 - 6, wy1 - 22], 6), 2.2, false, 0.3);   // the wire rack
+  if (s.inside) turkey(TKIN[0], TKIN[1] - 22, 0.8, s.burn, 0, 0, t);
+  if (s.haze > 0){ ctx.save(); ctx.beginPath(); cav.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.clip(); ctx.filter = 'blur(8px)'; for (let k = 0; k < 5; k++){ const px = wx0 + 30 + k * 36 + Math.sin(t * 1.7 + k) * 10, py = wy0 + 40 + (k % 2) * 30 + Math.sin(t * 1.3 + k * 2) * 8; fillPts(circ(px, py, 60, 44), '#3a3532', s.haze * 0.55); } ctx.restore(); }
+  const d = s.door;
+  if (d < 0.02){
+    fillPts(cav, '#101112', s.on ? 0.12 : 0.4);
+    fillPts([[wx0 + 20, wy0 + 10], [wx0 + 60, wy0 + 10], [wx0 + 18, wy1 - 20], [wx0 + 4, wy1 - 20]], '#fff', 0.12);
+    sk(polyl(...cav, cav[0]), 3);
+    fillPts([[wx1 - 2, wy0 + 30], [wx1 + 10, wy0 + 30], [wx1 + 10, wy1 - 30], [wx1 - 2, wy1 - 30]], '#c9c5b8', 1); sk(polyl([wx1 - 2, wy0 + 30], [wx1 + 10, wy0 + 30], [wx1 + 10, wy1 - 30], [wx1 - 2, wy1 - 30]), 2.2);   // door handle
+    sk(polyl([x0 + 6, top + 18], [wx1 + 16, top + 18], [wx1 + 16, bot - 12], [x0 + 6, bot - 12], [x0 + 6, top + 18]), 2);
+  } else { sk(polyl(...cav, cav[0]), 3); }
+  // control panel: time display + temperature dial
+  fillPts([[wx1 + 22, top + 18], [x1 - 10, top + 18], [x1 - 10, bot - 12], [wx1 + 22, bot - 12]], '#5a5e63', 1); sk(polyl([wx1 + 22, top + 18], [x1 - 10, top + 18], [x1 - 10, bot - 12], [wx1 + 22, bot - 12], [wx1 + 22, top + 18]), 2);
+  const ds = [[DISP[0] - 36, DISP[1] - 16], [DISP[0] + 36, DISP[1] - 16], [DISP[0] + 36, DISP[1] + 16], [DISP[0] - 36, DISP[1] + 16]]; fillPts(ds, '#1d2420', 1); sk(polyl(...ds, ds[0]), 2);
+  if (s.disp){ ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = s.dispCol || '#9fe0a8'; ctx.font = '24px Hand'; ctx.globalAlpha = s.blink ? (Math.floor(t * 4) % 2 ? 0.3 : 1) : 1; ctx.fillText(s.disp, DISP[0], DISP[1] + 1); ctx.restore(); }
+  dial(s.dial || 0);
+  const lamp = circ(DIAL[0], 1162, 7, 7); fillPts(lamp, s.on ? '#ff5a3a' : '#5a3a34', 1); sk(lamp, 1.6, true, 0.2); if (s.on) fillPts(circ(DIAL[0], 1162, 16, 16), '#ff5a3a', 0.25);
+  sk(polyl(...body, body[0]), 3.4);
+  for (const x of [x0 + 24, x1 - 24]){ const f = [[x - 14, bot], [x + 14, bot], [x + 12, bot + 10], [x - 12, bot + 10]]; fillPts(f, '#2a2b2c', 1); }
+  if (d >= 0.02){ const th = d * 1.35, w = wx1 + 16 - x0, fx = x0 + w * Math.cos(th) - w * Math.sin(th) * 0.5, dy = 26 * Math.sin(th);
+    const dp = [[x0, top + 16], [fx, top + 16 - dy], [fx, bot - 10 + dy], [x0, bot - 10]]; fillPts(dp, '#4a4d52', 1);
+    const gi = [[lerp(x0, fx, 0.12), lerp(top + 16, top + 16 - dy, 0.12) + 22], [lerp(x0, fx, 0.88), lerp(top + 16, top + 16 - dy, 0.88) + 22], [lerp(x0, fx, 0.88), lerp(bot - 10, bot - 10 + dy, 0.88) - 22], [lerp(x0, fx, 0.12), lerp(bot - 10, bot - 10 + dy, 0.12) - 22]];
+    fillPts(gi, '#2a2b2c', 1); fillPts(gi, '#fff', 0.08); sk(polyl(...gi, gi[0]), 2); sk(polyl(...dp, dp[0]), 3); }
+}
+function dial(v){   // v 0..1: pointer from 100° (lower left) round to MAX (lower right)
+  const [x, y] = DIAL; ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#f2efe6'; ctx.font = '10px Hand';
+  [['100', -2.4], ['150', -1.5], ['180', -0.75], ['220', 0.25], ['MAX', 1.3]].forEach(([l, a]) => { const aa = a - Math.PI / 2; ctx.fillStyle = l === 'MAX' ? '#ff7a5a' : '#f2efe6'; ctx.fillText(l, x + Math.cos(aa) * 43, y + Math.sin(aa) * 43); sk(seg([x + Math.cos(aa) * 30, y + Math.sin(aa) * 30], [x + Math.cos(aa) * 34, y + Math.sin(aa) * 34], 1), 1.4, false, 0.2); });
+  ctx.restore();
+  fillPts(circ(x, y, 26, 26), '#e8e5dc', 1); sk(circ(x, y, 26, 26), 2.6);
+  const a = lerp(-0.75, 1.3, v) - Math.PI / 2; ctx.save(); ctx.translate(x, y); ctx.rotate(a + Math.PI / 2);
+  const g = [[-6, -24], [6, -24], [5, 6], [-5, 6]]; fillPts(g, '#c9c5b8', 1); sk(polyl(...g, g[0]), 2); sk(seg([0, -20], [0, -8], 1), 2.6, false, 0.2); ctx.restore();
+}
+// the black smoke cloud that bursts out of the opened door: one filled silhouette, blurred darker underside, drifting up-left
+function smokeBurst(x, y, u, t){ if (u < 0 || u > 1) return; const k = ss(u / 0.3), fade = 1 - ss((u - 0.55) / 0.45);
+  // a plume pouring out of the door: narrow at the oven mouth, billowing wider and darker as it rolls over his face, soft wisps at its edge
+  const ex = x - 250, ey = y - 50; ctx.save(); ctx.globalAlpha = fade; ctx.filter = 'blur(7px)';
+  for (let i = 0; i <= 14; i++){ const q = i / 14; if (q > k * 1.05) break; const px = lerp(x, ex, q) + Math.sin(q * 5 + t * 3) * 10, py = lerp(y, ey, q) - Math.sin(q * Math.PI) * 30 - u * 30 * q, r = lerp(26, 110, q) * (0.85 + 0.15 * Math.sin(i * 2.3 + t * 4));
+    fillPts(circ(px, py, r, r * 0.8), i % 2 ? '#47423e' : '#3c3734', 0.85); }
+  for (let i = 0; i < 6; i++){ const a = i / 6 * 6.28 + t, px = ex + Math.cos(a) * 120 * k, py = ey + Math.sin(a) * 80 * k - u * 40; fillPts(circ(px, py, 36 * k, 26 * k), '#5a544f', 0.5); }
+  ctx.restore(); }
+
+// ---------- Dougie ----------
+function doug(x, fy, o){
+  ctx.save(); ctx.translate(x, fy); ctx.rotate(o.tilt || 0); ctx.scale(1 - (o.sq || 0) * 0.45, 1 + (o.sq || 0));
+  stick({neck: [0, -390], hip: [6, -150], legs: o.legs || [[[-40, -80], [-54, 0]], [[50, -80], [50, 0]]], arms: o.arms || ARMS0});
+  head(0, -470, 84, o.face);
+  ctx.restore();
+}
+const L2W = (p, o, x0, y0) => { const c = Math.cos(o.tilt || 0), s = Math.sin(o.tilt || 0), sx = 1 - (o.sq || 0) * 0.45, sy = 1 + (o.sq || 0); const x = p[0] * sx, y = p[1] * sy; return [x0 + x * c - y * s, y0 + x * s + y * c]; };
+const lerp2 = (a, b, k) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k)];
+const lerpPose = (A, B, k) => A.map((pr, i) => [lerp2(pr[0], B[i][0], k), lerp2(pr[1], B[i][1], k)]);
+function fist(h, wilt = 0){ const [x, y] = h; const f = circ(x + 2, y + 4, 25, 28); fillPts(f, SKIN, 1); sk(f, 3, true);
+  for (let i = 0; i < 3; i++){ const yy = y - 6 + i * 12; sk(quad([x + 4, yy], [x + 22, yy + 3], [x + 26, yy + 8], 4), 1.8, false, 0.4); }
+  tube(quad([x - 12, y - 12], [x - 14 - wilt * 14, y - 19 + wilt * 12], [x - 11 - wilt * 18, y - 25 + wilt * 20], 6), 14, SKIN); }
+function word(txt, x, y, a, sz, t, t0, col = '#ffd36b'){ ctx.save(); ctx.translate(x, y); ctx.rotate(a); const s = 1 + 0.25 * Math.exp(-(t - t0) * 10); ctx.scale(s, s); ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.font = sz + 'px Hand'; ctx.strokeStyle = INK; ctx.lineWidth = sz * 0.11; ctx.strokeText(txt, 0, 0); ctx.fillStyle = col; ctx.fillText(txt, 0, 0); ctx.restore(); }
+
+// poses (local, feet at 0)
+const ARMS0 = [[[-96, -280], [-90, -200]], [[100, -280], [96, -196]]];
+const SMUGA = [[[-130, -300], [-60, -250]], [[130, -300], [60, -250]]];                // mitts clasped on the belly, very pleased
+const POINT = [[[-150, -330], [-210, -380]], [[100, -280], [96, -196]]];               // left mitt up toward the recipe card
+const LEAN = [[[-100, -250], [-60, -200]], [[120, -250], [150, -205]]];
+const GRAB = [[[-110, -270], [-118, -205]], [[200, -350], [318, -340]]];               // right mitt on the door handle
+const RECOIL = [[[-120, -380], [-20, -468]], [[100, -280], [96, -196]]];   // left mitt up over his eyes, shielding             // both mitts up, shielding
+const THUMB = [[[-110, -270], [-118, -205]], [[165, -300], [200, -400]]];
+const KNOCK0 = [[[-120, -300], [-150, -345]], [[100, -280], [96, -196]]];   // left mitt raised beside the turkey's flank (CU)
+
+// ---------- the film ----------
+const bounce = (t, t0, amp, k = 7) => t > t0 ? amp * Math.exp(-(t - t0) * k) * Math.cos((t - t0) * 22) : 0;
+const WIDE = [520, 1130, 1.4];
+const TCARD = 1.3, TDIAL = 2.4, TON = 3.6, TGOLD = 4.6, TWORRY = 5.6, TDING = 6.8, TGRAB = 7.0, TOPEN = 7.25, TCU = 8.1, TAP1 = 8.5, TAP2 = 8.9, TCRK = 9.05, TLAND = 9.42, TREAL = 9.95, TEND = 10.7, TWILT = 11.8;
+const SHOTS = [[0.0, ...WIDE], [TCARD, 300, CT - 50, 5.0], [TDIAL, DIAL[0] - 20, DIAL[1] - 10, 3.4], [TON, ...WIDE], [TCU, 300, 1180, 2.4], [TREAL, 0, 0, 2.0, 'real'], [TEND, ...WIDE]];
+const tapY = t => { let d = 1; for (const tc of [TAP1, TAP2]){ if (t > tc - 0.2 && t < tc + 0.2){ d = Math.min(d, t < tc ? (tc - t) / 0.2 : (t - tc) / 0.2); } } return d; };   // 0 = mitt on the crust
+function render(t0){
+  const frame = Math.round(t0 * FPS); const t = Math.floor(t0 * 12) / 12;   // on twos
+  BOIL = Math.floor(t * 6) % 3; SALT = 0;
+  let cam = SHOTS[0]; for (const s of SHOTS) if (t >= s[0]) cam = s;
+
+  let x = 460, fy = FY, arms = ARMS0, tilt = 0, sq = 0, thumbs = false, wilt = 0, soot = 0, hairSmoke = 0;
+  let face = {eyes: 'tired', mouth: 'smile', brow: -0.6, t, look: [-0.9, -0.6]};
+  const ov = {on: false, door: 0, disp: '4:00', dial: 0, burn: 0, haze: 0, inside: false};
+  let onCounter = true, burn = 0, crack = 0;
+  // A: smug beside the raw turkey, eyeing the recipe card
+  if (t < TCARD){ arms = ARMS0; face = {eyes: 'tired', mouth: 'smile', brow: -0.6, t, look: [-0.9, 0.8]}; if (t > 0.9) face = {eyes: 'tired', mouth: 'smile', brow: -0.9, t, look: [0.9, -0.2]}; }
+  // C: CU dial cranked from 180 to MAX; the time drops from 4:00 to 1:00
+  if (t >= TDIAL){ ov.dial = ss((t - 2.75) / 0.5); const hrs = Math.round(lerp(4, 1, ov.dial)); ov.disp = hrs + ':00'; onCounter = false; ov.inside = true; }
+  // D: on — he leans in, face at the glass; the clock races 1:00 → 0:00 and the turkey goes golden... brown... black
+  if (t >= TON){ ov.on = t < TDING; ov.dial = 1;
+    const left = Math.max(0, 60 - Math.floor((t - TON) / (TDING - TON) * 60)); ov.disp = '0:' + String(left).padStart(2, '0'); if (t < TON + 0.1) ov.disp = '1:00'; ov.dispCol = '#ffb35c';
+    burn = ss((t - TON - 0.3) / (TDING - TON - 0.5)); ov.burn = burn; ov.haze = ss((t - TWORRY) / 1.0);
+    x = 425; tilt = 0.2 * ss((t - TON) / 0.4); arms = LEAN; face = {eyes: 'tired', mouth: 'smile', brow: -0.8, t, look: [1, 0.5]};
+    if (t > TGOLD) face = {eyes: 'wide', mouth: 'smile', brow: 0.3, t, look: [1, 0.6]};
+    if (t > TWORRY) face = {eyes: 'wide', mouth: 'o', brow: 0.9, t, look: [1, 0.6], sweat: 0.6};
+    if (t > 6.3) face = {eyes: 'wide', mouth: 'grit', brow: 1, t, look: [1, 0.6], sweat: 0.9}; }
+  // E: DING — he yanks the door open; black smoke bursts out over him
+  if (t >= TDING){ ov.disp = '0:00'; ov.dispCol = '#9fe0a8'; ov.blink = true; tilt = 0.2 * (1 - ss((t - TDING) / 0.2)); arms = lerpPose(LEAN, GRAB, ss((t - TDING) / 0.2)); x = 470;
+    face = {eyes: 'wide', mouth: 'flat', brow: 0.8, t, look: [1, 0.4]}; }
+  if (t >= TOPEN){ ov.door = ss((t - TOPEN) / 0.18); ov.haze = 1 - ss((t - TOPEN) / 0.3);
+    tilt = -0.16 * ss((t - TOPEN - 0.1) / 0.2); arms = lerpPose(GRAB, RECOIL, ss((t - TOPEN - 0.05) / 0.2)); soot = ss((t - TOPEN - 0.2) / 0.25); hairSmoke = ss((t - 7.7) / 0.3);
+    face = {eyes: 'closed', mouth: 'grit', brow: 1, t, soot};
+    if (t < TOPEN + 0.2){ const th = ov.door * 1.35, w = MW.wx1 + 16 - MW.x0, fx = MW.x0 + w * Math.cos(th) - w * Math.sin(th) * 0.5; arms = [GRAB[0], [[(fx - x) * 0.6, -350], [fx - x, -345]]]; }   // his mitt rides the handle as the door swings open
+  }
+  // F: CU on the worktop — the charcoal turkey on its tin. tok... tok... the crust cracks: frozen inside
+  if (t >= TCU){ onCounter = true; ov.inside = false; ov.door = 0; ov.on = false; burn = 1; crack = ss((t - TCRK - 0.06) / 0.14); }
+  if (t >= TCU && t < TREAL){ x = 680; tilt = 0; soot = 1; hairSmoke = 1; const d = tapY(t), back = ss((t - TAP2 - 0.15) / 0.3);
+    const hand = [lerp(-328, -298, d), -352 - 6 * d];   // knuckles ON the crust at the contact frames (d = 0)
+    arms = [[lerp2([-210, -340], [-96, -280], back), lerp2(hand, [-90, -200], back)], ARMS0[1]]; face = {eyes: 'tired', mouth: 'flat', brow: 0.4, t, look: [-1, 0.6], soot}; }
+  if (t >= TREAL){ x = 540; tilt = 0; arms = ARMS0; soot = 1; hairSmoke = 1; face = {eyes: 'wide', mouth: 'o', brow: 1, t, look: [-1, 0.7], soot}; sq = bounce(t, TREAL, 0.06); }
+  if (t >= TEND){ face = {eyes: 'tired', mouth: 'wobble', brow: 0.8, t, look: [0.3, 0], soot}; arms = lerpPose(ARMS0, THUMB, ss((t - TEND - 0.2) / 0.3)); thumbs = t > TEND + 0.4; wilt = 0.6 * ss((t - TWILT) / 0.4); }
+
+  const o = {tilt, sq};
+  let cx = cam[1], cy = cam[2]; if (cam[4] === 'real'){ const hd = L2W([0, -470], o, x, fy); cx = hd[0] - 140; cy = hd[1] + 110; }
+  const shake = Math.max(win(t, TOPEN, TOPEN + 0.35, 0.03), win(t, TDING, TDING + 0.2, 0.03) * 0.3, win(t, TCRK, TCRK + 0.15, 0.03) * 0.4);
+  ctx.setTransform(2, 0, 0, 2, 0, 0);
+  ctx.translate(W / 2 + (hash(frame, 1) - 0.5) * 30 * shake, H / 2 + (hash(frame, 2) - 0.5) * 30 * shake);
+  ctx.scale(cam[3], cam[3]); ctx.translate(-cx, -cy);
+
+  kitchen(t); counter();
+  oven(t, ov);
+  if (onCounter){ turkey(TK[0], TK[1], 1, burn, crack, t >= TCU ? 0.5 * (1 - crack * 0.5) : 0, t); if (crack > 0.3) coldMist(TK[0] + 60, TK[1] - 90, t, crack); }
+  // the chunk of crust that breaks off and lands flat on the tin's rim
+  if (t >= TCRK + 0.06){ const u = Math.min(1, (t - TCRK - 0.06) / (TLAND - TCRK - 0.06)); const c0 = [TK[0] + 60, TK[1] - 86], c1 = [TK[0] + 104, CT - 30];
+    const px = lerp(c0[0], c1[0], u), py = c0[1] + (c1[1] - c0[1]) * u * u - Math.sin(u * Math.PI) * 18; chunk(px, py, lerp(0, 0.12, u), lerp(1, 0.72, u)); }
+  if (t < TDIAL || t >= TON){
+    doug(x, fy, {arms, face, tilt, sq});
+    const hd = L2W([0, -470], o, x, fy);
+    if (hairSmoke > 0) smokeWisps(hd[0] - 6, hd[1] - 80, t, 0.55 * hairSmoke, cam[4] === 'real' ? 110 : 230, 0.6);
+    const hw = L2W(arms[1][1], o, x, fy);
+    if (thumbs){ fist([hw[0] + Math.sin(t * 47) * 3, hw[1] + Math.cos(t * 39) * 2], wilt); if (wilt < 0.3){ ctx.save(); ctx.globalAlpha = Math.floor(t * 12) % 2 ? 0.9 : 0.4; for (const sd of [-1, 1]) sk(circ(hw[0] + sd * 44, hw[1] - 6, 10, 18, sd > 0 ? -0.9 : 2.2, sd > 0 ? 0.9 : 4.0, 8), 2.2, false, 0.2); ctx.restore(); } }
+  }
+  // CU dial: his mitt cranks it
+  if (t >= TDIAL && t < TON){ const a = lerp(-0.75, 1.3, ov.dial) - Math.PI / 2, [dx, dy] = DIAL;
+    const gx = dx + Math.cos(a) * 4, gy = dy + Math.sin(a) * 4;
+    tube(quad([dx - 260, dy + 140], [dx - 120, dy + 60], [gx - 30, gy + 8], 8), 20, SKIN); tube(quad([dx - 260, dy + 140], [dx - 200, dy + 110], [dx - 150, dy + 86], 4), 38, SHIRT);
+    const palm = circ(gx - 22, gy + 6, 22, 19); fillPts(palm, SKIN, 1); sk(palm, 3);
+    for (let i = 0; i < 3; i++){ const yy = gy - 14 + i * 11; tube(quad([gx - 12, yy + 3], [gx + 2, yy - 1], [gx + 8, yy + 4], 4), 9, SKIN); } }
+  // smoke leaking out round the closed door once it starts to burn
+  if (ov.on && t > TWORRY - 0.3){ const a = ss((t - TWORRY + 0.3) / 0.8); smokeWisps(MW.wx1 + 10, MW.top + 26, t, 0.8 * a, 300, 0.8); smokeWisps(MW.x0 + 10, MW.top + 26, t + 1.3, 0.5 * a, 240, 0.6); }
+  if (t >= TOPEN) smokeBurst((MW.wx0 + MW.wx1) / 2 - 30, (MW.wy0 + MW.wy1) / 2 - 20, (t - TOPEN) / 0.95, t);
+  // oven hum lines + sound words at their sources
+  if (t >= TDING && t < TDING + 0.5) word('DING!', (MW.x0 + MW.x1) / 2 + 40, MW.top - 30, -0.06, 64, t, TDING);
+  if (t >= TOPEN && t < TOPEN + 0.7) word('FWOOMF', MW.x0 + 60, MW.top - 70, -0.12, 66, t, TOPEN);
+  for (const tc of [TAP1, TAP2]) if (t >= tc && t < tc + 0.3 && t < TREAL) word('tok', TK[0] + 40, TK[1] - 150, -0.15, 44, t, tc);
+  if (t >= TCRK && t < TCRK + 0.4) word('krk', TK[0] + 10, TK[1] - 128, 0.12, 44, t, TCRK);
+  if (t >= TLAND && t < TLAND + 0.45 && t < TREAL) word("tink", TK[0] + 150, CT - 58, -0.1, 38, t, TLAND);
+  // the realisation: a big "!" toward the turkey (down-left)
+  if (t >= TREAL + 0.1 && t < TEND){ const hd = L2W([0, -470], o, x, fy); ctx.save(); ctx.translate(hd[0] - 125, hd[1] - 40); ctx.rotate(-0.35); const s = 1 + 0.3 * Math.exp(-(t - TREAL - 0.1) * 12); ctx.scale(s, s); ctx.textAlign = 'center'; ctx.font = '96px Hand'; ctx.lineJoin = 'round'; ctx.strokeStyle = INK; ctx.lineWidth = 10; ctx.strokeText('!', 0, 0); ctx.fillStyle = '#ffd36b'; ctx.fillText('!', 0, 0); ctx.restore(); }
+
+  ctx.setTransform(2, 0, 0, 2, 0, 0);
+  ctx.save(); ctx.globalAlpha = 0.06; for (let i = 0; i < 400; i++){ ctx.fillStyle = i % 2 ? '#000' : '#fff'; ctx.fillRect(hash(i, 3) * W, hash(i, 5) * H, 2, 2); } ctx.restore();
+  ctx.save(); ctx.textAlign = 'center'; ctx.lineJoin = 'round';
+  const CAP = ['bro cranked the oven to MAX', 'to save 3 hours \u{1F62D}\u{1F983}'];
+  CAP.forEach((ln, i) => { const y = 200 + i * 86; ctx.font = "70px Hand, 'Noto Color Emoji'";
+    ctx.strokeStyle = 'rgba(255,253,244,.35)'; ctx.lineWidth = 18; ctx.strokeText(ln, W / 2, y);
+    ctx.strokeStyle = '#1d1b1a'; ctx.lineWidth = 10; ctx.strokeText(ln, W / 2, y); ctx.fillStyle = '#fffdf4'; ctx.fillText(ln, W / 2, y); });
+  ctx.restore();
+  const f = ss((t0 - (DUR - 0.8)) / 0.8);
+  if (f > 0){ ctx.fillStyle = `rgba(0,0,0,${f})`; ctx.fillRect(0, 0, W, H); }
+}
+window.R = t => { render(t); return 1; };
+document.fonts.load('40px Hand').then(() => { window.READY = 1; R(0); });
+</script></body></html>

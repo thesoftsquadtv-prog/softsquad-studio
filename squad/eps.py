@@ -856,6 +856,23 @@ def _():
      endcard("How excited<br>are you? 🎄","Drop your % 👇",numbers=False),
     ])
 
+@ep(48,"ep48-what-if-gift-score","What If You Could See How Much Everyone Actually Liked Their Gift? 🎁 #shorts",
+ "what if you could see how much everyone actually liked their christmas gift? 🎁 which one are you? 👇\n\nbe honest: loved it or faked it? drop your % below 💬\n\n#thesoftsquad #christmas #christmasday #christmasgifts #relatable #whatif #animation #shorts",
+ ["christmas day","christmas gifts","presents","christmas","what if","relatable","the soft squad","animation"])
+def _():
+    L="🎁 actually liked the gift"
+    return build([
+     wif_hook("What if you could see<br>how much everyone<br>liked their gift? 🎁",
+        {"Milo":("30%",GRN),"Kemi":("110%",AMB),"Juno":("90%",PUR),"Amara":("80%",RED),"Toffee":("100%",TOF)},
+        prop=card("<small>today</small>🎄 Christmas Day.<br>gifts opened",40),prop_w=580,tchip=(20,30)),
+     reveal("Milo","Milo: loves it?",L,"30%",GRN,30,sub="*“I LOVE it!” he said.<br>very convincingly*",moods=[[0,"forced"]]),
+     reveal("Amara","Amara: happy with hers?",L,"80%",RED,80,sub="*liked hers a lot.<br>loved giving even more*",moods=[[0,"gifts"]]),
+     reveal("Juno","Juno: secretly let down?",L,"90%",PUR,90,sub="*a new mug.<br>first cocoa already in it*",moods=[[0,"mug"]]),
+     reveal("Kemi","Kemi: disappointed?",L,"15%",AMB,15,sub="*no gift from Milo?... then:<br>“merry christmas, Kemi” 💗*",moods=[[0,"scroll"],[2.0,"gasp"]],swap=(2.0,"110%",AMB,100),dur=4.8),
+     reveal("Toffee","Toffee: likes the gift?",L,"100%",TOF,100,sub="*the gift: ignored.<br>the box: perfect*",moods=[[0,"box"]]),
+     endcard("Loved it or<br>faked it? 🎁","Drop your % 👇",numbers=False),
+    ])
+
 if __name__=="__main__":
     n=int(sys.argv[1]); e=EPS[n]
     sys.argv=[sys.argv[0]]+sys.argv[2:]
