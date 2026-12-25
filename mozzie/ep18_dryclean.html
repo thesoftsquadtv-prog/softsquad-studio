@@ -1,0 +1,275 @@
+<!doctype html><html><head><style>@font-face{font-family:Hand;src:url(PatrickHand.ttf)}body{margin:0;background:#000}</style></head>
+<body><canvas id=c width=2160 height=3840></canvas>
+<script>const W = 1080, H = 1920, FPS = 24, DUR = 13.0;</script>
+<script src="helpers2.js"></script><script>
+// I Am Dougie ep18 "Dry Clean Only" (Boxing Day): Dougie's Christmas jumper says DRY CLEAN ONLY on its label. The cleaner wants $15,
+// so he stuffs it in the washing machine and cranks it to 90° HOT. Through the porthole it tumbles... smaller... smaller. BEEP BEEP.
+// He pulls out a doll-sized jumper, pulls it on anyway — it only gets as far as his head (a hat with two tiny sleeves). CU label: "!"
+const CT = 1250, FL = 1440, FY = 1492, XR = 560;          // worktop height, back floor line, Dougie's feet, end of the counter run
+const WM = {x0: 596, x1: 892, top: 1192, bot: 1452, px: 752, py: 1336, pr: 70};   // washing machine body + porthole
+const DIAL = [848, 1222], DISP = [770, 1222];
+const fh = (a, b) => { const h = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return h - Math.floor(h); };   // non-boiling hash
+const RED = '#c8392f', RED_D = '#9c2a23', CREAM = '#f6efe0', GRN = '#3f7a4a';
+
+// ---------- kitchen / utility corner ----------
+function kitchen(t){
+  ctx.fillStyle = '#ece6cf'; ctx.fillRect(-300, -300, W + 600, H + 600);
+  ctx.save(); ctx.globalAlpha = 0.16; for (let i = 0; i < 60; i++){ const x = hash(i, 41) * 1300 - 100, y = hash(i, 43) * 900 - 100; ctx.strokeStyle = '#8a8068'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 26, y - 30); ctx.stroke(); } ctx.restore();
+  fillPts([[-300, -300], [1400, -300], [1400, 400], [-300, 400]], '#cdcbbd', 1); sk(seg([-300, 400], [1400, 400], 12), 3);
+  // window (snowy Boxing Day morning) left
+  const wn = [[90, 500], [400, 500], [400, 850], [90, 850]];
+  fillPts(wn, '#dbe6ea', 1); fillPts([[90, 790], [170, 770], [260, 784], [340, 766], [400, 778], [400, 850], [90, 850]], '#f7f8f6', 1);
+  for (let i = 0; i < 18; i++) fillPts(circ(100 + fh(i, 1) * 290, 512 + fh(i, 2) * 260, 3.5, 3.5), '#ffffff', 0.95);
+  sk(polyl(...wn, wn[0]), 3.4); sk(seg([245, 500], [245, 850], 5), 2.4); sk(seg([90, 675], [400, 675], 5), 2.4);
+  fillPts([[76, 850], [414, 850], [422, 874], [68, 874]], '#e0d8be', 1); sk(polyl([76, 850], [414, 850], [422, 874], [68, 874], [76, 850]), 2.6);
+  // a shelf over the machine with detergent + a folded towel (kept ≥ 40 px inside the frame)
+  fillPts([[620, 900], [880, 900], [880, 918], [620, 918]], '#b9a57c', 1); sk(polyl([620, 900], [880, 900], [880, 918], [620, 918], [620, 900]), 2.6);
+  for (const x of [650, 850]) sk(polyl([x, 918], [x, 940], [x - 18, 940]), 2.4, false, 0.3);
+  const bt = [[660, 900], [660, 836], [672, 822], [706, 822], [718, 836], [718, 900]]; fillPts(bt, '#5a8fc4', 1); fillPts([[674, 822], [704, 822], [700, 806], [678, 806]], '#2f5f94', 1); sk(polyl(...bt, bt[0]), 2.6); sk(polyl([674, 822], [678, 806], [700, 806], [704, 822]), 2.2);
+  fillPts([[668, 850], [710, 850], [710, 880], [668, 880]], '#f4f1e6', 1); sk(polyl([668, 850], [710, 850], [710, 880], [668, 880], [668, 850]), 1.6, false, 0.2);
+  const tw = [[750, 900], [850, 900], [846, 862], [754, 862]]; fillPts(tw, '#e9c7a0', 1); sk(polyl(...tw, tw[0]), 2.6); sk(seg([754, 880], [848, 880], 4), 1.6, false, 0.3);
+  // tiled backsplash over the counter run, plain wall + skirting behind the machine
+  fillPts([[-300, 1000], [XR, 1000], [XR, CT - 40], [-300, CT - 40]], '#e4e2d6', 1);
+  ctx.save(); ctx.globalAlpha = 0.6; for (let r = 0; r < 5; r++){ const y = 1000 + r * 42; sk(seg([-300, y], [XR, y], 14), 1.3, false, 1); for (let c = 0; c < 14; c++){ const x = -300 + c * 70 + (r % 2) * 35; if (x < XR) sk(seg([x, y], [x, Math.min(y + 42, CT - 40)], 1), 1.2, false, 0.8); } } ctx.restore();
+  sk(seg([-300, 1000], [XR, 1000], 12), 2.6);
+  fillPts([[XR, FL - 26], [1400, FL - 26], [1400, FL], [XR, FL]], '#d8ccad', 1); sk(seg([XR, FL - 26], [1400, FL - 26], 10), 2.2);
+}
+function counter(){
+  const top = [[-300, CT - 40], [XR, CT - 40], [XR, CT], [-300, CT]]; fillPts(top, '#d8c7a0', 1); sk(polyl([-300, CT - 40], [XR, CT - 40], [XR, CT]), 3); sk(seg([-300, CT], [XR, CT], 14), 3.2);
+  fillPts([[-300, CT], [XR - 6, CT], [XR - 6, CT + 22], [-300, CT + 22]], '#b9a57c', 1); sk(seg([-300, CT + 22], [XR - 6, CT + 22], 14), 2.4);
+  fillPts([[-300, CT + 22], [XR - 6, CT + 22], [XR - 6, FL], [-300, FL]], '#c7b088', 1); sk(seg([XR - 6, CT], [XR - 6, FL], 8), 3);
+  for (const x of [-10, 270]){ sk(polyl([x, CT + 40], [x + 260, CT + 40], [x + 260, FL - 30], [x, FL - 30], [x, CT + 40]), 2.6); sk(seg([x + 100, CT + 70], [x + 160, CT + 70], 2), 4.4, false, 0.3); }
+  fillPts([[-300, FL - 22], [XR - 6, FL - 22], [XR - 6, FL], [-300, FL]], '#8f7d5e', 1);
+  hatch(-300, CT + 22, XR - 6, CT + 50, 22, 0.18);
+  fillPts([[-300, FL], [1400, FL], [1400, 2400], [-300, 2400]], '#d6cdb2', 1); sk(seg([-300, FL], [1400, FL], 14), 3);
+  for (let i = -7; i <= 8; i++) sk(seg([540 + i * 120, FL], [540 + i * 260, 2300], 6), 1.3, false, 1);
+  for (const y of [1520, 1640, 1820]) sk(seg([-300, y], [1400, y], 12), 1.3, false, 1);
+}
+
+// ---------- the jumper (centre of the chest at (x, y), scale s, rotation a). red knit, cream band of trees + snowflakes ----------
+function jumper(x, y, s, a = 0, o = {}){
+  ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.scale(s, s);
+  const sl = o.sleeve || 0;   // 0 = sleeves hanging down, 1 = sleeves out sideways (tumbling)
+  for (const sd of [-1, 1]){ const sh = [sd * 70, -62], el = [sd * (96 + 30 * sl), lerp(10, -40, sl)], cf = [sd * (104 + 70 * sl), lerp(84, -30, sl)];
+    tube(quad(sh, el, cf, 8), 46, RED);
+    ctx.save(); ctx.translate(cf[0], cf[1]); ctx.rotate(Math.atan2(cf[1] - el[1], cf[0] - el[0]) - Math.PI / 2); fillPts([[-24, -6], [24, -6], [22, 14], [-22, 14]], RED_D, 1); sk(polyl([-24, -6], [24, -6], [22, 14], [-22, 14], [-24, -6]), 2.4, false, 0.3); for (let k = -2; k <= 2; k++) sk(seg([k * 8, -4], [k * 8, 12], 1), 1.2, false, 0.1); ctx.restore(); }
+  const b = [[-74, -70], [-26, -78], [0, -66], [26, -78], [74, -70], [80, 70], [-80, 70]];
+  fillPts(b, RED, 1);
+  ctx.save(); ctx.beginPath(); b.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.clip();
+  fillPts([[-90, -6], [90, -6], [90, 30], [-90, 30]], CREAM, 1);
+  for (let k = -3; k <= 3; k++){ const tx = k * 24; fillPts([[tx, -2], [tx + 9, 14], [tx + 4, 14], [tx + 10, 26], [tx - 10, 26], [tx - 4, 14], [tx - 9, 14]], k % 2 ? GRN : RED, 1); }
+  for (let k = -3; k <= 3; k++){ const sx = k * 24 + 12; for (const yy of [-24, 48]){ ctx.save(); ctx.strokeStyle = CREAM; ctx.lineWidth = 3; ctx.lineCap = 'round'; for (let i = 0; i < 3; i++){ const aa = i * Math.PI / 3; ctx.beginPath(); ctx.moveTo(sx - Math.cos(aa) * 7, yy - Math.sin(aa) * 7); ctx.lineTo(sx + Math.cos(aa) * 7, yy + Math.sin(aa) * 7); ctx.stroke(); } ctx.restore(); } }
+  fillPts([[-90, 56], [90, 56], [90, 80], [-90, 80]], RED_D, 1); for (let k = -10; k <= 10; k++) sk(seg([k * 8, 58], [k * 8, 70], 1), 1.1, false, 0.1);   // ribbed hem
+  ctx.restore();
+  sk(polyl(...b, b[0]), 3, false, 0.6);
+  // ribbed neck + the care label sticking out at the back of the neck
+  const nk = quad([-26, -78], [0, -58], [26, -78], 8); tube(nk, 10, RED_D);
+  if (o.label !== false){ const lb = [[-9, -74], [9, -74], [9, -50], [-9, -50]]; fillPts(lb, '#fbfaf4', 1); sk(polyl(...lb, lb[0]), 1.6, false, 0.1); }
+  ctx.restore();
+}
+// the shrunk jumper pulled down over his head as far as it would go: a tight red cap with the tree band, two tiny sleeves sticking out,
+// his hair tufts poking out of the neck hole, the care label hanging over his brow
+function jumperHat(hx, hy, r, t, wob = 0, showLab = false){
+  ctx.save(); ctx.translate(hx, hy - r * 0.24); ctx.scale(1 + wob * 0.06, 1 - wob * 0.06);
+  for (const sd of [-1, 1]){ const a0 = [sd * r * 0.8, -r * 0.5], a1 = [sd * r * 1.12, -r * 0.3 + Math.sin(t * 6 + sd) * 2], a2 = [sd * r * 1.16, r * 0.04];
+    tube(quad(a0, a1, a2, 6), 24, RED); ctx.save(); ctx.translate(a2[0], a2[1] + 6); fillPts([[-13, -4], [13, -4], [12, 10], [-12, 10]], RED_D, 1); sk(polyl([-13, -4], [13, -4], [12, 10], [-12, 10], [-13, -4]), 2, false, 0.2); ctx.restore(); }
+  const cap = []; for (let i = 0; i <= 24; i++){ const a = Math.PI + i / 24 * Math.PI; cap.push([Math.cos(a) * r * 1.02, -r * 0.3 + Math.sin(a) * r * 0.86]); }
+  const rim = quad([r * 1.02, -r * 0.3], [0, -r * 0.16], [-r * 1.02, -r * 0.3], 12);
+  const P = cap.concat(rim); fillPts(P, RED, 1);
+  ctx.save(); ctx.beginPath(); P.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.clip();
+  fillPts([[-r * 1.2, -r * 0.7], [r * 1.2, -r * 0.7], [r * 1.2, -r * 0.48], [-r * 1.2, -r * 0.48]], CREAM, 1);
+  for (let k = -3; k <= 3; k++){ const tx = k * r * 0.28; fillPts([[tx, -r * 0.69], [tx + 7, -r * 0.58], [tx + 3, -r * 0.58], [tx + 8, -r * 0.49], [tx - 8, -r * 0.49], [tx - 3, -r * 0.58], [tx - 7, -r * 0.58]], k % 2 ? GRN : RED, 1); }
+  fillPts(quad([r * 1.1, -r * 0.42], [0, -r * 0.24], [-r * 1.1, -r * 0.42], 12).concat([[-r * 1.2, 0], [r * 1.2, 0]]), RED_D, 1);
+  for (let k = -9; k <= 9; k++){ const xx = k * r * 0.11 + fh(k, 3) * 3; sk(seg([xx, -r * 0.4 - fh(k, 4) * 3], [xx, -r * 0.27 - Math.abs(k) * 0.7], 1), 0.9, false, 0.1); }
+  ctx.restore(); sk(P, 3, true, 0.6);
+  // neck hole on the crown with three tufts poking out
+  const nh = circ(4, -r * 1.12, 22, 8); fillPts(nh, RED_D, 1); sk(nh, 2.4, true, 0.3);
+  for (const [dx, a] of [[-8, -0.5], [4, 0.05], [14, 0.6]]) sk(quad([dx, -r * 1.12], [dx + Math.sin(a) * 18, -r * 1.12 - 18], [dx + Math.sin(a) * 30, -r * 1.12 - 26], 5), 3.2, false, 0.4);
+  // the care label hanging from the hem over his left brow
+  ctx.save(); ctx.translate(-r * 0.93, -r * 0.3); ctx.rotate(0.3 + Math.sin(t * 5) * 0.04);
+  const lb = [[-24, 0], [24, 0], [24, 34], [-24, 34]]; fillPts(lb, '#fbfaf4', 1); sk(polyl(...lb, lb[0]), 1.6, false, 0.1);
+  sk(seg([-20, 2], [20, 2], 1), 1.2, false, 0.1);   // stitched to the hem
+  if (showLab){ ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#2b2622'; ctx.font = '11px Hand'; ctx.fillText('DRY CLEAN', 0, 12); ctx.fillText('ONLY', 0, 23);
+  sk(circ(0, 30, 4, 3), 0.9, true, 0.1); sk(seg([-4, 27], [4, 33], 1), 0.9, false, 0.1); sk(seg([4, 27], [-4, 33], 1), 0.9, false, 0.1); }
+  ctx.restore();
+  ctx.restore();
+}
+
+// ---------- the washing machine ----------
+function washer(t, s){   // s: {door 0..1 (1 = open), spin 0..1, size, dial, disp, blink, shake}
+  const {x0, x1, top, bot, px, py, pr} = WM;
+  fillPts(circ((x0 + x1) / 2, bot + 4, 165, 10), '#5c513f', 0.3);
+  ctx.save(); if (s.shake){ ctx.translate(Math.sin(t * 47) * 3 * s.shake, -Math.abs(Math.sin(t * 31)) * 3 * s.shake); }
+  const body = [[x0, top], [x1, top], [x1, bot], [x0, bot]]; fillPts(body, '#eeece4', 1);
+  fillPts([[x0, top], [x1, top], [x1, top + 10], [x0, top + 10]], '#fff', 0.6);
+  fillPts([[x1 - 26, top + 60], [x1, top + 60], [x1, bot], [x1 - 26, bot]], '#c9c6ba', 0.5);
+  sk(seg([x0, top + 58], [x1, top + 58], 10), 2.4);
+  // detergent drawer, display, dial + a lamp
+  const dr = [[x0 + 20, top + 14], [x0 + 104, top + 14], [x0 + 104, top + 46], [x0 + 20, top + 46]]; fillPts(dr, '#e2dfd3', 1); sk(polyl(...dr, dr[0]), 2.2); sk(seg([x0 + 44, top + 36], [x0 + 80, top + 36], 2), 3, false, 0.2);
+  const ds = [[DISP[0] - 34, DISP[1] - 14], [DISP[0] + 34, DISP[1] - 14], [DISP[0] + 34, DISP[1] + 14], [DISP[0] - 34, DISP[1] + 14]]; fillPts(ds, '#1d2420', 1); sk(polyl(...ds, ds[0]), 2);
+  if (s.disp){ ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = s.dispCol || '#9fe0a8'; ctx.font = '20px Hand'; ctx.globalAlpha = s.blink ? (Math.floor(t * 4) % 2 ? 0.3 : 1) : 1; ctx.fillText(s.disp, DISP[0], DISP[1] + 1); ctx.restore(); }
+  dial(s.dial || 0);
+  // feet
+  for (const x of [x0 + 22, x1 - 22]) fillPts([[x - 14, bot], [x + 14, bot], [x + 12, bot + 8], [x - 12, bot + 8]], '#3a3b3c', 1);
+  // the porthole: chrome bezel, drum behind the glass
+  const bez = circ(px, py, pr + 18, pr + 18); fillPts(bez, '#cfd2d4', 1); sk(bez, 3, true, 0.4); fillPts(circ(px, py, pr + 8, pr + 8), '#8f9498', 1);
+  const gl = circ(px, py, pr, pr); fillPts(gl, '#2f3a44', 1);
+  ctx.save(); ctx.beginPath(); gl.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.clip();
+  for (let i = 0; i < 40; i++){ const a = i / 40 * Math.PI * 2 + t * 6 * s.spin; fillPts(circ(px + Math.cos(a) * pr * 0.72, py + Math.sin(a) * pr * 0.72, 3, 3), '#55626c', 1); }   // drum holes
+  if (s.inside){ const a = Math.sin(t * 2.6) * 0.9 * s.spin + t * 1.2 * s.spin, jy = py + 8 + Math.sin(t * 5.2) * 14 * s.spin; jumper(px + Math.cos(t * 2.6) * 10 * s.spin, jy, 0.36 * s.size, a, {sleeve: 0.45 * s.spin, label: false}); }
+  if (s.spin > 0){ // soapy water sloshing in the lower half + suds
+    const wl = py + 38 + Math.sin(t * 9) * 5; const wp = [[px - pr, wl + Math.sin(t * 7) * 8], [px - pr * 0.4, wl - 6], [px + pr * 0.3, wl + 6], [px + pr, wl - Math.sin(t * 7) * 8], [px + pr, py + pr], [px - pr, py + pr]];
+    fillPts(wp, '#8fb3cc', 0.55 * s.spin); ctx.save(); ctx.filter = 'blur(3px)'; for (let i = 0; i < 9; i++) fillPts(circ(px - pr * 0.8 + fh(i, 7) * pr * 1.6, wl + 6 + fh(i, 9) * 18 + Math.sin(t * 8 + i) * 3, 7 + fh(i, 8) * 6, 5), '#ffffff', 0.55 * s.spin); ctx.restore(); }
+  ctx.restore();
+  fillPts([[px - pr * 0.6, py - pr * 0.55], [px - pr * 0.2, py - pr * 0.8], [px - pr * 0.5, py - pr * 0.1]], '#fff', 0.16);
+  sk(gl, 3, true, 0.3);
+  // door: hinged on the left of the bezel. closed = glass ring over the porthole; opening swings it out toward us and to the left
+  const d = s.door;
+  if (d < 0.03){ sk(circ(px, py, pr + 8, pr + 8), 2.2, true, 0.2); sk(polyl([px + pr + 14, py - 22], [px + pr + 24, py - 22], [px + pr + 24, py + 22], [px + pr + 14, py + 22]), 2.4, false, 0.3); }
+  else { const hx = px - pr - 18, th = d * 2.1, cx = hx + (pr + 18) * Math.cos(th), rx = Math.max(10, (pr + 18) * Math.abs(Math.cos(th)));
+    fillPts(circ(px, py, pr, pr), '#1d2328', 0.6);   // the dark empty drum mouth
+    const ring = circ(cx, py, rx, pr + 18); fillPts(ring, '#cfd2d4', 1); fillPts(circ(cx, py, Math.max(4, rx - 14), pr + 4), '#9db1bf', 0.7); sk(ring, 3, true, 0.4); sk(circ(cx, py, Math.max(4, rx - 14), pr + 4), 2, true, 0.2); }
+  sk(polyl(...body, body[0]), 3.4);
+  ctx.restore();
+}
+function dial(v){   // v 0..1: pointer from 30° round to 90° HOT
+  const [x, y] = DIAL; ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '8px Hand';
+  [['30\u00b0', -2.0], ['40\u00b0', -1.0], ['60\u00b0', 0.75], ['90\u00b0', 1.75]].forEach(([l, a]) => { const aa = a - Math.PI / 2; ctx.fillStyle = l === '90\u00b0' ? '#d0392c' : '#4a4540'; ctx.fillText(l, x + Math.cos(aa) * 25, y + Math.sin(aa) * 23 + 1); });
+  ctx.fillStyle = '#d0392c'; ctx.font = '7px Hand'; ctx.fillText('HOT', x + 23, y + 20);
+  ctx.restore();
+  fillPts(circ(x, y, 14, 14), '#dcd9cf', 1); sk(circ(x, y, 14, 14), 2.4);
+  const a = lerp(-2.0, 1.75, v); ctx.save(); ctx.translate(x, y); ctx.rotate(a);
+  const g = [[-3.5, -13], [3.5, -13], [3.5, 4], [-3.5, 4]]; fillPts(g, '#bdb9ad', 1); sk(polyl(...g, g[0]), 1.8); sk(seg([0, -11], [0, -5], 1), 2.4, false, 0.2); ctx.restore();
+}
+
+// ---------- Dougie ----------
+function doug(x, fy, o){
+  ctx.save(); ctx.translate(x, fy); ctx.rotate(o.tilt || 0); ctx.scale(1 - (o.sq || 0) * 0.45, 1 + (o.sq || 0));
+  stick({neck: [0, -390], hip: [6, -150], legs: o.legs || [[[-40, -80], [-54, 0]], [[50, -80], [50, 0]]], arms: o.arms || ARMS0});
+  head(0, -470, 84, o.face);
+  ctx.restore();
+}
+const L2W = (p, o, x0, y0) => { const c = Math.cos(o.tilt || 0), s = Math.sin(o.tilt || 0), sx = 1 - (o.sq || 0) * 0.45, sy = 1 + (o.sq || 0); const x = p[0] * sx, y = p[1] * sy; return [x0 + x * c - y * s, y0 + x * s + y * c]; };
+const lerp2 = (a, b, k) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k)];
+const lerpPose = (A, B, k) => A.map((pr, i) => [lerp2(pr[0], B[i][0], k), lerp2(pr[1], B[i][1], k)]);
+function fist(h, wilt = 0){ const [x, y] = h; const f = circ(x + 2, y + 4, 25, 28); fillPts(f, SKIN, 1); sk(f, 3, true);
+  for (let i = 0; i < 3; i++){ const yy = y - 6 + i * 12; sk(quad([x + 4, yy], [x + 22, yy + 3], [x + 26, yy + 8], 4), 1.8, false, 0.4); }
+  tube(quad([x - 12, y - 12], [x - 14 - wilt * 14, y - 19 + wilt * 12], [x - 11 - wilt * 18, y - 25 + wilt * 20], 6), 14, SKIN); }
+function word(txt, x, y, a, sz, t, t0, col = '#ffd36b'){ ctx.save(); ctx.translate(x, y); ctx.rotate(a); const s = 1 + 0.25 * Math.exp(-(t - t0) * 10); ctx.scale(s, s); ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.font = sz + 'px Hand'; ctx.strokeStyle = INK; ctx.lineWidth = sz * 0.11; ctx.strokeText(txt, 0, 0); ctx.fillStyle = col; ctx.fillText(txt, 0, 0); ctx.restore(); }
+
+// poses (local, feet at 0)
+const ARMS0 = [[[-96, -280], [-90, -200]], [[100, -280], [96, -196]]];
+const HOLD = [[[-120, -300], [-64, -330]], [[120, -300], [66, -330]]];        // both mitts holding the jumper up at the chest by its shoulders
+const TADA = [[[-150, -320], [-226, -300]], [[150, -320], [226, -300]]];
+const THUMB = [[[-110, -270], [-118, -205]], [[165, -300], [200, -400]]];
+const PINCH = [[[-96, -280], [-90, -200]], [[150, -330], [120, -420]]];      // right mitt up at face height, pinching the tiny jumper
+const HATON = [[[-150, -420], [-70, -540]], [[150, -420], [70, -540]]];      // both mitts at the crown, tugging the jumper down
+const W2L = (p, o, x0, y0) => { const c = Math.cos(o.tilt || 0), s = Math.sin(o.tilt || 0), dx = p[0] - x0, dy = p[1] - y0; const x = dx * c + dy * s, y = -dx * s + dy * c; return [x / (1 - (o.sq || 0) * 0.45), y / (1 + (o.sq || 0))]; };
+
+// ---------- the film ----------
+const bounce = (t, t0, amp, k = 7) => t > t0 ? amp * Math.exp(-(t - t0) * k) * Math.cos((t - t0) * 22) : 0;
+const WIDE = [560, 1130, 1.4];
+const TSTUFF = 1.4, TIN = 2.0, TSHUT = 2.35, TDIAL = 2.7, TON = 3.7, TSHRINK = 4.3, TWORRY = 5.4, TBEEP = 6.7, TOPEN = 7.0, TPULL = 7.4, TCU = 7.75, THAT = 9.0, TBOING = 9.45, TLAB = 10.4, TEND = 11.3, TWILT = 12.1;
+const SHOTS = [[0.0, ...WIDE], [TDIAL, DIAL[0] - 70, DIAL[1] + 40, 3.6], [TON, ...WIDE], [TCU, 0, 0, 2.3, 'pinch'], [THAT, ...WIDE], [TLAB, 0, 0, 3.0, 'label'], [TEND, ...WIDE]];
+function render(t0){
+  const frame = Math.round(t0 * FPS); const t = Math.floor(t0 * 12) / 12;   // on twos
+  BOIL = Math.floor(t * 6) % 3; SALT = 0;
+  let cam = SHOTS[0]; for (const s of SHOTS) if (t >= s[0]) cam = s;
+  let x = 440, fy = FY, arms = ARMS0, tilt = 0, sq = 0, thumbs = false, wilt = 0;
+  let face = {eyes: 'tired', mouth: 'smile', brow: -0.6, t, look: [-0.9, -0.6]};
+  const wm = {door: 1, spin: 0, size: 1, dial: 0, disp: '--:--', inside: false, shake: 0};
+  let held = 'chest', hat = 0;
+  const o0 = () => ({tilt, sq});
+  // A: smug, holding the jumper up at his chest (label at the neck); a glance at us
+  if (t < TSTUFF){ arms = HOLD; face = {eyes: 'tired', mouth: 'smile', brow: -0.7, t, look: [-0.4, 0.9]}; if (t > 0.8) face = {eyes: 'tired', mouth: 'smile', brow: -0.9, t, look: [0.9, -0.2]}; }
+  // B: bends and stuffs it into the open drum; pushes the door shut
+  if (t >= TSTUFF && t < TDIAL){ const k = ss((t - TSTUFF) / 0.35); tilt = 0.34 * k; x = 450; held = t < TIN ? 'stuff' : 'gone';
+    const tgt = W2L([WM.px - 30, WM.py - 6], {tilt}, x, fy), tgt2 = W2L([WM.px - 46, WM.py + 18], {tilt}, x, fy);
+    const u = ss((t - TSTUFF - 0.2) / 0.4);
+    arms = [[[-60, -300], lerp2([-64, -330], tgt2, u)], [[90, -300], lerp2([66, -330], tgt, u)]];
+    face = {eyes: 'tired', mouth: 'smile', brow: -0.5, t, look: [1, 0.6]};
+    if (t >= TIN){ wm.door = 1 - ss((t - TIN - 0.1) / 0.25); const th = wm.door * 2.1, cxr = WM.px - WM.pr - 18 + (WM.pr + 18) * Math.cos(th);
+      const hd = W2L([cxr, WM.py], {tilt}, x, fy); arms = [ARMS0[0], [[90, -300], hd]]; }
+    if (t >= TSHUT){ wm.door = 0; } }
+  if (t >= TIN){ wm.inside = true; if (held === 'chest') held = 'gone'; }
+  // C: CU dial cranked from 30° to 90° HOT
+  if (t >= TDIAL){ wm.door = 0; wm.dial = ss((t - TDIAL - 0.3) / 0.5); wm.disp = wm.dial > 0.5 ? 'HOT' : '30\u00b0'; wm.dispCol = wm.dial > 0.5 ? '#ffb35c' : '#9fe0a8'; }
+  // D: spinning — he leans in to watch; through the glass it tumbles and shrinks
+  if (t >= TON){ wm.spin = Math.min(1, (t - TON) / 0.4) * (t < TBEEP ? 1 : 0); wm.shake = wm.spin; wm.dial = 1; wm.disp = '0:' + String(Math.max(0, 15 - Math.floor((t - TON) / (TBEEP - TON) * 15))).padStart(2, '0'); wm.dispCol = '#ffb35c';
+    wm.size = lerp(1, 0.75, ss((t - TSHRINK) / (TBEEP - TSHRINK - 0.3)));
+    x = 440; tilt = 0.24 * ss((t - TON) / 0.4); arms = [[[-90, -270], [-60, -200]], [[110, -270], [150, -215]]];
+    face = {eyes: 'tired', mouth: 'smile', brow: -0.8, t, look: [1, 0.7]};
+    if (t > 4.9) face = {eyes: 'wide', mouth: 'smile', brow: 0.2, t, look: [1, 0.7]};
+    if (t > TWORRY) face = {eyes: 'wide', mouth: 'o', brow: 0.9, t, look: [1, 0.7], sweat: 0.6};
+    if (t > 6.2) face = {eyes: 'wide', mouth: 'grit', brow: 1, t, look: [1, 0.7], sweat: 0.9}; }
+  // E: BEEP BEEP — door open, he reaches in and pulls out... a doll-sized jumper
+  if (t >= TBEEP){ wm.disp = 'END'; wm.dispCol = '#9fe0a8'; wm.blink = true; wm.size = 0.75; face = {eyes: 'wide', mouth: 'flat', brow: 0.7, t, look: [1, 0.6]}; tilt = 0.24; }
+  if (t >= TOPEN){ wm.door = ss((t - TOPEN) / 0.2); tilt = 0.3; const th = wm.door * 2.1, cxr = WM.px - WM.pr - 18 + (WM.pr + 18) * Math.cos(th);
+    arms = [[[-60, -300], [-60, -220]], [[90, -300], W2L([cxr, WM.py], {tilt}, x, fy)]];
+    if (t >= TPULL){ wm.inside = false; const u = ss((t - TPULL) / 0.3); tilt = lerp(0.3, 0, u); arms = [ARMS0[0], [lerp2([90, -300], PINCH[1][0], u), lerp2(W2L([WM.px - 10, WM.py], {tilt: 0.3}, x, fy), PINCH[1][1], u)]]; held = 'pinch'; } }
+  if (t >= TCU){ tilt = 0; arms = PINCH; held = 'pinch'; face = {eyes: 'wide', mouth: 'flat', brow: 0.5, t, look: [0.8, -0.8]}; if (t > 8.3) face = {eyes: 'tired', mouth: 'smile', brow: -0.4, t, look: [0.8, -0.8]}; }
+  // F: pulls it on anyway — it only gets as far as his head. boing. ta-daa
+  if (t >= THAT){ held = 'none'; hat = 1; wm.door = 1; const u = ss((t - THAT) / 0.3);
+    arms = t < TBOING ? HATON : lerpPose(HATON, TADA, ss((t - TBOING) / 0.25)); sq = bounce(t, TBOING, 0.05);
+    face = t < TBOING ? {eyes: 'closed', mouth: 'grit', brow: 0.8, t} : {eyes: 'tired', mouth: 'smile', brow: -0.5, t, look: [0.2, 0.4]}; }
+  // G: CU label over his brow: DRY CLEAN ONLY. "!"
+  if (t >= TLAB){ arms = ARMS0; face = {eyes: 'wide', mouth: 'o', brow: 1, t, look: [-0.5, -1]}; }
+  if (t >= TEND){ face = {eyes: 'tired', mouth: 'wobble', brow: 0.8, t, look: [0.3, 0]}; arms = lerpPose(ARMS0, THUMB, ss((t - TEND - 0.2) / 0.3)); thumbs = t > TEND + 0.4; wilt = 0.6 * ss((t - TWILT) / 0.4); }
+
+  const o = {tilt, sq};
+  let cx = cam[1], cy = cam[2]; const hdw = L2W([0, -470], o, x, fy);
+  if (cam[4] === 'pinch'){ cx = hdw[0] + 50; cy = hdw[1] + 40; }
+  if (cam[4] === 'label'){ cx = hdw[0] - 30; cy = hdw[1] - 10; }
+  const shake = Math.max(win(t, TSHUT, TSHUT + 0.2, 0.03) * 0.4, win(t, TBOING, TBOING + 0.2, 0.03) * 0.3);
+  ctx.setTransform(2, 0, 0, 2, 0, 0);
+  ctx.translate(W / 2 + (hash(frame, 1) - 0.5) * 30 * shake, H / 2 + (hash(frame, 2) - 0.5) * 30 * shake);
+  ctx.scale(cam[3], cam[3]); ctx.translate(-cx, -cy);
+
+  kitchen(t); counter();
+  washer(t, wm);
+  if (t < TDIAL || t >= TON){
+    doug(x, fy, {arms, face, tilt, sq});
+    const hd = L2W([0, -470], o, x, fy);
+    if (held === 'chest'){ const m = L2W([0, -340], o, x, fy); jumper(m[0], m[1] + 70, 0.95, 0); for (const sd of [0, 1]){ const h = L2W(arms[sd][1], o, x, fy); tube(quad([h[0] - 8, h[1] - 10], [h[0] + (sd ? -6 : 6), h[1] + 4], [h[0] + (sd ? -14 : 14), h[1] + 12], 4), 12, SKIN); } }   // thumbs over the shoulders
+    if (held === 'stuff'){ const u = ss((t - TSTUFF - 0.2) / 0.4), m0 = L2W([0, -340], {tilt: 0}, x, fy), m1 = [WM.px - 34, WM.py + 6];
+      ctx.save(); if (u > 0.7){ ctx.beginPath(); ctx.arc(WM.px, WM.py, WM.pr + 4, 0, Math.PI * 2); ctx.rect(-300, -300, 2000, 3000); ctx.clip('evenodd'); }
+      jumper(lerp(m0[0], m1[0], u), lerp(m0[1] + 70, m1[1], u), lerp(0.95, 0.5, u), lerp(0, 0.5, u), {sleeve: 0.3 * u}); ctx.restore();
+      if (u > 0.7){ ctx.save(); ctx.beginPath(); ctx.arc(WM.px, WM.py, WM.pr, 0, Math.PI * 2); ctx.clip(); jumper(m1[0], m1[1], 0.5, 0.5, {sleeve: 0.3}); ctx.restore(); }
+      for (const sd of [0, 1]){ const h = L2W(arms[sd][1], o, x, fy); mitt(h, L2W(arms[sd][0], o, x, fy)); } }
+    if (held === 'pinch'){ const h = L2W(arms[1][1], o, x, fy); jumper(h[0] + 2, h[1] + 44, 0.27, 0.04 + Math.sin(t * 6) * 0.05, {label: false});
+      tube(quad([h[0] - 14, h[1] + 4], [h[0] - 12, h[1] + 16], [h[0] - 4, h[1] + 24], 4), 12, SKIN); tube(quad([h[0] + 12, h[1] + 6], [h[0] + 10, h[1] + 18], [h[0] + 2, h[1] + 24], 4), 12, SKIN); }   // thumb across the front of the tiny shoulder
+    if (hat){ const pull = t < TBOING ? 1 - ss((t - THAT) / (TBOING - THAT)) : 0; jumperHat(hd[0], hd[1] - pull * 40, 84, t, Math.abs(bounce(t, TBOING, 1, 6)), t >= TLAB);
+      if (t < TBOING){ for (const sd of [0, 1]){ const h = L2W(arms[sd][1], o, x, fy); mitt([h[0], h[1] - pull * 40], L2W(arms[sd][0], o, x, fy)); } } }
+    const hw = L2W(arms[1][1], o, x, fy);
+    if (thumbs){ fist([hw[0] + Math.sin(t * 47) * 3, hw[1] + Math.cos(t * 39) * 2], wilt); if (wilt < 0.3){ ctx.save(); ctx.globalAlpha = Math.floor(t * 12) % 2 ? 0.9 : 0.4; for (const sd of [-1, 1]) sk(circ(hw[0] + sd * 44, hw[1] - 6, 10, 18, sd > 0 ? -0.9 : 2.2, sd > 0 ? 0.9 : 4.0, 8), 2.2, false, 0.2); ctx.restore(); } }
+  }
+  // CU dial: his mitt cranks it
+  if (t >= TDIAL && t < TON){ const a = lerp(-2.0, 1.75, wm.dial) - Math.PI / 2, [dx, dy] = DIAL;
+    const gx = dx + Math.cos(a) * 4, gy = dy + Math.sin(a) * 4;
+    tube(quad([dx - 240, dy + 130], [dx - 110, dy + 56], [gx - 26, gy + 8], 8), 20, SKIN); tube(quad([dx - 240, dy + 130], [dx - 190, dy + 104], [dx - 146, dy + 82], 4), 38, SHIRT);
+    const palm = circ(gx - 20, gy + 6, 20, 17); fillPts(palm, SKIN, 1); sk(palm, 3);
+    for (let i = 0; i < 3; i++){ const yy = gy - 13 + i * 10; tube(quad([gx - 11, yy + 3], [gx + 2, yy - 1], [gx + 7, yy + 4], 4), 8, SKIN); } }
+  // sound words at their sources
+  if (t >= TSHUT && t < TSHUT + 0.45 && t < TDIAL) word('thunk', WM.px - 40, WM.py - 110, -0.1, 46, t, TSHUT);
+  if (t >= TDIAL + 0.4 && t < TON) word('krrk', DIAL[0] - 34, DIAL[1] - 40, -0.12, 20, t, TDIAL + 0.4);
+  if (t >= TON + 0.3 && t < TBEEP){ const ph = Math.floor((t - TON) * 3) % 2; word(ph ? 'whum' : 'WHUM', WM.x1 - 10, WM.top - 40 - ph * 14, ph ? 0.12 : -0.1, ph ? 40 : 48, t, TON + 0.3); }
+  if (t >= TBEEP && t < TOPEN + 0.2) word('beep beep', DISP[0] + 10, WM.top - 30, -0.06, 40, t, TBEEP);
+  if (t >= TBOING && t < TBOING + 0.5){ const hd = L2W([0, -470], o, x, fy); word('boing', hd[0] + 40, hd[1] - 190, 0.15, 48, t, TBOING); }
+  if (t >= TBOING + 0.3 && t < TLAB){ const hd = L2W([0, -470], o, x, fy); word('ta-daa', hd[0] + 150, hd[1] + 70, -0.1, 42, t, TBOING + 0.3); }
+  // the realisation: "!" toward the label (up-left of his face)
+  if (t >= TLAB + 0.25 && t < TEND){ const hd = L2W([0, -470], o, x, fy); ctx.save(); ctx.translate(hd[0] - 118, hd[1] - 112); ctx.rotate(-0.3); const s = 1 + 0.3 * Math.exp(-(t - TLAB - 0.25) * 12); ctx.scale(s * 0.75, s * 0.75); ctx.textAlign = 'center'; ctx.font = '96px Hand'; ctx.lineJoin = 'round'; ctx.strokeStyle = INK; ctx.lineWidth = 10; ctx.strokeText('!', 0, 0); ctx.fillStyle = '#ffd36b'; ctx.fillText('!', 0, 0); ctx.restore(); }
+
+  ctx.setTransform(2, 0, 0, 2, 0, 0);
+  ctx.save(); ctx.globalAlpha = 0.06; for (let i = 0; i < 400; i++){ ctx.fillStyle = i % 2 ? '#000' : '#fff'; ctx.fillRect(hash(i, 3) * W, hash(i, 5) * H, 2, 2); } ctx.restore();
+  ctx.save(); ctx.textAlign = 'center'; ctx.lineJoin = 'round';
+  const CAP = ['bro skipped the dry cleaner', 'to save $15 \u{1F62D}\u{1F9F6}'];
+  CAP.forEach((ln, i) => { const y = 200 + i * 86; ctx.font = "70px Hand, 'Noto Color Emoji'";
+    ctx.strokeStyle = 'rgba(255,253,244,.35)'; ctx.lineWidth = 18; ctx.strokeText(ln, W / 2, y);
+    ctx.strokeStyle = '#1d1b1a'; ctx.lineWidth = 10; ctx.strokeText(ln, W / 2, y); ctx.fillStyle = '#fffdf4'; ctx.fillText(ln, W / 2, y); });
+  ctx.restore();
+  const f = ss((t0 - (DUR - 0.8)) / 0.8);
+  if (f > 0){ ctx.fillStyle = `rgba(0,0,0,${f})`; ctx.fillRect(0, 0, W, H); }
+}
+window.R = t => { render(t); return 1; };
+document.fonts.load('40px Hand').then(() => { window.READY = 1; R(0); });
+</script></body></html>

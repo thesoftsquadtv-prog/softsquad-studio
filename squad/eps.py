@@ -873,6 +873,23 @@ def _():
      endcard("Loved it or<br>faked it? 🎁","Drop your % 👇",numbers=False),
     ])
 
+@ep(49,"ep49-what-if-boxing-day-battery","What If You Could See Everyone's Battery the Day After Christmas? 🔋 #shorts",
+ "what if you could see everyone's battery the day after christmas? 🔋 which one are you? 👇\n\nbe honest: how much energy do YOU have left today? drop your % below 💬\n\n#thesoftsquad #boxingday #christmas #afterchristmas #socialbattery #relatable #whatif #animation #shorts",
+ ["boxing day","day after christmas","social battery","christmas","what if","relatable","the soft squad","animation"])
+def _():
+    L="🔋 battery left"; LL="🪫 battery left"
+    return build([
+     wif_hook("What if you could see<br>everyone's battery the<br>day after Christmas? 🔋",
+        {"Milo":("5%",GRN),"Kemi":("100%",AMB),"Juno":("60%",PUR),"Amara":("10%",RED),"Toffee":("0%",TOF)},
+        prop=card("<small>today</small>🛋️ Boxing Day.<br>everyone recovering",40),prop_w=580,tchip=(20,30)),
+     reveal("Milo","Milo: up and about?",LL,"5%",GRN,5,sub="*barely moved since noon.<br>still full from yesterday*",moods=[[0,"stuffed"]]),
+     reveal("Amara","Amara: still hosting?",LL,"10%",RED,10,sub="*hosted twelve people.<br>today: tea, zero words*",moods=[[0,"mug"]]),
+     reveal("Juno","Juno: winding down?",L,"60%",PUR,60,sub="*new book from Christmas.<br>chapter one, then a nap*",moods=[[0,"read"]]),
+     reveal("Kemi","Kemi: totally drained?",L,"3%",AMB,3,sub="*running on empty... then:<br>“Boxing Day sales!!”*",moods=[[0,"deadpan"],[2.0,"gasp"]],swap=(2.0,"100%",AMB,100),dur=4.8),
+     reveal("Toffee","Toffee: recharging?",LL,"0%",TOF,0,sub="*full of leftovers.<br>do not disturb*",moods=[[0,"coma"]]),
+     endcard("Your battery<br>today? 🔋","Drop your % 👇",numbers=False),
+    ])
+
 if __name__=="__main__":
     n=int(sys.argv[1]); e=EPS[n]
     sys.argv=[sys.argv[0]]+sys.argv[2:]
