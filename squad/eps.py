@@ -890,6 +890,23 @@ def _():
      endcard("Your battery<br>today? 🔋","Drop your % 👇",numbers=False),
     ])
 
+@ep(50,"ep50-what-if-what-day","What If You Could See Who Actually Knows What Day It Is? 🤷 #shorts",
+ "what if you could see who actually knows what day it is this week? 🤷 which one are you? 👇\n\nbe honest: did you know it's Sunday without checking? drop your % below 💬\n\n#thesoftsquad #christmas #newyear #betweenchristmasandnewyear #whatdayisit #relatable #whatif #animation #shorts",
+ ["what day is it","between christmas and new year","christmas","new year","what if","relatable","the soft squad","animation"])
+def _():
+    L="🤷 knows what day it is"
+    return build([
+     wif_hook("What if you could see<br>who actually knows<br>what day it is? 🤷",
+        {"Milo":("20%",GRN),"Kemi":("0%",AMB),"Juno":("5%",PUR),"Amara":("50%",RED),"Toffee":("100%",TOF)},
+        prop=card("<small>this week</small>🌀 Christmas is over.<br>New Year isn't yet",40),prop_w=580,tchip=(20,30)),
+     reveal("Milo","Milo: knows the date?",L,"20%",GRN,20,sub="*thought it was Friday.<br>asked the group chat*",moods=[[0,"scroll"]]),
+     reveal("Amara","Amara: on top of it?",L,"50%",RED,50,sub="*reading since breakfast.<br>“Saturday? Sunday? either”*",moods=[[0,"read"]]),
+     reveal("Juno","Juno: keeping track?",L,"5%",PUR,5,sub="*film number six.<br>days stopped existing*",moods=[[0,"popcorn"]]),
+     reveal("Kemi","Kemi: totally sure?",L,"100%",AMB,100,sub="*so sure it was Saturday...<br>then: it's Sunday*",moods=[[0,"happy"],[2.0,"forced"]],swap=(2.0,"0%",AMB,0),dur=4.8),
+     empty_bowl(reveal("Toffee","Toffee: no clue either?",L,"100%",TOF,100,sub="*knows exactly what day:<br>dinner day. every day*",moods=[[0,"spark"]])),
+     endcard("Do YOU know<br>the day? 🤷","No checking 👇",numbers=False),
+    ])
+
 if __name__=="__main__":
     n=int(sys.argv[1]); e=EPS[n]
     sys.argv=[sys.argv[0]]+sys.argv[2:]

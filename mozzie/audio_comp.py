@@ -50,6 +50,22 @@ elif mode == 'outro':
     add(buf, 3.55, thud(), 1.0)
     for k in range(3): add(buf, 3.9 + k * 0.33, tone(2600, 3400, 0.12) * env(int(0.12 * SR), 0.01, 0.05), 0.12)
     wahwah(5.9, buf)
+elif mode == 'intro2':   # party popper: bed, string creak, POP + confetti rustle, pff, dizzy-free wah-wah
+    D = 6.0; buf = np.zeros(int(D * SR)); bed(buf, 0, 1.6, 9)
+    add(buf, 1.0, tone(300, 520, 0.4) * env(int(0.4 * SR), 0.2, 0.2), 0.15)          # string stretch
+    add(buf, 1.6, noise(0.25, 300, 6000, 0.0005, 0.03), 1.2); add(buf, 1.6, bonk() * 0.4, 0.5)   # POP
+    add(buf, 1.62, noise(1.6, 2500, 9000, 0.02, 0.6), 0.22)                          # confetti flutter
+    for k in range(4): add(buf, 1.75 + k * 0.11, tink(), 0.12)
+    add(buf, 3.1, noise(0.18, 600, 3000, 0.005, 0.05), 0.6)                            # pff
+    wahwah(3.9, buf)
+elif mode == 'outro2':  # lights out: bed, click, darkness hush, shuffling steps, BONK, tweets, ow
+    D = 7.0; buf = np.zeros(int(D * SR)); bed(buf, 0, 2.2, 11)
+    add(buf, 2.2, noise(0.05, 2000, 8000, 0.0005, 0.01), 1.0); add(buf, 2.2, pluck(1800, 0.1, 0.3))   # click
+    for k in range(7): add(buf, 3.25 + k * 0.17, noise(0.12, 200, 1500, 0.01, 0.05), 0.35)   # shuffling steps in the dark
+    add(buf, 4.4, bonk(), 1.0); add(buf, 4.42, pluck(140, 0.6, 0.5))                       # BONK on the wooden pole
+    for k in range(3): add(buf, 4.75 + k * 0.33, tone(2600, 3400, 0.12) * env(int(0.12 * SR), 0.01, 0.05), 0.12)
+    add(buf, 5.4, tone(260, 180, 0.35) * env(int(0.35 * SR), 0.03, 0.15), 0.25)          # ow
+    wahwah(5.6, buf)
 else:
     D = 3.0; buf = np.zeros(int(D * SR))
     add(buf, 0.02, noise(0.3, 1200, 7000, 0.05, 0.1), 0.35)            # paper swish
