@@ -907,6 +907,23 @@ def _():
      endcard("Do YOU know<br>the day? 🤷","No checking 👇",numbers=False),
     ])
 
+@ep(51,"ep51-what-if-back-to-work","What If You Could See How Ready Everyone Is to Go Back to Work? 💼 #shorts",
+ "what if you could see how ready everyone is to go back to work after christmas? 💼 which one are you? 👇\n\nbe honest: are YOU back at work this week? drop your % below 💬\n\n#thesoftsquad #backtowork #afterchristmas #mondaymood #newyear #relatable #whatif #animation #shorts",
+ ["back to work","after christmas","monday","new year","what if","relatable","the soft squad","animation"])
+def _():
+    L="💼 ready for work"
+    return build([
+     wif_hook("What if you could see<br>how ready everyone is<br>to go back to work? 💼",
+        {"Milo":("10%",GRN),"Kemi":("0%",AMB),"Juno":("15%",PUR),"Amara":("70%",RED),"Toffee":("100%",TOF)},
+        prop=card("<small>today</small>💼 first Monday back.<br>(for some of us)",40),prop_w=580,tchip=(20,30)),
+     reveal("Milo","Milo: up and ready?",L,"10%",GRN,10,sub="*snoozed the alarm 4 times.<br>not a morning person*",moods=[[0,"deadpan"]]),
+     reveal("Amara","Amara: easing back in?",L,"70%",RED,70,sub="*coffee number two.<br>easing in slowly*",moods=[[0,"mug"]]),
+     reveal("Juno","Juno: back this week?",L,"15%",PUR,15,sub="*off until the 4th.<br>new book, no alarm*",moods=[[0,"read"]]),
+     reveal("Kemi","Kemi: raring to go?",L,"100%",AMB,100,sub="*outfit ironed, alarm set...<br>then: “bank holiday?!”*",moods=[[0,"happy"],[2.0,"gasp"]],swap=(2.0,"0%",AMB,0),dur=4.8),
+     reveal("Toffee","Toffee: clocking in?",L,"100%",TOF,100,sub="*chief nap officer.<br>never takes a day off*",moods=[[0,"coma"]]),
+     endcard("Back at work<br>today? 💼","Drop your % 👇",numbers=False),
+    ])
+
 if __name__=="__main__":
     n=int(sys.argv[1]); e=EPS[n]
     sys.argv=[sys.argv[0]]+sys.argv[2:]
